@@ -89,7 +89,13 @@ body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 320px);colo
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:40px;cursor:pointer}
-.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 48px}
+/* 全屏（主畫面開啟）時避開狀態列／Dynamic Island 同橫置瀏海；
+   底部 safe-area 已喺 body padding-bottom 處理 */
+.wrap{max-width:1080px;margin:0 auto;
+  padding:calc(18px + env(safe-area-inset-top,0px))
+          calc(16px + env(safe-area-inset-right,0px))
+          48px
+          calc(16px + env(safe-area-inset-left,0px))}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 h1{font-size:26px;margin:0;letter-spacing:.02em}
 h1 .tag{font-size:12px;color:var(--on-accent);background:var(--accent);border-radius:999px;padding:3px 10px;vertical-align:4px;margin-left:8px;font-weight:700}
