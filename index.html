@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Invtools 投資工具</title>
+<meta name="description" content="Invtools 投資工具：ELI 記錄及 ELI 選股指南，專為關係經理而設。" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" sizes="180x180" href="image.png" />
 <link rel="icon" type="image/png" href="image.png" />
@@ -73,17 +74,32 @@
 [data-theme="hol-midautumn"]{--bg:#0a1633;--surface:#12224d;--text:#f4f7ff;--dim:#b3c2e8;--border:#2c447e;--accent:#f2b63c;--on-accent:#241a00;--gold:#ffd166;--gold-ink:#ffd98a;--on-gold:#2b1d00;--up:#4ade80;--down:#ff8a7a;--blue:#93c5fd;--teal:#5eead4}
 [data-theme="hol-halloween"]{--bg:#0d0a08;--surface:#1c1510;--text:#fff4e6;--dim:#d8bfa8;--border:#4d3822;--accent:#ff7b1c;--on-accent:#1a0b00;--gold:#b388ff;--gold-ink:#c9a8ff;--on-gold:#1e0a33;--up:#4ade80;--down:#ff7a6e;--blue:#93c5fd;--teal:#5eead4}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(48px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
-h1{font-size:40px;letter-spacing:2px;color:var(--gold-ink);font-weight:800}
-.sub{margin-top:8px;font-size:16px;color:var(--dim);letter-spacing:4px}
-#themeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
-.btns{margin-top:44px;width:100%;max-width:460px;display:flex;flex-direction:column;gap:18px}
-a.card{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--gold);border-radius:20px;padding:26px 24px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(56px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(90% 55% at 50% -10%,var(--surface2) 0%,transparent 70%);opacity:.65;pointer-events:none}
+.wrap{width:100%;max-width:480px;position:relative}
+.brand{text-align:center}
+.mark{width:64px;height:64px;margin:0 auto 16px;border:1.5px solid var(--gold);border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--surface)}
+.mark svg{width:36px;height:36px}
+h1{font-size:38px;letter-spacing:1px;font-weight:800}
+h1 span{color:var(--gold-ink)}
+.sub{margin-top:8px;font-size:14px;color:var(--dim);letter-spacing:6px}
+.rule{width:56px;height:2px;background:var(--gold);margin:22px auto 0;border-radius:2px}
+.tagline{text-align:center;margin-top:16px;font-size:15px;color:var(--dim);line-height:1.7}
+#themeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:20;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.btns{margin-top:34px;display:flex;flex-direction:column;gap:16px}
+a.card{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--gold)}
 a.card:active{transform:scale(.985)}
-.card .t{font-size:26px;font-weight:800;color:var(--gold-ink)}
-.card .d{margin-top:8px;font-size:15px;line-height:1.6;color:var(--text);opacity:.85}
-.card .go{margin-top:14px;font-size:15px;font-weight:700;color:var(--text)}
-.foot{margin-top:auto;padding-top:36px;text-align:center;font-size:13px;line-height:1.7;color:var(--dim);max-width:460px}
+.card .head{display:flex;align-items:center;gap:14px}
+.icon{width:48px;height:48px;flex:none;border-radius:14px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.icon svg{width:26px;height:26px}
+.card .t{font-size:23px;font-weight:800;color:var(--text)}
+.card .en{font-size:12px;letter-spacing:2px;color:var(--gold-ink);font-weight:700;margin-top:2px}
+.card .d{margin-top:14px;font-size:15px;line-height:1.65;color:var(--dim)}
+.feats{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.feats span{font-size:12.5px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px 11px}
+.card .go{margin-top:16px;font-size:15px;font-weight:800;color:var(--gold-ink)}
+.foot{margin-top:auto;padding-top:40px;text-align:center;font-size:13px;line-height:1.75;color:var(--dim);max-width:480px;position:relative}
 .foot b{color:var(--gold-ink)}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
 #sheet.open{display:flex}
@@ -101,19 +117,30 @@ a.card:active{transform:scale(.985)}
 </head>
 <body>
 <button id="themeBtn" type="button">主題配色</button>
-<h1>Invtools</h1>
+<div class="wrap">
+<div class="brand">
+<div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold-ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8"/><path d="M14 6h4v4"/></svg></div>
+<h1>Inv<span>tools</span></h1>
 <div class="sub">投 資 工 具</div>
+<div class="rule"></div>
+<p class="tagline">專為關係經理而設的投資跟進工具<br/>資料只存於你的裝置，安全私密</p>
+</div>
 <div class="btns">
 <a class="card" href="record.html">
-<div class="t">ELI 記錄</div>
-<div class="d">記錄及跟進客戶 ELI 交易：上載 termsheet 自動生成記錄、自動更新收市價、提早贖回及到期提醒。</div>
+<div class="head"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></div>
+<div><div class="t">ELI 記錄</div><div class="en">ELI RECORD</div></div></div>
+<p class="d">記錄及跟進客戶 ELI 交易，提早贖回、到期及接貨自動提醒。</p>
+<div class="feats"><span>上載 Termsheet 自動生成</span><span>自動更新收市價</span><span>密碼加密</span></div>
 <div class="go">進入 ELI 記錄 ›</div>
 </a>
 <a class="card" href="screener.html">
-<div class="t">ELI 選股推介</div>
-<div class="d">按波幅及技術趨勢篩選合適掛鈎股票，建議組合策略，輸入發行商條款生成客戶圖。</div>
-<div class="go">進入 ELI 選股推介 ›</div>
+<div class="head"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 13l2-2 2 1.5L14.5 9"/></svg></div>
+<div><div class="t">ELI 選股指南</div><div class="en">ELI STOCK GUIDE</div></div></div>
+<p class="d">按波幅及技術趨勢篩選合適掛鈎股票，建議組合策略，生成客戶圖。</p>
+<div class="feats"><span>策略推薦組合</span><span>技術走勢分析</span><span>客戶圖生成</span></div>
+<div class="go">進入 ELI 選股指南 ›</div>
 </a>
+</div>
 </div>
 <div class="foot">保障客戶私隱：所有資料只儲存於你自己的電話／電腦，不會上傳至任何伺服器。<br/>更換裝置前，請先匯出備份，再於新裝置匯入。<br/><b>by Norris</b></div>
 <div id="sheet"><div class="panel"><h2>主題配色</h2><div id="opts"></div></div></div>
