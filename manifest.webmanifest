@@ -1,0 +1,26 @@
+{
+  "background_color": "#0b1522",
+  "description": "Invtools 投資工具：ELI 記錄及 ELI 選股推介",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "image.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "image.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": ".",
+  "name": "Invtools 投資工具",
+  "orientation": "portrait",
+  "scope": ".",
+  "short_name": "Invtools",
+  "start_url": ".",
+  "theme_color": "#0b1522"
+}
