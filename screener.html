@@ -295,7 +295,64 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 }
 @media(max-width:420px){.stock{grid-template-columns:1fr auto}.sparkwrap{display:none}.metrics{grid-template-columns:1fr 1fr 1fr}}
 </style>
-<link rel="manifest" href="manifest.webmanifest" /><link rel="apple-touch-icon" href="image.png" /></head>
+<link rel="manifest" href="manifest.webmanifest" /><link rel="apple-touch-icon" href="image.png" /><script>
+      /* 開頁前先套用已存主題避免閃色；"holiday" 要即刻按日期解析成
+         當期節日配色（邏輯同主程式 currentHoliday 一致，改嗰邊要同步改呢度）。
+         農曆日期表 2025–2030：[農曆新年、端午、中秋]。 */
+      function __holId() {
+        var L = {2025:["01-29","05-31","10-06"],2026:["02-17","06-19","09-25"],
+          2027:["02-06","06-09","09-15"],2028:["01-26","05-28","10-03"],
+          2029:["02-13","06-16","09-22"],2030:["02-03","06-05","09-12"]};
+        var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var list = [];
+        for (var y = now.getFullYear() - 1; y <= now.getFullYear() + 1; y++) {
+          var a = y % 19, b = Math.floor(y / 100), c = y % 100,
+            d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+            g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30,
+            i = Math.floor(c / 4), k = c % 4,
+            l = (32 + 2 * e + 2 * i - h - k) % 7,
+            m = Math.floor((a + 11 * h + 22 * l) / 451),
+            em = Math.floor((h + l - 7 * m + 114) / 31),
+            ed = ((h + l - 7 * m + 114) % 31) + 1;
+          list.push(["newyear", y, 1, 1], ["valentine", y, 2, 14],
+            ["easter", y, em, ed], ["halloween", y, 10, 31], ["christmas", y, 12, 25]);
+          if (L[y]) {
+            var ids = ["cny", "dragonboat", "midautumn"];
+            for (var j = 0; j < 3; j++) {
+              var p = L[y][j].split("-");
+              list.push([ids[j], y, Number(p[0]), Number(p[1])]);
+            }
+          }
+        }
+        var best = null, next = null;
+        list.forEach(function (x) {
+          var diff = Math.round((new Date(x[1], x[2] - 1, x[3]) - today) / 86400000);
+          if (diff <= 14 && diff >= -3) {
+            if (!best || Math.abs(diff) < Math.abs(best[1])) best = [x[0], diff];
+          } else if (diff > 0 && (!next || diff < next[1])) next = [x[0], diff];
+        });
+        return (best || next || ["christmas"])[0];
+      }
+      try {
+        var __t = localStorage.getItem("eli-fenxiang-theme-v1");
+        /* 深綠／酒紅已移除：用緊嗰兩款嘅人開頁即刻轉返深藍金，唔閃色 */
+        if (__t === "green" || __t === "burgundy") __t = "navy";
+        if (__t === "holiday") __t = "hol-" + __holId();
+        if (__t && __t !== "system") document.documentElement.setAttribute("data-theme", __t);
+      } catch (e) {}
+    </script><style>[data-theme="navy"]{--bg:#0b1522;--bg2:#152238;--card:#152238;--card2:#16294f;--line:#263650;--ink:#eef2f7;--muted:#93a3b8;--faint:#93a3b8;--gold:#d9b45c;--gold2:#d9b45c}
+[data-theme="grey"]{--bg:#17181a;--bg2:#222428;--card:#222428;--card2:#16294f;--line:#3a3e45;--ink:#f2f3f5;--muted:#a7adb8;--faint:#a7adb8;--gold:#c9a86a;--gold2:#dcc08a}
+[data-theme="black"]{--bg:#000000;--bg2:#0d0d0f;--card:#0d0d0f;--card2:#16294f;--line:#2c2c30;--ink:#f5f5f7;--muted:#a1a1aa;--faint:#a1a1aa;--gold:#d9b45c;--gold2:#e3c878}
+[data-theme="light"]{--bg:#f4f6f9;--bg2:#ffffff;--card:#ffffff;--card2:#16294f;--line:#dde3ec;--ink:#16283f;--muted:#5b6b7f;--faint:#5b6b7f;--gold:#b98a2f;--gold2:#8a6414}
+[data-theme="eva"]{--bg:#1a0b2e;--bg2:#2b1650;--card:#2b1650;--card2:#16294f;--line:#5a3a8a;--ink:#f5f0ff;--muted:#c9b8e8;--faint:#c9b8e8;--gold:#8cff00;--gold2:#a6ff4d}
+[data-theme="hol-christmas"]{--bg:#0a2418;--bg2:#123524;--card:#123524;--card2:#16294f;--line:#2c5f43;--ink:#f2f7f0;--muted:#b9d2c0;--faint:#b9d2c0;--gold:#e3b341;--gold2:#f0c75e}
+[data-theme="hol-newyear"]{--bg:#14100a;--bg2:#211a10;--card:#211a10;--card2:#16294f;--line:#4d3d22;--ink:#faf3e3;--muted:#d8c9a8;--faint:#d8c9a8;--gold:#f2c14e;--gold2:#f6cd6b}
+[data-theme="hol-cny"]{--bg:#3d0a0a;--bg2:#571111;--card:#571111;--card2:#16294f;--line:#8a3434;--ink:#fff5e6;--muted:#f0c9a8;--faint:#f0c9a8;--gold:#ffd166;--gold2:#ffd166}
+[data-theme="hol-valentine"]{--bg:#2b0f1e;--bg2:#3f1730;--card:#3f1730;--card2:#16294f;--line:#7a3a5c;--ink:#fff0f6;--muted:#eec2d6;--faint:#eec2d6;--gold:#ffb3c9;--gold2:#ffc2d4}
+[data-theme="hol-easter"]{--bg:#f6f1fb;--bg2:#ffffff;--card:#ffffff;--card2:#16294f;--line:#ddd0ee;--ink:#3d2b52;--muted:#6f5b8a;--faint:#6f5b8a;--gold:#d98a1f;--gold2:#9a5b00}
+[data-theme="hol-dragonboat"]{--bg:#06231f;--bg2:#0b352e;--card:#0b352e;--card2:#16294f;--line:#1f6657;--ink:#eafff8;--muted:#a9d8cb;--faint:#a9d8cb;--gold:#e8c95a;--gold2:#f0d67c}
+[data-theme="hol-midautumn"]{--bg:#0a1633;--bg2:#12224d;--card:#12224d;--card2:#16294f;--line:#2c447e;--ink:#f4f7ff;--muted:#b3c2e8;--faint:#b3c2e8;--gold:#ffd166;--gold2:#ffd98a}
+[data-theme="hol-halloween"]{--bg:#0d0a08;--bg2:#1c1510;--card:#1c1510;--card2:#16294f;--line:#4d3822;--ink:#fff4e6;--muted:#d8bfa8;--faint:#d8bfa8;--gold:#b388ff;--gold2:#c9a8ff}</style></head>
 <body>
 <div class="wrap">
 <div id="mainView">
@@ -3150,5 +3207,5 @@ window.addEventListener("resize",function(){
 });fitEliInputs();
 initDailyUpdate();
 </script>
-<a href="index.html" style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#10243e;color:#e8c877;border:1px solid #e8c877;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45);font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif">‹ 首頁</a></body>
+<a href="index.html" style="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99999;background:#10243e;color:#e8c877;border:1px solid #e8c877;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45);font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif">‹ 首頁</a><a href="record.html" style="position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:99999;background:#d9b45c;color:#10243e;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45);font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif">ELI 記錄 ›</a></body>
 </html>
