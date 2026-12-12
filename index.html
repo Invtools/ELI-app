@@ -101,6 +101,11 @@ a.card:active{transform:scale(.985)}
 .card .go{margin-top:16px;font-size:15px;font-weight:800;color:var(--gold-ink)}
 .foot{margin-top:auto;padding-top:40px;text-align:center;font-size:13px;line-height:1.75;color:var(--dim);max-width:480px;position:relative}
 .foot b{color:var(--gold-ink)}
+
+.backup{margin-top:16px;display:flex;gap:12px}
+.backup button{flex:1;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:14px;padding:14px 10px;font-size:16px;font-weight:800;cursor:pointer}
+.backup button:active{transform:scale(.985)}
+#bkMsg{margin-top:10px;text-align:center;font-size:13.5px;color:var(--dim);line-height:1.6;min-height:20px}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
 #sheet.open{display:flex}
 .panel{background:var(--surface);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:82dvh;overflow:auto}
@@ -141,6 +146,12 @@ a.card:active{transform:scale(.985)}
 <div class="go">進入 ELI 選股指南 ›</div>
 </a>
 </div>
+<div class="backup">
+<button id="bkBtn" type="button">一鍵全備份</button>
+<button id="rsBtn" type="button">還原備份</button>
+</div>
+<div id="bkMsg">備份包含 ELI 記錄（加密）及選股指南資料，儲存於本機檔案。</div>
+<input id="rsFile" type="file" accept=".json,application/json" style="display:none" />
 </div>
 <div class="foot">保障客戶私隱：所有資料只儲存於你自己的電話／電腦，不會上傳至任何伺服器。<br/>更換裝置前，請先匯出備份，再於新裝置匯入。<br/><b>by Norris</b></div>
 <div id="sheet"><div class="panel"><h2>主題配色</h2><div id="opts"></div></div></div>
@@ -176,6 +187,42 @@ function render(){
 document.getElementById("themeBtn").onclick=function(){render();document.getElementById("sheet").classList.add("open")};
 document.getElementById("sheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 render();
+
+function bkMsg(t){document.getElementById("bkMsg").textContent=t}
+document.getElementById("bkBtn").onclick=function(){
+  try{
+    var data={app:"invtools",version:1,exportedAt:new Date().toISOString(),origin:location.origin,items:{}};
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);data.items[k]=localStorage.getItem(k)}
+    var blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+    var d=new Date(),pad=function(n){return (n<10?"0":"")+n};
+    var name="invtools-backup-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+".json";
+    var file=new File([blob],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:name}).then(function(){bkMsg("備份完成："+name)}).catch(function(){});
+    }else{
+      var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+      bkMsg("備份完成："+name);
+    }
+  }catch(e){bkMsg("備份失敗："+e.message)}
+};
+document.getElementById("rsBtn").onclick=function(){document.getElementById("rsFile").click()};
+document.getElementById("rsFile").onchange=function(){
+  var f=this.files&&this.files[0];this.value="";
+  if(!f)return;
+  f.text().then(function(t){
+    var data;
+    try{data=JSON.parse(t)}catch(e){bkMsg("還原失敗：檔案格式不正確。");return}
+    if(!data||data.app!=="invtools"||!data.items){bkMsg("還原失敗：並非 Invtools 備份檔案。");return}
+    if(!confirm("還原會覆蓋本機現有資料（ELI 記錄及選股指南），確定繼續？"))return;
+    try{
+      Object.keys(data.items).forEach(function(k){localStorage.setItem(k,data.items[k])});
+      bkMsg("還原完成，重新整理頁面後生效。");
+      setTimeout(function(){location.reload()},800);
+    }catch(e){bkMsg("還原失敗："+e.message)}
+  }).catch(function(e){bkMsg("還原失敗："+e.message)});
+};
 </script>
 </body>
 </html>
