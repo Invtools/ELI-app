@@ -269,7 +269,7 @@ ul.merge b{color:var(--ink)}
 .suggest-controls{display:grid;gap:9px;margin:4px 0 12px}
 .control-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .control-lab{font-weight:800;color:var(--gold2);min-width:44px;font-size:14px}
-.control-row .seg button{padding:6px 13px}
+.control-row .seg button{padding:6px 13px;min-height:40px}
 .strategy-note{background:color-mix(in srgb,var(--gold) 10%,transparent);border:1px solid var(--gold);border-radius:12px;padding:11px 13px;line-height:1.65;font-size:13.5px;color:var(--muted)}
 .strategy-note b{color:var(--ink)}
 .strategy-note .now{color:var(--gold2);font-weight:800;font-size:14.5px}
@@ -403,7 +403,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </div>
   </div>
   <p class="snapshot">主要用途：<b>挑選哪些股票適合用作 ELI underlying</b> —— IV／波幅高（票息潛力大）＋相對有利好因素（趨勢向好、並非持續陰跌的弱勢股），並由程式<b>自動建議推薦</b>，無需自行逐隻組合。<br>
-  <b>每日自動更新數據</b>：開啟程式時會自動檢查，如數據並非最新交易日收市數據（或已相隔一個曆日／已有新收市數據），程式會自動向公開來源（東方財富優先，無法連接時以騰訊作後備）取得最新約一年日線數據，更新全部候選股（港股＋美股）及指數，重新計算波幅（IV 代理）、MA、RSI、評級、五個策略推薦及圖表；同一日重新開啟會使用本機快取，不會重複取得。港股與美股收市時間不同，數據日期逐個市場標明；週末／假期會顯示最近交易日收市。免費公開報價可能延遲，並非交易所即時授權報價。</p>
+  <b>每日自動更新數據</b>：開啟程式時會自動檢查，如數據並非最新交易日收市數據（或已相隔一個曆日／已有新收市數據），程式會自動向公開來源（東方財富優先，無法連接時以騰訊作後備）取得最新約一年日線數據，更新全部候選股（港股＋美股）及指數，重新計算波幅（IV 代理）、MA、RSI、評級、十個策略推薦及圖表；同一日重新開啟會使用本機快取，不會重複取得。港股與美股收市時間不同，數據日期逐個市場標明；週末／假期會顯示最近交易日收市。免費公開報價可能延遲，並非交易所即時授權報價。</p>
   <div class="databar" id="dataBar">
     <div class="dstat" id="dataStatus" aria-live="polite">正在檢查數據日期…</div>
     <button type="button" class="ghost" id="refreshDataBtn">立即更新</button>
@@ -439,6 +439,20 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
         </div>
       </div>
       <div class="control-row">
+        <span class="control-lab" id="suggestThemeLab">主題策略</span>
+        <div class="seg" role="group" aria-labelledby="suggestThemeLab">
+          <button type="button" data-suggest-strategy="sector" aria-pressed="false">同板塊組合</button>
+          <button type="button" data-suggest-strategy="trad" aria-pressed="false">傳統股</button>
+          <button type="button" data-suggest-strategy="div" aria-pressed="false">收息股組合</button>
+          <button type="button" data-suggest-strategy="hot" aria-pressed="false">熱門活躍股</button>
+          <button type="button" data-suggest-strategy="tech" aria-pressed="false">科技主題股</button>
+        </div>
+      </div>
+      <div class="control-row" id="suggestSectorRow" hidden>
+        <span class="control-lab" id="suggestSectorLab">板塊</span>
+        <div class="seg" role="group" aria-labelledby="suggestSectorLab" id="suggestSectorSeg"></div>
+      </div>
+      <div class="control-row">
         <span class="control-lab" id="suggestSizeLab">隻數</span>
         <div class="seg" role="group" aria-labelledby="suggestSizeLab">
           <button type="button" data-suggest-size="1" aria-pressed="false">單頭</button>
@@ -454,12 +468,12 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     <details class="method">
       <summary>策略與隻數如何選擇？推薦如何組合？（並非只挑選最高分）</summary>
       <div>
-        <b>五個策略</b>：<b>高票息進取</b> IV／波幅優先，適合追求票息、接受接貨風險的客戶；<b>平衡</b>波幅與趨勢並重，適合大多數客戶；<b>保守穩健</b>趨勢平穩、波幅不過高、最弱一環須較強，適合保守型客戶，票息通常較低；<b>利好趨勢</b>趨勢向好及相對有利好因素優先（站上均線、近 3 個月有動力、RSI 未超買），適合重視 KO 機會與安全邊際的客戶，須防範追高後回吐；<b>安全邊際</b>股價位置偏低、距離 52 週高位有折讓、與支持位有緩衝者優先，適合希望買貨價相對便宜的客戶，但低位可能屬於弱勢，須查看趨勢有否轉差。轉換策略會即時重新評分及重新組合，同一隻股票在不同策略下的排名可以相差甚遠。<br>
-        <b>入圍門檻</b>：成員策略評分須達門檻（一般 55 分或以上；利好趨勢用相對趨勢排名，門檻 45 分加趨勢分 40 或以上，市況偏弱時挑選相對抗跌的股票）、日均成交額至少約 0.5 億；進取型另外要求 60 日歷史波幅（IV 代理）達 32% 或以上，保守型波幅不超過 55%，安全邊際策略不會挑選貼近 52 週高位或波幅超過 85% 的股票。如合資格股票不足，程式寧願顯示未有合適推薦，也不會勉強將弱勢股加入組合。<br>
-        <b>worst-of 計算方法</b>：先取策略評分最高的合資格股票，窮舉該隻數的所有組合逐一評分：平均評分與<b>最弱一隻評分</b>佔最大比重（最弱的一隻決定整籃的 KO 與接貨風險，保守策略再加重最弱一環），再考慮平均波幅是否適合該策略、相關性是否貼近該策略目標；同板塊成員、趨勢下跌、RSI 超買、貼近一年低位、短期波幅急升都會扣分。首三個推薦之間如有重疊成員會被扣分，使三個推薦確實為不同選擇，而非同一組合更換一隻股票。<br>
+        <b>十個策略</b>（首五個為基本策略，後五個為主題策略）：<b>高票息進取</b> IV／波幅優先，適合追求票息、接受接貨風險的客戶；<b>平衡</b>波幅與趨勢並重，適合大多數客戶；<b>保守穩健</b>趨勢平穩、波幅不過高、最弱一環須較強，適合保守型客戶，票息通常較低；<b>利好趨勢</b>趨勢向好及相對有利好因素優先（站上均線、近 3 個月有動力、RSI 未超買），適合重視 KO 機會與安全邊際的客戶，須防範追高後回吐；<b>安全邊際</b>股價位置偏低、距離 52 週高位有折讓、與支持位有緩衝者優先，適合希望買貨價相對便宜的客戶，但低位可能屬於弱勢，須查看趨勢有否轉差；<b>同板塊組合</b>全籃同一板塊（可自行選擇板塊，或由程式挑選最強板塊），相關性通常較高、同升同跌，票息通常較低，但一隻股票甩隊拖累全籃的機會亦較低，代價是板塊下跌時全籃同時受壓、沒有分散；<b>傳統股</b>只選傳統藍籌／舊經濟穩健股（候選池現以銀行、保險、能源及交易所為主，尚未有地產、公用、電訊預設股），趨勢穩陣與最弱一環優先，票息通常較低；<b>收息股組合</b>只選已知收息股名單（標示「高息」／「穩定派息」），適合即使接貨亦不介意持有收息的客戶——程式未有可靠的公開股息率數據來源，不會估算股息率，實際股息率以公司最新派息公布為準，下單前須查閱；<b>熱門活躍股</b>以近 20 日平均成交額排名優先（成交額來自東方財富／騰訊公開日線，數據日期逐隻標明），成交活躍、客人熟悉的大牌股為主，流動性高，發行商對沖較容易，定價通常較好，但熱門股波幅及估值可以偏高；<b>科技主題股</b>只選 AI、半導體、互聯網平台等科技主題股，波幅高、票息潛力大，但科技股回吐及業績波動風險亦最高。轉換策略會即時重新評分及重新組合，同一隻股票在不同策略下的排名可以相差甚遠。<br>
+        <b>入圍門檻</b>：成員策略評分須達門檻（一般 55 分或以上；利好趨勢用相對趨勢排名，門檻 45 分加趨勢分 40 或以上，市況偏弱時挑選相對抗跌的股票）、日均成交額至少約 0.5 億；進取型另外要求 60 日歷史波幅（IV 代理）達 32% 或以上，保守型波幅不超過 55%，安全邊際策略不會挑選貼近 52 週高位或波幅超過 85% 的股票；同板塊策略因同一板塊內選擇有限，門檻為 36 分，最弱一環評分偏低時警告欄會特別標明，須慎選；傳統股、收息股及科技主題策略門檻分別為 40、42 及 40 分，並只限於已分類名單內的股票，自行加入的股票未有板塊／傳統／收息／科技分類，不會納入此四個策略；熱門活躍股以近 20 日平均成交額在該市場候選池的排名計分，排名須在前列（百分位 55 或以上）且策略評分達 50 分，沒有成交額數據的股票不會入圍，程式不會估算成交額。如合資格股票不足，程式寧願顯示未有合適推薦，也不會勉強將弱勢股加入組合。<br>
+        <b>worst-of 計算方法</b>：先取策略評分最高的合資格股票，窮舉該隻數的所有組合逐一評分：平均評分與<b>最弱一隻評分</b>佔最大比重（最弱的一隻決定整籃的 KO 與接貨風險，保守策略再加重最弱一環），再考慮平均波幅是否適合該策略、相關性是否貼近該策略目標；同板塊成員（同板塊策略除外，該策略反而以高相關性換取一致性）、趨勢下跌、RSI 超買、貼近一年低位、短期波幅急升都會扣分。首三個推薦之間如有重疊成員會被扣分，使三個推薦確實為不同選擇，而非同一組合更換一隻股票。<br>
         <b>隻數取捨</b>：<b>單頭</b>沒有 worst-of 拖累，KO 與接貨只取決於一隻股票，條款通常簡單，但風險全部集中於一隻股票，該股如出現問題，沒有其他成員分擔；<b>2 隻</b>少一隻成分股，拖累較小，票息通常較低；<b>3 隻</b>是常見的平衡點；<b>4 隻</b>多一隻 worst-of 成分股，票息潛力通常最高，但一隻股票表現落後而拖累全籃的機會亦最高，選擇前須接受此取捨。<br>
         <b>相關性取捨</b>：相關性低，發行商通常可提供較高票息，但成員中容易有一隻表現落後，在 worst-of 機制下拖累全籃；相關性高，同升同跌、KO 較為一致、較為穩健，但票息通常較低，大市或板塊下跌時全籃亦會受壓。進取型偏好以低相關性換取票息，保守型偏好以較高相關性換取一致性。<br>
-        <b>板塊</b>：預設候選股按主要業務分板塊（銀行、保險、互聯網、半導體、電動車等），同板塊成員會扣分，避免全籃同一板塊風險疊加；自行加入的股票沒有板塊資料，會標示「未分類」，集中度須人手核實。<br>
+        <b>板塊</b>：預設候選股按主要業務分板塊（銀行、保險、互聯網、半導體、電動車等），同板塊成員會扣分（同板塊組合策略除外，該策略全籃同一板塊），避免全籃同一板塊風險疊加；自行加入的股票沒有板塊資料，會標示「未分類」，集中度須人手核實。<br>
         推薦只是篩選起點：下單前請查閱業績公佈日期及消息面；實際 coupon、KO／KI 條款及哪些股票可用作 underlying，以 BNP／GS／UBS／HSBC 當日定價及名單為準。
       </div>
     </details>
@@ -842,7 +856,7 @@ var alerts=[],basket=[];
 var selectedCode="9988",filter="all",sorted=false;
 var poolMode="iv",poolFilter="all",poolSort="score",chartRange=64,previewRange=64;
 var previewStock=null,lookupLoading=false;
-var suggestMarket="HK",suggestStrategy="agg",suggestSize=3,suggestCache=[];
+var suggestMarket="HK",suggestStrategy="agg",suggestSize=3,suggestSector="",suggestCache=[];
 
 function allItems(){return INDICES.concat(stocks);}
 function find(code){
@@ -980,6 +994,63 @@ function trendStrategyScore(s){
   if(s.pos52<15)out=Math.min(out,57);
   return clamp(out,0,100);
 }
+/* 傳統股名單（傳統藍籌／舊經濟）：候選池現以銀行、保險、能源、交易所為主，
+   尚未有地產／公用／電訊／綜合企業預設股；自行加入的股票未有分類，不納入。 */
+var TRADITIONAL={"0005":"銀行","0939":"銀行","1398":"銀行","1299":"保險","2318":"保險","2628":"保險",
+ "0883":"能源","0388":"交易所","JPM":"銀行","BAC":"銀行","XOM":"能源"};
+/* 收息股名單：已知長期派息的股票，只作標籤分類。程式未有可靠的公開股息率
+   數據來源，不估算股息率；實際股息率以公司最新派息公布為準。 */
+var DIVIDEND={"0005":"高息","0939":"高息","1398":"高息","0883":"高息","XOM":"高息",
+ "1299":"穩定派息","2318":"穩定派息","2628":"穩定派息","0388":"穩定派息","0700":"穩定派息",
+ "JPM":"穩定派息","BAC":"穩定派息","AVGO":"穩定派息","QCOM":"穩定派息","MSFT":"穩定派息","AAPL":"穩定派息"};
+function tradScore(s){
+  var sc=trendScore(s)*0.45+stabScore(s)*0.25+liqScore(s)*0.15+volScore(s.vol60)*0.15;
+  if(s.rsi>=70)sc-=8;
+  var out=Math.round(sc);
+  if(s.pos52<15)out=Math.min(out,57);
+  return clamp(out,0,100);
+}
+function divScore(s){
+  var tier=DIVIDEND[s.code]==="高息"?8:4;
+  var sc=scoreOf(s,"balanced")*0.50+trendScore(s)*0.30+stabScore(s)*0.20+tier;
+  if(s.trend==="下跌")sc-=5;
+  if(s.rsi>=70)sc-=8;
+  var out=Math.round(sc);
+  if(s.pos52<15)out=Math.min(out,57);
+  return clamp(out,0,100);
+}
+/* 科技主題名單：AI／半導體／互聯網平台／軟件雲端等 */
+var TECH={"0700":"互聯網平台","1024":"互聯網平台","3690":"互聯網平台","9618":"互聯網平台",
+ "9888":"AI／互聯網","9988":"互聯網平台","9999":"互聯網／遊戲","1810":"消費電子","0981":"半導體",
+ "AAPL":"消費電子","MSFT":"軟件雲端／AI","GOOGL":"互聯網平台／AI","META":"互聯網平台／AI",
+ "AMZN":"電商雲端／AI","NVDA":"AI 半導體","AMD":"半導體","AVGO":"半導體","INTC":"半導體",
+ "MU":"半導體","QCOM":"半導體","PLTR":"AI 軟件"};
+function techScore(s){
+  var sc=scoreOf(s,"iv")*0.60+trendScore(s)*0.40;
+  if(s.trend==="下跌")sc-=5;
+  if(s.rsi>=70)sc-=8;
+  var out=Math.round(sc);
+  if(s.pos52<15)out=Math.min(out,57);
+  return clamp(out,0,100);
+}
+/* 熱門活躍：以近 20 日平均成交額（turnover20，億本幣，東方財富／騰訊日線）
+   在同一市場候選池內的排名百分位計分；沒有成交額數據不入圍，不作估算。 */
+function turnoverRank(s){
+  var peers=POOL.filter(function(x){return x.market===s.market&&(x.turnover20||0)>0;})
+    .sort(function(a,b){return b.turnover20-a.turnover20;});
+  var idx=peers.indexOf(s);
+  if(idx<0)return null;
+  return{rank:idx+1,total:peers.length,pct:peers.length>1?100-idx/(peers.length-1)*100:100};
+}
+function hotScore(s){
+  var r=turnoverRank(s);
+  if(!r)return 0;
+  var sc=r.pct*0.50+scoreOf(s,"balanced")*0.50;
+  if(s.rsi>=70)sc-=6;
+  var out=Math.round(sc);
+  if(s.pos52<15)out=Math.min(out,57);
+  return clamp(out,0,100);
+}
 var SUGGEST_STRATEGIES=[
  {key:"agg",name:"高票息進取",mode:"iv",minScore:55,minVol:32,maxVol:999,corrTarget:0.20,
   logic:"<b>選股邏輯：</b>IV／波幅優先，波幅夠高才入圍，以偏低相關性換取票息潛力。<b>適合：</b>追求票息、接受接貨風險的客戶。<b>風險：</b>接貨與跌穿 Strike 機會最高，切勿只追求高票息。"},
@@ -990,7 +1061,17 @@ var SUGGEST_STRATEGIES=[
  {key:"trend",name:"利好趨勢",mode:"balanced",minScore:45,minVol:18,maxVol:999,corrTarget:0.35,
   logic:"<b>選股邏輯：</b>趨勢相對較好及相對有利好因素優先——站上均線、近 3 個月有動力、RSI 未超買；市況偏弱時會挑選相對抗跌的股票，警告欄會說明哪一隻趨勢仍然偏弱。<b>適合：</b>重視 KO 機會與安全邊際的客戶。<b>風險：</b>趨勢股可能已經上升一段，須防範追高後回吐。"},
  {key:"margin",name:"安全邊際",mode:"balanced",minScore:55,minVol:20,maxVol:85,corrTarget:0.40,
-  logic:"<b>選股邏輯：</b>股價位於一年區間偏低位置、距離 52 週高位有折讓、離近 60 日支持位有緩衝優先，不會挑選貼近高位的股。<b>適合：</b>希望買貨價相對便宜、即使接貨亦不介意持有的客戶。<b>風險：</b>低位可能屬於弱勢／價值陷阱，須查看趨勢有否轉差。"}
+  logic:"<b>選股邏輯：</b>股價位於一年區間偏低位置、距離 52 週高位有折讓、離近 60 日支持位有緩衝優先，不會挑選貼近高位的股。<b>適合：</b>希望買貨價相對便宜、即使接貨亦不介意持有的客戶。<b>風險：</b>低位可能屬於弱勢／價值陷阱，須查看趨勢有否轉差。"},
+ {key:"sector",name:"同板塊組合",mode:"balanced",minScore:36,minVol:12,maxVol:999,corrTarget:0.55,
+  logic:"<b>選股邏輯：</b>全籃同一板塊（在下方選擇板塊，或選「自動」由程式挑選最強板塊），成員相關性通常較高、同升同跌，KO 較為一致，一隻股票甩隊拖累全籃的機會較低。<b>適合：</b>對某板塊有看法、希望全籃方向一致的客戶。<b>風險：</b>相關性高令票息通常較低；板塊下跌時全籃同時受壓，沒有分散。同一板塊內選擇有限，入圍門檻為 36 分，最弱一環評分偏低時須特別慎選。"},
+ {key:"trad",name:"傳統股",mode:"conservative",minScore:40,minVol:0,maxVol:60,corrTarget:0.45,
+  logic:"<b>選股邏輯：</b>只選傳統藍籌／舊經濟穩健股（候選池現以銀行、保險、能源及交易所為主，尚未有地產、公用、電訊預設股），趨勢穩陣、最弱一環須較強，波幅不過高。<b>適合：</b>偏好傳統股、重視穩健多於票息的客戶。<b>風險：</b>票息通常較低；傳統股亦會受利率及經濟周期影響，並非不會下跌。自行加入的股票未有分類，不會納入此策略。"},
+ {key:"div",name:"收息股組合",mode:"balanced",minScore:42,minVol:0,maxVol:999,corrTarget:0.40,
+  logic:"<b>選股邏輯：</b>只選已知收息股名單（成員標示「高息」／「穩定派息」），並以趨勢及穩定性評分。<b>股息率：</b>程式未有可靠的公開股息率數據來源，<b>不會估算股息率</b>，實際股息率以公司最新派息公布為準，下單前須查閱。<b>適合：</b>即使接貨亦不介意持有收息的客戶。<b>風險：</b>ELI 票息與股票股息是兩回事；除淨後股價通常會相應下調，影響 KO／Strike 距離，派息亦可被削減。自行加入的股票未有分類，不會納入此策略。"},
+ {key:"hot",name:"熱門活躍股",mode:"balanced",minScore:50,minVol:12,maxVol:999,corrTarget:0.40,
+  logic:"<b>選股邏輯：</b>以近 20 日平均成交額排名優先（成交額來自東方財富／騰訊公開日線，數據日期逐隻標明；沒有成交額數據的股票不會入圍，程式不會估算），成交最活躍、客人熟悉的大牌股為主。<b>好處：</b>流動性高，發行商對沖較容易，定價通常較好，客人亦容易理解及跟進。<b>風險：</b>熱門股波幅及估值可以偏高，成交活躍不代表趨勢向好，仍須查看最弱一環及警告。"},
+ {key:"tech",name:"科技主題股",mode:"iv",minScore:40,minVol:25,maxVol:999,corrTarget:0.45,
+  logic:"<b>選股邏輯：</b>只選 AI、半導體、互聯網平台等科技主題股，波幅高、票息潛力大。<b>適合：</b>看好科技主題、追求票息並接受較高接貨風險的客戶。<b>風險：</b>科技股回吐快、業績及消息波動大，同屬科技主題令相關性偏高，板塊調整時全籃同時受壓；切勿只追求高票息。自行加入的股票未有分類，不會納入此策略。"}
 ];
 function strategyOf(key){
   for(var i=0;i<SUGGEST_STRATEGIES.length;i++)if(SUGGEST_STRATEGIES[i].key===key)return SUGGEST_STRATEGIES[i];
@@ -999,6 +1080,10 @@ function strategyOf(key){
 function strategyScore(s,strategy){
   if(strategy.key==="trend")return trendStrategyScore(s);
   if(strategy.key==="margin")return marginScore(s);
+  if(strategy.key==="trad")return tradScore(s);
+  if(strategy.key==="div")return divScore(s);
+  if(strategy.key==="hot")return hotScore(s);
+  if(strategy.key==="tech")return techScore(s);
   return scoreOf(s,strategy.mode);
 }
 function strategyEligible(s,market,strategy){
@@ -1008,6 +1093,11 @@ function strategyEligible(s,market,strategy){
   if((s.turnover20||0)<0.5)return false;
   if(strategy.key==="trend"&&trendScore(s)<40)return false;
   if(strategy.key==="margin"&&s.pos52>88)return false;
+  if(strategy.key==="sector"&&!SECTORS[s.code])return false;
+  if(strategy.key==="trad"&&!TRADITIONAL[s.code])return false;
+  if(strategy.key==="div"&&!DIVIDEND[s.code])return false;
+  if(strategy.key==="tech"&&!TECH[s.code])return false;
+  if(strategy.key==="hot"){var r=turnoverRank(s);if(!r||r.pct<55)return false;}
   return true;
 }
 function sizeLabel(size){return size===1?"單頭":size+" 隻";}
@@ -1044,18 +1134,24 @@ function basketStats(members,strategy){
     avgPos:avg(members.map(function(s){return s.pos52;})),
     avgFromHigh:avg(members.map(function(s){return s.fromHigh;})),
     avgCorr:pairs.length?avg(pairs.map(function(x){return x.c;})):0,
+    avgDiv:avg(members.map(function(s){return DIVIDEND[s.code]==="高息"?2:(DIVIDEND[s.code]?1:0);})),
     sectorCounts:sectorCounts,dupPairs:dupPairs};
 }
 function basketObjective(st,strategy){
-  var weights={agg:[0.50,0.30],bal:[0.45,0.35],cons:[0.35,0.50],trend:[0.42,0.38],margin:[0.42,0.38]}[strategy.key];
+  var weights={agg:[0.50,0.30],bal:[0.45,0.35],cons:[0.35,0.50],trend:[0.42,0.38],margin:[0.42,0.38],sector:[0.45,0.38],trad:[0.38,0.48],div:[0.42,0.40],hot:[0.45,0.38],tech:[0.45,0.38]}[strategy.key];
   var obj=weights[0]*st.avgScore+weights[1]*st.weakest.score;
   if(strategy.key==="agg")obj+=Math.min(st.avgVol,55)/55*12;
   else if(strategy.key==="bal")obj+=volScore(st.avgVol)*0.10;
   else if(strategy.key==="cons")obj+=volScore(st.avgVol)*0.06-Math.max(0,st.avgVol-45)*0.3;
   else if(strategy.key==="trend")obj+=st.avgTrend*0.10;
   else if(strategy.key==="margin")obj+=Math.max(0,70-st.avgPos)*0.10;
+  else if(strategy.key==="sector")obj+=st.avgCorr*8+volScore(st.avgVol)*0.06;
+  else if(strategy.key==="trad")obj+=st.avgTrend*0.06-Math.max(0,st.avgVol-40)*0.2;
+  else if(strategy.key==="div")obj+=st.avgDiv*3+volScore(st.avgVol)*0.06;
+  else if(strategy.key==="hot")obj+=avg(st.members.map(liqScore))*0.08;
+  else if(strategy.key==="tech")obj+=Math.min(st.avgVol,60)/60*10;
   if(st.members.length>1)obj-=Math.abs(st.avgCorr-strategy.corrTarget)*18;
-  obj-=st.dupPairs*9;
+  if(strategy.key!=="sector")obj-=st.dupPairs*(strategy.key==="trad"||strategy.key==="div"?5:9);
   st.members.forEach(function(s){
     if(s.trend==="下跌")obj-=strategy.key==="trend"?7:2.5;
     if(s.rsi>=70)obj-=3;
@@ -1069,13 +1165,19 @@ function basketObjective(st,strategy){
 function suggestRecommendations(market,strategy,size){
   var eligible=POOL.filter(function(s){return strategyEligible(s,market,strategy);})
     .sort(function(a,b){return strategyScore(b,strategy)-strategyScore(a,strategy);});
-  var pool=eligible.slice(0,15);
+  if(strategy.key==="sector"&&suggestSector)
+    eligible=eligible.filter(function(s){return SECTORS[s.code]===suggestSector;});
+  var pool=strategy.key==="sector"?eligible:eligible.slice(0,15);
   if(eligible.length<size)return{items:[],eligible:eligible.length};
   if(size===1){
     return{eligible:eligible.length,items:pool.slice(0,3).map(function(s){
       return{strategy:strategy,stats:basketStats([s],strategy)};})};
   }
-  var candidates=combosOf(pool,size).map(function(members){
+  var combos=combosOf(pool,size);
+  if(strategy.key==="sector")
+    combos=combos.filter(function(members){
+      return members.every(function(s){return SECTORS[s.code]===SECTORS[members[0].code];});});
+  var candidates=combos.map(function(members){
     var st=basketStats(members,strategy);
     return{strategy:strategy,stats:st,obj:basketObjective(st,strategy)};
   }).sort(function(a,b){return b.obj-a.obj;});
@@ -1107,7 +1209,11 @@ function suggestWhy(b){
     if(strategy.key==="agg")lines.push("60 日歷史波幅（IV 代理）<b>"+fmt(s.vol60,0)+"%</b>，波幅夠高，單頭票息潛力主要取決於其本身。");
     else if(strategy.key==="trend")lines.push("趨勢<b>"+s.trend+"</b>，位於 50 日線"+(s.ma50dist>=0?"之上":"之下")+"（"+sign(s.ma50dist,1)+"%），近 3 個月 "+sign(s.ret3m,1)+"%，相對利好因素齊備。");
     else if(strategy.key==="margin")lines.push("股價位於一年區間 <b>"+fmt(s.pos52,0)+"%</b> 位置，距離 52 週高位 <b>"+fmt(s.fromHigh,1)+"%</b>，買貨價相對有折讓及緩衝。");
-    else if(strategy.key==="cons")lines.push("波幅 "+fmt(s.vol60,0)+"% 不過高、趨勢<b>"+s.trend+"</b>，以單頭而言相對穩健。");
+    else if(strategy.key==="cons"||strategy.key==="trad")lines.push("波幅 "+fmt(s.vol60,0)+"% 不過高、趨勢<b>"+s.trend+"</b>，以單頭而言相對穩健。");
+    else if(strategy.key==="div")lines.push("屬收息股名單（<b>"+esc(DIVIDEND[s.code]||"")+"</b>標籤），波幅 "+fmt(s.vol60,0)+"%、趨勢<b>"+s.trend+"</b>；股息率未有可靠公開數據，程式不作估算，以公司最新派息公布為準。");
+    else if(strategy.key==="hot"){var hr=turnoverRank(s);lines.push("近 20 日平均成交額約 <b>"+fmt(s.turnover20,1)+" 億"+(s.currency==="HKD"?"港元":"美元")+"</b>"+(hr?"，在"+(s.market==="HK"?"港股":"美股")+"候選池排名第 <b>"+hr.rank+"／"+hr.total+"</b>":"")+"（數據截至 "+esc(s.asOf||SNAPSHOT_DATE)+" 收市，東方財富／騰訊公開日線），流動性高，發行商對沖較容易。");}
+    else if(strategy.key==="tech")lines.push("屬科技主題（<b>"+esc(TECH[s.code]||"")+"</b>），60 日歷史波幅（IV 代理）<b>"+fmt(s.vol60,0)+"%</b>，票息潛力大；趨勢<b>"+s.trend+"</b>，科技股回吐風險須一併考慮。");
+    else if(strategy.key==="sector")lines.push("屬<b>"+esc(sectorOf(s))+"</b>板塊，波幅 "+fmt(s.vol60,0)+"%、趨勢<b>"+s.trend+"</b>；單頭沒有同板塊組合的一致性效果，如希望全籃同板塊，請改選 2–4 隻。");
     else lines.push("波幅 "+fmt(s.vol60,0)+"% 與趨勢<b>"+s.trend+"</b> 平衡，並非只靠一邊。");
     lines.push("日均成交額約 <b>"+fmt(s.turnover20,1)+" 億"+(s.currency==="HKD"?"港元":"美元")+"</b>，發行商對沖較容易；單頭沒有 worst-of 拖累，KO 與接貨只取決於該股，條款簡單，容易向客戶解釋。");
     return lines;
@@ -1117,14 +1223,25 @@ function suggestWhy(b){
     lines.push("成員趨勢分數平均 <b>"+fmt(st.avgTrend,0)+"</b>，趨勢向好優先；平均波幅（IV 代理）"+fmt(st.avgVol,0)+"% 仍然足以支持票息。");
   else if(strategy.key==="margin")
     lines.push("成員平均位於一年區間 <b>"+fmt(st.avgPos,0)+"%</b> 位置，平均距離 52 週高位 <b>"+fmt(st.avgFromHigh,1)+"%</b>，買貨價相對有折讓；平均波幅 "+fmt(st.avgVol,0)+"%。");
+  else if(strategy.key==="sector")
+    lines.push("全籃同屬<b>"+esc(sectorOf(st.members[0]))+"</b>板塊，平均相關性 <b>"+fmt(st.avgCorr,2)+"</b>，同升同跌、KO 較為一致，一隻股票甩隊拖累全籃的機會較低；代價是票息通常較低，板塊下跌時全籃同時受壓。平均波幅（IV 代理）"+fmt(st.avgVol,0)+"%。");
+  else if(strategy.key==="trad")
+    lines.push("成員全屬傳統股（"+st.members.map(function(s){return esc(TRADITIONAL[s.code]||sectorOf(s));}).join("／")+"），平均波幅（IV 代理）"+fmt(st.avgVol,0)+"%，趨勢穩陣優先，票息通常較低，此為穩健取向的預期取捨。");
+  else if(strategy.key==="hot")
+    lines.push("成員近 20 日平均成交額排名前列（"+st.members.map(function(s){var r=turnoverRank(s);return esc(s.name)+" 約 "+fmt(s.turnover20,1)+" 億"+(s.currency==="HKD"?"港元":"美元")+(r?"（第 "+r.rank+"／"+r.total+"）":"");}).join("、")+"；成交額來自東方財富／騰訊公開日線，數據截至 "+esc(marketAsOf(st.members[0].market))+" 收市），流動性高，發行商對沖較容易，定價通常較好。平均波幅（IV 代理）"+fmt(st.avgVol,0)+"%。");
+  else if(strategy.key==="tech")
+    lines.push("成員全屬科技主題（"+st.members.map(function(s){return esc(s.name)+"「"+esc(TECH[s.code]||"")+"」";}).join("、")+"），平均波幅（IV 代理）<b>"+fmt(st.avgVol,0)+"%</b>，票息潛力大；同屬科技主題令相關性偏高，調整時全籃同時受壓。");
+  else if(strategy.key==="div")
+    lines.push("成員全屬收息股名單（"+st.members.map(function(s){return esc(s.name)+"「"+esc(DIVIDEND[s.code]||"")+"」";}).join("、")+"）；股息率未有可靠公開數據，程式不作估算，以公司最新派息公布為準。平均波幅（IV 代理）"+fmt(st.avgVol,0)+"%。");
   else
     lines.push("平均歷史波幅（IV 代理）<b>"+fmt(st.avgVol,0)+"%</b>，最高為 <b>"+esc(hiVol.name)+"（"+fmt(hiVol.vol60,0)+"%）</b>，票息潛力主要取決於該股；成員全部達到 "+strategy.minScore+" 分入圍門檻。");
-  lines.push("最弱一環 <b>"+esc(st.weakest.s.name)+" "+st.weakest.score+" 分</b>，平均 "+fmt(st.avgScore,0)+" 分——組合時最弱的一隻佔較大比重"+(strategy.key==="cons"?"（保守策略再加重）":"")+"，並非只挑選評分最高的幾隻股票。");
+  lines.push("最弱一環 <b>"+esc(st.weakest.s.name)+" "+st.weakest.score+" 分</b>，平均 "+fmt(st.avgScore,0)+" 分——組合時最弱的一隻佔較大比重"+(strategy.key==="cons"||strategy.key==="trad"?"（此策略再加重最弱一環）":"")+"，並非只挑選評分最高的幾隻股票。");
   var sectors=st.members.map(sectorOf);
   var uniq=[];sectors.forEach(function(x){if(uniq.indexOf(x)<0)uniq.push(x);});
-  if(st.dupPairs===0)lines.push("板塊分散："+uniq.map(esc).join("／")+"，沒有同板塊疊加。");
+  if(strategy.key==="sector"){/* 同板塊取捨已在上方說明 */}
+  else if(st.dupPairs===0)lines.push("板塊分散："+uniq.map(esc).join("／")+"，沒有同板塊疊加。");
   else lines.push("板塊有部分集中（"+uniq.map(esc).join("／")+"），是以最弱一環質素換取的取捨，警告欄已說明。");
-  lines.push("平均相關性 <b>"+fmt(st.avgCorr,2)+"</b> "+corrText(st.avgCorr)+"。");
+  if(strategy.key!=="sector")lines.push("平均相關性 <b>"+fmt(st.avgCorr,2)+"</b> "+corrText(st.avgCorr)+"。");
   var okTrend=st.members.filter(function(s){return s.trend!=="下跌";}).length;
   lines.push(okTrend===st.members.length?"成員趨勢全部並非下跌（上升／橫行整固），相對利好因素較為齊備。":
     "有 "+(st.members.length-okTrend)+" 隻趨勢偏弱，靠其他成員及評分門檻平衡，入市前須看清楚警告。");
@@ -1143,15 +1260,27 @@ function suggestWarn(b){
   if(low.length)w.push("<b>"+low.map(function(s){return esc(s.name);}).join("、")+"</b> 貼近一年低位，弱勢股格局，低位不代表便宜。");
   var spike=st.members.filter(function(s){return s.vol20>s.vol60*1.4;});
   if(spike.length)w.push("<b>"+spike.map(function(s){return esc(s.name);}).join("、")+"</b> 短期波幅急升，可能臨近業績／有事件，下單前查清楚，切勿只追求高票息。");
-  Object.keys(st.sectorCounts).forEach(function(k){
+  if(b.strategy.key==="sector"&&size>1)
+    w.push("<b>全籃同一板塊（"+esc(sectorOf(st.members[0]))+"）：</b>沒有分散，板塊消息或下跌時全籃同時受壓；相關性高亦令票息通常較低，此為換取一致性、減少甩隊拖累的取捨。");
+  else Object.keys(st.sectorCounts).forEach(function(k){
     if(st.sectorCounts[k]>=2)w.push("有 "+st.sectorCounts[k]+" 隻同屬<b>"+esc(k)+"</b>板塊，板塊下跌時會同時受壓，風險疊加。");
   });
+  if(b.strategy.key==="sector"&&st.weakest.score<50)
+    w.push("同板塊內選擇有限，最弱一環 <b>"+esc(st.weakest.s.name)+" 只有 "+st.weakest.score+" 分</b>，評分偏低——寧願改選其他板塊／隻數，也不要勉強接受弱勢成員。");
+  if(b.strategy.key==="div")
+    w.push("<b>股息率未有可靠公開數據：</b>成員只按已知收息股名單標示「高息」／「穩定派息」，程式不估算股息率；實際股息率及派息政策以公司最新公布為準，下單前須查閱。ELI 票息與股票股息是兩回事，除淨後股價通常會相應下調。");
+  if(b.strategy.key==="hot")
+    w.push("成交活躍不代表趨勢向好：熱門股波幅及估值可以偏高，仍須查看最弱一環、趨勢及 RSI 警告；成交額為近 20 日平均，數據截至 "+esc(marketAsOf(st.members[0].market))+" 收市。");
+  if(b.strategy.key==="tech")
+    w.push("<b>科技主題風險：</b>AI／半導體／互聯網平台股回吐快、業績波動大，同主題相關性偏高，板塊調整時全籃同時受壓，接貨風險較高，切勿只追求高票息。");
+  if(b.strategy.key==="trad")
+    w.push("傳統股並非不會下跌：銀行／保險受利率及信貸周期影響，能源股受油價影響；票息通常較低，須接受此取捨。");
   var fin=st.members.filter(function(s){return["銀行","保險","金融","金融科技"].indexOf(sectorOf(s))>=0;});
-  if(fin.length>=2&&st.dupPairs===0)w.push("成員同屬金融大類（銀行／保險／金融），利率與信貸周期風險會疊加。");
+  if(fin.length>=2&&st.dupPairs===0&&b.strategy.key!=="sector")w.push("成員同屬金融大類（銀行／保險／金融），利率與信貸周期風險會疊加。");
   var unknown=st.members.filter(function(s){return!SECTORS[s.code];});
   if(unknown.length)w.push("<b>"+unknown.map(function(s){return esc(s.name);}).join("、")+"</b> 為自行加入的股票，板塊未分類，集中度須人手核實。");
   if(size>1&&st.avgCorr<0.3)w.push("以偏低相關性換取票息潛力，同時一隻股票表現落後而拖累全籃的機會較高，選擇此籃須接受此取捨。");
-  if(size>1&&st.avgCorr>=0.6)w.push("相關性偏高，票息通常較低；同升同跌之下，大市急跌時全籃同時受壓。");
+  if(size>1&&st.avgCorr>=0.6&&b.strategy.key!=="sector")w.push("相關性偏高，票息通常較低；同升同跌之下，大市急跌時全籃同時受壓。");
   if(st.avgVol>=50)w.push("平均波幅 "+fmt(st.avgVol,0)+"% 偏高，接貨風險與跌穿 Strike 的機會均較大。");
   if(st.avgVol<25)w.push("平均波幅 "+fmt(st.avgVol,0)+"% 偏低，票息吸引力有限，此為保守取向的預期取捨。");
   w.push("下單前請查閱業績公佈日期；實際 coupon 及能否以整籃形式出價，以 issuer 報價為準，程式不會估算票息。");
@@ -1168,8 +1297,26 @@ function renderSuggest(){
   document.querySelectorAll("[data-suggest-size]").forEach(function(b){
     b.setAttribute("aria-pressed",+b.dataset.suggestSize===suggestSize?"true":"false");});
   var marketLab=suggestMarket==="HK"?"港股":"美股";
+  var sectorRow=document.getElementById("suggestSectorRow");
+  if(sectorRow){
+    sectorRow.hidden=strategy.key!=="sector";
+    if(strategy.key==="sector"){
+      var counts={};
+      POOL.forEach(function(s){if(s.market===suggestMarket&&SECTORS[s.code])
+        counts[SECTORS[s.code]]=(counts[SECTORS[s.code]]||0)+1;});
+      if(suggestSector&&!counts[suggestSector])suggestSector="";
+      var secs=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];});
+      document.getElementById("suggestSectorSeg").innerHTML=
+        '<button type="button" data-suggest-sector="" aria-pressed="'+(suggestSector?"false":"true")+'">自動（最強板塊）</button>'+
+        secs.map(function(sec){
+          return '<button type="button" data-suggest-sector="'+esc(sec)+'" aria-pressed="'+
+            (suggestSector===sec?"true":"false")+'">'+esc(sec)+'（'+counts[sec]+' 隻）</button>';
+        }).join("");
+    }
+  }
   var sel=document.getElementById("suggestSelection");
-  if(sel)sel.innerHTML='<span class="now">目前選擇：'+marketLab+' · '+strategy.name+' · '+sizeLabel(suggestSize)+'</span><br>'+
+  if(sel)sel.innerHTML='<span class="now">目前選擇：'+marketLab+' · '+strategy.name+
+    (strategy.key==="sector"?' · '+(suggestSector||"自動板塊"):"")+' · '+sizeLabel(suggestSize)+'</span><br>'+
     strategy.logic+'<br>'+sizeNote(suggestSize);
   var result=suggestRecommendations(suggestMarket,strategy,suggestSize);
   suggestCache=result.items;
@@ -1177,7 +1324,10 @@ function renderSuggest(){
     el.innerHTML='<div class="suggest-grid"><article class="sbasket">'+
       '<span class="styletag">'+marketLab+' · '+strategy.name+' · '+sizeLabel(suggestSize)+'</span>'+
       '<h3>未有合適推薦</h3>'+
-      '<p class="note">目前只有 '+result.eligible+' 隻'+marketLab+'達「'+strategy.name+'」入圍門檻（策略評分 ≥'+strategy.minScore+' 分等），不足以組成 '+sizeLabel(suggestSize)+'。程式不會勉強將弱勢股加入組合；可改選其他策略／隻數，或使用「即時查看新股票」加入股票至候選池，如評級達標會自動重新計算。</p></article></div>';
+      '<p class="note">'+(strategy.key==="sector"
+        ?'目前'+marketLab+(suggestSector?'「'+esc(suggestSector)+'」板塊':'各板塊')+'只有 '+result.eligible+' 隻達「同板塊組合」入圍門檻（策略評分 ≥'+strategy.minScore+' 分等），不足以組成同板塊 '+sizeLabel(suggestSize)+'。程式不會勉強將弱勢股加入組合；可改選其他板塊、減少隻數，或選「自動（最強板塊）」。'
+        :'目前只有 '+result.eligible+' 隻'+marketLab+'達「'+strategy.name+'」入圍門檻（策略評分 ≥'+strategy.minScore+' 分等），不足以組成 '+sizeLabel(suggestSize)+'。程式不會勉強將弱勢股加入組合；可改選其他策略／隻數'+(["trad","div","tech"].indexOf(strategy.key)>=0?'（此策略只限已分類名單，自行加入的股票不會納入）':'，或使用「即時查看新股票」加入股票至候選池，如評級達標會自動重新計算')+'。')
+      +'</p></article></div>';
     return;
   }
   el.innerHTML='<div class="suggest-grid">'+result.items.map(function(b,idx){
@@ -1191,6 +1341,10 @@ function renderSuggest(){
         '<span class="mstats"><span>波幅60日 <b>'+fmt(s.vol60,0)+'%</b></span><span>趨勢 <b>'+s.trend+'</b></span>'+
         '<span>RSI <b>'+fmt(s.rsi,0)+'</b></span><span>現價 <b>'+fmt(s.price)+'</b></span>'+
         '<span>距52週高位 <b>'+fmt(s.fromHigh,1)+'%</b></span>'+
+        (strategy.key==="trad"?'<span>傳統股 <b>'+esc(TRADITIONAL[s.code]||"")+'</b></span>':"")+
+        (strategy.key==="div"?'<span>收息標籤 <b>'+esc(DIVIDEND[s.code]||"")+'</b> · 股息率以最新公布為準</span>':"")+
+        (strategy.key==="tech"?'<span>科技主題 <b>'+esc(TECH[s.code]||"")+'</b></span>':"")+
+        (strategy.key==="hot"?(function(){var r=turnoverRank(s);return '<span>日均成交額 <b>'+fmt(s.turnover20,1)+' 億'+(s.currency==="HKD"?"港元":"美元")+'</b>'+(r?'（排名第 '+r.rank+'／'+r.total+'）':"")+' · 截至 '+esc(s.asOf||SNAPSHOT_DATE)+'</span>';})():"")+
         (isWeak?'<span class="weaklab">最弱一環</span>':"")+'</span></button>';
     }).join("");
     var statsRow=size===1?
@@ -1224,6 +1378,8 @@ function basketQuoteText(b){
   var lines=[];
   lines.push("ELI "+(st.members.length===1?"單頭":"Basket")+" 報價查詢（"+marketLab+" · "+strategy.name+" · "+sizeLabel(st.members.length)+"）");
   lines.push("Underlying："+st.members.map(function(s){return s.code+" "+s.name;}).join("、"));
+  if(strategy.key==="sector")lines.push("板塊：全籃同屬"+sectorOf(st.members[0])+"板塊");
+  if(strategy.key==="div")lines.push("備註：收息股組合，股息率以公司最新派息公布為準");
   lines.push("Tenor：__ 個月　KO：__%　Strike：__%　KI：__%");
   lines.push("請提供 coupon 報價，實際票息以貴行報價為準。");
   return lines.join("\n");
@@ -3033,7 +3189,7 @@ function collectState(){
   return{app:"eli-screener-state",version:1,customStocks:customs,
     watchlist:stocks.map(function(s){return s.code;}),
     basket:basket.slice(),alerts:alerts,
-    suggest:{market:suggestMarket,strategy:suggestStrategy,size:suggestSize},
+    suggest:{market:suggestMarket,strategy:suggestStrategy,size:suggestSize,sector:suggestSector},
     colorMode:document.body.classList.contains("red-up")?"red-up":"green-up",
     terms:collectTermsState(),prefs:collectPrefs()};
 }
@@ -3108,6 +3264,7 @@ function applySuggestState(sg){
   if(sg.market==="HK"||sg.market==="US")suggestMarket=sg.market;
   if(SUGGEST_STRATEGIES.some(function(x){return x.key===sg.strategy;}))suggestStrategy=sg.strategy;
   if([1,2,3,4].indexOf(sg.size)>=0)suggestSize=sg.size;
+  if(typeof sg.sector==="string")suggestSector=sg.sector;
 }
 function restoreState(){
   var raw=null;
@@ -3253,6 +3410,8 @@ document.addEventListener("click",function(e){
   if(sm){suggestMarket=sm.dataset.suggestMarket;document.getElementById("suggestMsg").textContent="";renderSuggest();scheduleSave();return;}
   var sst=e.target.closest("[data-suggest-strategy]");
   if(sst){suggestStrategy=sst.dataset.suggestStrategy;document.getElementById("suggestMsg").textContent="";renderSuggest();scheduleSave();return;}
+  var ssec=e.target.closest("[data-suggest-sector]");
+  if(ssec){suggestSector=ssec.dataset.suggestSector;document.getElementById("suggestMsg").textContent="";renderSuggest();scheduleSave();return;}
   var ssz=e.target.closest("[data-suggest-size]");
   if(ssz){suggestSize=+ssz.dataset.suggestSize;document.getElementById("suggestMsg").textContent="";renderSuggest();scheduleSave();return;}
   var cb=e.target.closest("[data-copy-basket]");
@@ -3436,7 +3595,7 @@ function exportData(){
     stocks:stocks.map(function(s){return{code:s.code,name:s.name,market:s.market,currency:s.currency,custom:!!s.custom,asOf:s.asOf||SNAPSHOT_DATE};}),
     customStocks:POOL.filter(function(s){return s.custom;}).map(serializeCustom),
     alerts:alerts,basket:basket,termsIndicators:terms.indicators,termsChartDays:terms.chartDays,
-    suggest:{market:suggestMarket,strategy:suggestStrategy,size:suggestSize},
+    suggest:{market:suggestMarket,strategy:suggestStrategy,size:suggestSize,sector:suggestSector},
     terms:collectTermsState(),prefs:collectPrefs(),
     dataAsOf:{HK:marketAsOf("HK"),US:marketAsOf("US"),
       indices:INDICES.map(function(x){return{code:x.code,asOf:x.asOf||SNAPSHOT_DATE};}),
@@ -3500,6 +3659,7 @@ document.getElementById("importBtn").addEventListener("click",function(){
       if(d.suggest.market==="HK"||d.suggest.market==="US")suggestMarket=d.suggest.market;
       if(SUGGEST_STRATEGIES.some(function(x){return x.key===d.suggest.strategy;}))suggestStrategy=d.suggest.strategy;
       if([1,2,3,4].indexOf(d.suggest.size)>=0)suggestSize=d.suggest.size;
+      if(typeof d.suggest.sector==="string")suggestSector=d.suggest.sector;
     }
     applyImportedExtras(d);
     setColorMode(d.colorMode==="red-up"?"red-up":"green-up");
