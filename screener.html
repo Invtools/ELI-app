@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0a1428">
 <link rel="icon" type="image/png" href="image.png" />
-<title>選股指南（測試版）· ELI 選股</title>
+<title>選股指南 · ELI 選股</title>
 <script>
 /* 開頁前先套用已存主題避免閃色；與 ELI 記錄及 Invtools 首頁共用
    localStorage key「eli-fenxiang-theme-v1」，data-theme 值一致。
@@ -52,6 +52,10 @@ try {
   if (__t === "green" || __t === "burgundy") __t = "navy";
   if (__t === "holiday") __t = "hol-" + __holId();
   if (__t && __t !== "system") document.documentElement.setAttribute("data-theme", __t);
+} catch (e) {}
+try {
+  if (localStorage.getItem("eli-screener-color-v1") === "red-up")
+    document.documentElement.classList.add("red-up");
 } catch (e) {}
 </script>
 <style>
@@ -118,7 +122,9 @@ h1 .tag{font-size:12px;color:var(--on-accent);background:var(--accent);border-ra
 .index .val{font-size:22px;font-weight:800;margin:3px 0 2px;font-variant-numeric:tabular-nums}
 .index .chg{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
 .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
-body.red-up{--up:#e5484d;--down:#159a63}
+body.red-up,html.red-up{--up:#e5484d;--down:#159a63}
+.storage-warn{background:color-mix(in srgb,var(--warn) 14%,var(--card));border:1px solid var(--warn);color:var(--ink);border-radius:var(--radius);padding:12px 14px;margin:12px 0 2px;font-size:13.5px;line-height:1.65}
+.storage-warn b{color:var(--warn)}
 section{margin-top:16px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
 .panel h2{font-size:18px;margin:0 0 4px}
@@ -390,7 +396,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 <div class="wrap">
 <div id="mainView">
   <div class="top">
-    <h1>選股指南<span class="tag">測試版 · ELI 選股</span></h1>
+    <h1>選股指南<span class="tag">ELI 選股</span></h1>
     <div class="topbtns">
       <button class="ghost" id="themeBtn" type="button" aria-haspopup="dialog">主題配色</button>
       <button class="ghost" id="colorToggle" type="button" aria-pressed="false" title="預設綠升紅跌；點擊可轉為紅升綠跌（港式）">升跌顏色：綠升紅跌</button>
@@ -403,6 +409,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     <button type="button" class="ghost" id="refreshDataBtn">立即更新</button>
     <div class="dprog" id="dataProgWrap" hidden><i id="dataProg"></i></div>
   </div>
+  <div class="storage-warn" id="storageWarn" role="alert" hidden></div>
 
   <div class="indices" id="indices" aria-label="主要指數"></div>
 
@@ -469,7 +476,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </form>
     <p class="lookupmsg" id="lookupMsg" aria-live="polite">純數字會自動視為港股（700 會自動轉為 0700），英文代號會自動視為美股。</p>
     <div id="lookupResult"></div>
-    <p class="note">儲存限制：此為靜態測試版，沒有後台儲存——自行加入的股票、自選、Basket 及到價提示只保留於本次開啟期間，重新整理或關閉後再開啟便會消失（候選股／指數的公開市場數據會儲存於本機快取，供每日自動更新使用，不包含您的清單）。如需保留，請使用頁面下方「匯出／匯入」下載 JSON（自行加入股票的數據會一併匯出），下次重新匯入，或在合併至 ELI 時轉移。</p>
+    <p class="note"><b>資料儲存於本機裝置：</b>自行加入的股票、自選、Basket 及到價提示會自動儲存於此裝置的瀏覽器，重新整理或關閉後再開啟會自動恢復，無需每次匯出。匯出／匯入 JSON 保留作備份及轉換裝置之用；清除瀏覽器網站資料會同時清除記錄，建議定期匯出備份。</p>
   </section>
 
   <section class="panel" id="screener">
@@ -543,14 +550,14 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
           <button class="primary" type="submit">加入提示</button>
         </form>
         <div id="alerts" style="margin-top:14px"></div>
-        <p class="note">提示只保留於本次開啟期間；匯出自選股時會一併匯出。</p>
+        <p class="note">提示會自動儲存於本機裝置，重新開啟後仍會保留；匯出時亦會一併匯出。</p>
       </section>
     </div>
   </div>
 
   <section class="panel">
     <h2>ELI 距離預覽</h2>
-    <p class="sub">合併後在 ELI 卡點擊 underlying，便會自動帶入這些數字；目前可手動輸入 Initial Spot 及百分比試算。現價採用上方所選股票的最新收市價。</p>
+    <p class="sub">可手動輸入 Initial Spot 及百分比試算距離。現價採用上方所選股票的最新收市價。</p>
     <form id="eliForm">
       <div class="row" id="eliInputs" style="grid-template-columns:repeat(4,1fr)">
         <label>Initial Spot<input id="eliInitial" type="number" step="any" min="0"></label>
@@ -567,11 +574,11 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
       <h2>自行加入的股票</h2>
       <p class="sub">使用頁面上方「即時查看新股票」查詢後再加入的股票，會在候選池、自選及 Basket 中標示「自行加入」，並採用同一套評分及圖表。此處可一次查看全部並移除。</p>
       <div id="customList"></div>
-      <p class="note">靜態測試版沒有後台儲存：自行加入的股票只保留於本次開啟期間，重新整理便會消失。請使用右方匯出 JSON 備份（連同自行加入股票的日線數據一併匯出），下次重新匯入即可回復，合併至 ELI 時亦以同一檔案轉移。</p>
+      <p class="note">自行加入的股票會自動儲存於本機裝置，重新整理或重新開啟後仍會保留。如需備份或轉換裝置，請使用右方匯出 JSON（連同自行加入股票的日線數據一併匯出）。</p>
     </section>
     <section class="panel" style="margin-top:0">
-      <h2>匯出／匯入（供合併轉移）</h2>
-      <p class="sub">自選股、到價提示、Basket、自行加入的股票（連日線數據）、客戶圖技術指標開關、升跌顏色選擇（預設綠升紅跌）及建議推薦的市場／策略／隻數選擇，均以獨立 JSON 格式儲存，不會與 ELI 客戶記錄混雜；合併時可一鍵匯入 ELI。重新整理頁面前請先匯出，否則自行加入的股票及清單會消失。</p>
+      <h2>匯出／匯入（備份及轉換裝置）</h2>
+      <p class="sub">記錄會自動儲存於本機裝置，無需每次匯出。此處的 JSON 匯出／匯入保留作備份及轉換裝置之用：內容包括自選股、到價提示、Basket、自行加入的股票（連日線數據）、Issuer Terms 輸入內容、客戶圖技術指標開關、升跌顏色選擇（預設綠升紅跌）及建議推薦的市場／策略／隻數選擇。匯入後會取代現有清單，並自動儲存於本機裝置。</p>
       <div class="btnrow">
         <button class="primary" id="exportBtn" type="button">下載 JSON</button>
         <button class="ghost" id="copyBtn" type="button">複製 JSON</button>
@@ -583,13 +590,12 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
   </div>
 
   <section class="panel">
-    <h2>合併至 ELI 的預留安排</h2>
+    <h2>資料儲存說明</h2>
     <ul class="merge">
-      <li><b>同一套深藍金主題與手機版面</b>，合併時加入「選股指南／ELI 選股」分頁，其他 RM 無需重新安裝。</li>
-      <li><b>自選股、Basket 與自行加入的股票獨立儲存</b>（採用上方 JSON 格式），與 ELI 客戶記錄分開，不會混亂。</li>
-      <li><b>共用 ELI 港股／美股收市價</b>，候選池評分及圖表每日隨收市更新（測試版已實現開啟程式自動更新＋本機快取，合併時一併轉移）。</li>
-      <li><b>點擊 ELI 卡的 underlying 即可跳轉至此</b>，查看圖表、技術走勢及與 KO／KI／Strike 的距離。</li>
-      <li>合併前先在測試版完成測試，確認原有功能齊全，才推出至正式連結。</li>
+      <li><b>記錄自動儲存於本機裝置</b>：自行加入的股票、自選清單、Basket、到價提示、策略／隻數／市場選擇、升跌顏色、技術指標開關及 Issuer Terms 輸入內容，重新整理或關閉後再開啟會自動恢復。</li>
+      <li><b>只儲存於此裝置、此瀏覽器</b>：轉換裝置或改用另一瀏覽器開啟，記錄不會自動跟隨；請使用上方「匯出／匯入」JSON 備份及轉移。</li>
+      <li><b>清除瀏覽器網站資料會同時清除記錄</b>，建議定期匯出 JSON 備份保存。</li>
+      <li><b>市場數據快取與記錄分開儲存</b>：每日自動更新的候選股／指數數據會儲存於本機快取，更新不會清除您的清單及設定。</li>
     </ul>
   </section>
 
@@ -602,7 +608,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     <button type="button" class="ghost" id="backToMainBtn">← 返回選股／建議推薦</button>
   </div>
   <h1 style="margin-top:14px">輸入 Issuer Terms<span class="tag">製作客戶圖</span></h1>
-  <p class="snapshot">取得 issuer 報價後，將條款全部輸入下方，右方／下方會即時生成一張簡潔的客戶圖（按 Excel 模板欄位及中英標籤，深藍金版本）。正在輸入的資料在返回選股頁後再進入仍會保留；但此為靜態測試版，重新整理頁面便會清空，請先下載圖片或截圖。</p>
+  <p class="snapshot">取得 issuer 報價後，將條款全部輸入下方，下方會即時生成一張簡潔的客戶圖（按 Excel 模板欄位及中英標籤，深藍金版本）。正在輸入的條款及 underlying 會自動儲存於本機裝置，返回選股頁或重新整理後再進入仍會保留；生成客戶圖後仍建議下載圖片或截圖保存。</p>
 
   <section class="panel" style="margin-top:14px">
     <h2>1. 產品與條款</h2>
@@ -672,7 +678,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
       </div>
     </div>
     <h3 style="margin:16px 0 0;font-size:15px">技術指標顯示（逐項開關，選取後才顯示於客戶圖）</h3>
-    <p class="note" style="margin-top:4px">預設只開啟 RSI14、MA50 及走勢結論，加入少量已足夠；如希望向客戶展示更多，可逐項開啟，或點擊預設組合。MA 與支持／阻力開啟後會疊加於走勢圖上（MA 為同色虛線、支持／阻力為同色點線）。開關選擇會隨 JSON 匯出／匯入一併保存。</p>
+    <p class="note" style="margin-top:4px">預設只開啟 RSI14、MA50 及走勢結論，加入少量已足夠；如希望向客戶展示更多，可逐項開啟，或點擊預設組合。MA 與支持／阻力開啟後會疊加於走勢圖上（MA 為同色虛線、支持／阻力為同色點線）。開關選擇會自動儲存於本機裝置，亦會隨 JSON 匯出／匯入一併保存。</p>
     <div class="toolbar" style="margin:8px 0 0">
       <div class="seg" role="group" aria-label="技術指標預設組合">
         <button type="button" data-ind-preset="simple">簡潔</button>
@@ -693,7 +699,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
       <p class="longpress">長按下方圖片 → 選擇「儲存影像」<small>儲存後便可在相簿查看／經 WhatsApp 轉發給客戶。修改條款後，須重新生成一次。</small></p>
       <img id="pngPreviewImg" alt="客戶圖 PNG 預覽，長按可以儲存影像">
     </div>
-    <p class="save-note"><b>手機無法下載 PNG？</b>很大機會是因為目前身處 Muse app 內嵌環境，iPhone 內嵌 webview 經常封鎖檔案下載，點擊下載按鈕會沒有反應——並非圖片無法生成。請改用上方「分享／儲存圖片」（經 iOS 分享表儲存或直接經 WhatsApp 發送），或「生成圖片，長按儲存」。合併至 ELI 正式版後（GitHub Pages＋Safari／加入主畫面開啟），下載 PNG 會回復正常；桌面瀏覽器及 Safari 目前使用下載按鈕亦可。</p>
+    <p class="save-note"><b>手機無法下載 PNG？</b>很大機會是因為目前身處 Muse app 內嵌環境，iPhone 內嵌 webview 經常封鎖檔案下載，點擊下載按鈕會沒有反應——並非圖片無法生成。請改用上方「分享／儲存圖片」（經 iOS 分享表儲存或直接經 WhatsApp 發送），或「生成圖片，長按儲存」。在 Safari 或加入主畫面後開啟，下載 PNG 一般可正常使用；桌面瀏覽器及 Safari 目前使用下載按鈕亦可。</p>
   </section>
 </div>
 </div>
@@ -1468,7 +1474,7 @@ function renderDetail(){
   var aw=document.getElementById("addWatchBtn");
   if(aw)aw.addEventListener("click",function(){stocks.push(s);renderAll();});
   document.querySelectorAll("[data-range]").forEach(function(b){
-    b.addEventListener("click",function(){chartRange=+b.dataset.range;renderDetail();});
+    b.addEventListener("click",function(){chartRange=+b.dataset.range;renderDetail();scheduleSave();});
   });
   var init=document.getElementById("eliInitial");
   if(!init.dataset.touched)init.value=s.price;
@@ -1564,7 +1570,7 @@ function renderPreview(){
       (s.custom&&inPool?'<button type="button" class="ghost" data-preview-action="remove">移除自行加入的股票</button>':"")+
     '</div>'+
     '<p class="note">數據來源：'+esc(s.source||"東方財富公開日線（前復權）")+'，截至 '+(s.asOf||SNAPSHOT_DATE)+' 收市'+(s.fetchedAt?'，'+esc(s.fetchedAt):'')+'。此為公開日線收市價，並非即時報價；歷史波幅為 IV 代理，並非真實 IV。'+
-    (s.custom&&!inPool?'目前尚未加入名單，重新整理便會消失；認為合適可點擊上方加入，加入後請匯出 JSON 備份。':"")+'</p>'+
+    (s.custom&&!inPool?'目前尚未加入名單，重新整理後查詢結果不會保留；認為合適可點擊上方加入，加入後會自動儲存於本機裝置。':"")+'</p>'+
     '</article>';
 }
 function ensureInPool(s){
@@ -1590,7 +1596,7 @@ function addPreviewTo(target){
   selectedCode=s.code;
   document.getElementById("eliInitial").dataset.touched="";
   renderAll();
-  setLookupMsg(esc(s.name)+"（"+esc(s.code)+"）已"+(target==="pool"?"加入候選池，標示「自行加入」":target==="watch"?(stocks.some(function(x){return x.code===s.code;})?"加入自選，標示「自行加入」":"移出自選"):(basket.indexOf(s.code)>=0?"加入 Basket，標示「自行加入」":"移出 Basket"))+"。請匯出 JSON 備份，如在重新整理前未有匯出，資料會消失。","ok");
+  setLookupMsg(esc(s.name)+"（"+esc(s.code)+"）已"+(target==="pool"?"加入候選池，標示「自行加入」":target==="watch"?(stocks.some(function(x){return x.code===s.code;})?"加入自選，標示「自行加入」":"移出自選"):(basket.indexOf(s.code)>=0?"加入 Basket，標示「自行加入」":"移出 Basket"))+"。已自動儲存於本機裝置，重新整理或重新開啟後仍會保留。","ok");
 }
 function removeCustom(code){
   var s=poolFind(code);
@@ -1618,11 +1624,33 @@ function renderCustomList(){
   }).join("");
 }
 var jsonpSeq=0;
-function eastmoneyKline(secid){
+var userQueryActive=false;
+function sleepMs(ms){return new Promise(function(r){setTimeout(r,ms);});}
+/* 用戶主動查詢時：來源連接失敗／逾時自動重試一次（短暫延遲後），
+   每日背景更新不重試，避免來源故障時塞車更嚴重。 */
+function klineWithRetry(fn,arg,timeoutMs,retry){
+  return fn(arg,timeoutMs).catch(function(err){
+    if(!retry)throw err;
+    return sleepMs(900).then(function(){return fn(arg,timeoutMs+3000);});
+  });
+}
+/* 每日更新進行中時用戶查詢先排隊（最多等 25 秒），避免同時向來源
+   發出大量請求互相塞車／觸發限流；等候期間介面會提示稍候。 */
+function waitForDataUpdate(){
+  if(typeof dataState==="undefined"||!dataState.updating)return Promise.resolve(false);
+  var waited=0;
+  return new Promise(function(resolve){
+    (function poll(){
+      if(!dataState.updating||waited>=25000){resolve(true);return;}
+      waited+=500;setTimeout(poll,500);
+    })();
+  });
+}
+function eastmoneyKline(secid,timeoutMs){
   return new Promise(function(resolve,reject){
     var cb="__emKline"+(++jsonpSeq)+"_"+Date.now();
     var script=document.createElement("script");
-    var timer=setTimeout(function(){cleanup();reject(new Error("timeout"));},9000);
+    var timer=setTimeout(function(){cleanup();reject(new Error("timeout"));},timeoutMs||11000);
     function cleanup(){
       clearTimeout(timer);
       try{delete window[cb];}catch(e){window[cb]=undefined;}
@@ -1637,11 +1665,11 @@ function eastmoneyKline(secid){
     document.head.appendChild(script);
   });
 }
-function tencentKline(param){
+function tencentKline(param,timeoutMs){
   return new Promise(function(resolve,reject){
     var cb="__txKline"+(++jsonpSeq)+"_"+Date.now();
     var script=document.createElement("script");
-    var timer=setTimeout(function(){cleanup();reject(new Error("timeout"));},10000);
+    var timer=setTimeout(function(){cleanup();reject(new Error("timeout"));},timeoutMs||13000);
     function cleanup(){
       clearTimeout(timer);
       try{delete window[cb];}catch(e){window[cb]=undefined;}
@@ -1677,19 +1705,20 @@ function buildStockFromRows(norm,name,rows,source){
   if(!(s.vol60>=0)||!isFinite(s.vol60))throw new Error("incomplete");
   return s;
 }
-function fetchWithBuilder(norm,builder){
-  var shortInfo=null,networkFail=false;
+function fetchWithBuilder(norm,builder,opts){
+  var retry=!!(opts&&opts.retry);
+  var shortInfo=null,emNetwork=false,emEmpty=false,txNetwork=false,txEmpty=false;
   function noteShort(e){if(e&&e.shortCount!=null&&(!shortInfo||e.shortCount>shortInfo.shortCount))shortInfo=e;}
   function tryTencent(i){
     if(i>=norm.tencentParams.length){
       if(shortInfo)throw new Error("已查得 "+shortInfo.stockName+"（"+norm.code+"），但公開來源只有 "+shortInfo.shortCount+" 個交易日數據，不足以計算 60 日波幅（IV 代理）及評級，因此未有加入。請待上市時間較長，或挑選另一隻股票。");
-      if(networkFail)throw new Error("無法連接公開數據來源（東方財富／騰訊），可能是網絡問題或來源暫時沒有回應。請檢查網絡後再點擊查詢，無需重新輸入代號。");
-      throw new Error("未能查得「"+norm.code+"」：公開來源沒有此代號的日線數據。請檢查是否輸入錯誤——港股請輸入純數字（例如 0700、9988），美股請輸入英文代號（例如 NVDA、BRK.B）；剛上市、已除牌或並非股票的代號亦可能未能查得。");
+      if((emNetwork&&txNetwork)||(norm.market==="US"&&emEmpty&&txNetwork))throw new Error("公開數據來源暫時沒有回應（東方財富及騰訊均未能連接或逾時，自動重試後仍未成功，可能是網絡問題或來源暫時繁忙／限流），並非查無此股票。請稍候片刻再點擊查詢，無需重新輸入代號。");
+      throw new Error("查無此股票：公開來源沒有「"+norm.code+"」的日線數據。請檢查是否輸入錯誤——港股請輸入純數字（例如 0700、9988），美股請輸入英文代號（例如 NVDA、BRK.B）；剛上市、已除牌或並非股票的代號亦可能未能查得。");
     }
-    return tencentKline(norm.tencentParams[i]).then(function(resp){
+    return klineWithRetry(tencentKline,norm.tencentParams[i],13000,retry).then(function(resp){
       var data=resp&&resp.data&&resp.data[norm.tencentParams[i]];
       var raw=data&&(data.qfqday||data.day);
-      if(!raw||!raw.length)return tryTencent(i+1);
+      if(!raw||!raw.length){txEmpty=true;return tryTencent(i+1);}
       var qt=data.qt&&data.qt[norm.tencentParams[i]];
       var rows=raw.map(function(p){
         return{date:String(p[0]),open:+p[1],close:+p[2],high:+p[3],low:+p[4],vol:+p[5]||0,amount:(+p[2])*(+p[5]||0)};
@@ -1700,13 +1729,13 @@ function fetchWithBuilder(norm,builder){
         if(e&&e.shortCount!=null){noteShort(e);return tryTencent(i+1);}
         throw new Error("已查得 "+norm.code+"，但日線數據不完整，無法計算波幅及評級，因此未有加入。");
       }
-    },function(){networkFail=true;return tryTencent(i+1);});
+    },function(){txNetwork=true;return tryTencent(i+1);});
   }
   function tryEastmoney(i){
     if(i>=norm.secids.length)return tryTencent(0);
-    return eastmoneyKline(norm.secids[i]).then(function(resp){
+    return klineWithRetry(eastmoneyKline,norm.secids[i],11000,retry).then(function(resp){
       var data=resp&&resp.data;
-      if(!data||!Array.isArray(data.klines)||!data.klines.length)return tryEastmoney(i+1);
+      if(!data||!Array.isArray(data.klines)||!data.klines.length){emEmpty=true;return tryEastmoney(i+1);}
       var rows=data.klines.map(function(line){
         var p=String(line).split(",");
         return{date:p[0],open:+p[1],close:+p[2],high:+p[3],low:+p[4],vol:+p[5]||0,amount:+p[6]||0};
@@ -1717,11 +1746,11 @@ function fetchWithBuilder(norm,builder){
         if(e&&e.shortCount!=null){noteShort(e);return tryTencent(0);}
         throw new Error("已查得 "+norm.code+"，但日線數據不完整，無法計算波幅及評級，因此未有加入。");
       }
-    },function(){networkFail=true;return tryTencent(0);});
+    },function(){emNetwork=true;return tryTencent(0);});
   }
   return tryEastmoney(0);
 }
-function fetchStock(norm){return fetchWithBuilder(norm,buildStockFromRows);}
+function fetchStock(norm,opts){return fetchWithBuilder(norm,buildStockFromRows,opts);}
 function serializeCustom(s){
   return{code:s.code,name:s.name,market:s.market,currency:s.currency,price:s.price,change:s.change,changePct:s.changePct,
     open:s.open,high:s.high,low:s.low,prev:s.prev,turnover20:s.turnover20,
@@ -1972,7 +2001,7 @@ function renderFooter(){
     " 收市、美股數據截至 "+marketAsOf("US")+" 收市（兩地收市時間不同，逐個市場標明；週末／假期顯示最近交易日），"+
     "指數："+indexAsOfText()+"。開啟程式會自動檢查有否新收市數據，如有便更新全部候選股及指數；同一日重新開啟會使用本機快取，不會重複取得；"+
     "哪一隻未能取得，便會保留舊數據並在卡上標明日期。公開日線為收市價，並非即時報價，未收市當日不會當作收市價使用。"+
-    "自行加入的股票、自選、Basket 及提示只保留於本次開啟期間（本機快取只儲存公開市場數據），請使用匯出 JSON 備份。"+
+    "自行加入的股票、自選、Basket、提示及設定會自動儲存於本機裝置，重新開啟後自動恢復；清除瀏覽器網站資料會同時清除記錄，建議定期匯出 JSON 備份，轉換裝置時亦以 JSON 轉移。"+
     "歷史波幅是以日收市價計算的年化波幅，只是 IV 的代理指標，並非期權引伸波幅（IV）本身；實際 ELI 票息由發行商按當時 IV、相關性及對沖成本定價。"+
     "評分及技術結論只供篩選參考，不構成投資建議；哪些股票可用作 underlying 以 BNP／GS／UBS／HSBC 名單為準，下單前請查閱業績公佈日期，並以銀行報價為準。";
 }
@@ -1988,6 +2017,7 @@ function refreshData(manual){
   renderDataStatus("updating",{done:0,total:total});
   var next=0;
   function worker(){
+    if(userQueryActive)return sleepMs(600).then(worker);
     if(next>=jobs.length)return Promise.resolve();
     var job=jobs[next++];
     var norm=job.kind==="index"?INDEX_NORMS[job.item.code]:normForExisting(job.item);
@@ -2131,6 +2161,7 @@ function applyCouponRounding(){
   input.value=adj.toFixed(2);
   saveProductFields();
   renderTermsPreview();
+  scheduleSave();
 }
 function termsModel(){
   var isFCN=terms.product==="FCN";
@@ -2472,7 +2503,7 @@ function setSlotStock(i,s){
   var codeIn=document.getElementById("slotCode"+i),initIn=document.getElementById("slotInitial"+i);
   if(codeIn)codeIn.value=s?s.code:"";
   if(initIn)initIn.value=s?s.price:"";
-  renderSlotInfo(i);updateSlotBtn(i);
+  renderSlotInfo(i);updateSlotBtn(i);scheduleSave();
 }
 function renderSlotInfo(i){
   var el=document.getElementById("slotInfo"+i);if(!el)return;
@@ -2518,14 +2549,20 @@ function lookupSlot(i){
   }
   var btn=document.querySelector('[data-slot-lookup="'+i+'"]');
   if(btn){btn.disabled=true;btn.classList.remove("ready");btn.innerHTML='<span class="spinner" aria-hidden="true"></span>查詢中，請稍等…';}
-  msg.textContent="正在查詢 "+norm.code+" 的公開日線數據，查詢後會自動帶入，無需再次點擊…";
-  fetchStock(norm).then(function(s){
+  userQueryActive=true;
+  msg.textContent=(typeof dataState!=="undefined"&&dataState.updating)?
+    "每日數據更新進行中，查詢 "+norm.code+" 已排隊，更新完成後會自動查詢並帶入，無需重新輸入，請稍候…":
+    "正在查詢 "+norm.code+" 的公開日線數據，查詢後會自動帶入，無需再次點擊；如來源暫時沒有回應，程式會自動重試…";
+  waitForDataUpdate().then(function(){
+    return fetchStock(norm,{retry:true});
+  }).then(function(s){
     var pooled=ensureInPool(s);
     setSlotStock(i,pooled);renderAll();
     msg.textContent="已查得並帶入 "+pooled.name+"（"+pooled.code+"），數據截至 "+pooled.asOf+" 收市；同時加入候選池並標示「自行加入」，如評級達標會納入建議推薦。";
   }).catch(function(err){
-    msg.textContent=(err&&err.message?err.message:"查詢失敗，請再試一次。")+" 未有帶入任何股票。";
+    msg.textContent=(err&&err.message?err.message:"查詢失敗，請再試一次。")+" 未有帶入任何股票，代號已保留，再點擊金色按鈕即可重試。";
   }).then(function(){
+    userQueryActive=false;
     if(btn){btn.disabled=false;updateSlotBtn(i);}
   });
 }
@@ -2556,7 +2593,7 @@ function renderIndicatorToggles(){
   el.querySelectorAll("[data-indicator]").forEach(function(cb){
     cb.addEventListener("change",function(){
       terms.indicators[cb.dataset.indicator]=cb.checked;
-      renderTermsPreview();
+      renderTermsPreview();scheduleSave();
     });
   });
 }
@@ -2578,8 +2615,8 @@ function initTerms(){
     .forEach(function(id){
       document.getElementById(id).addEventListener("input",function(){
         if(id==="tRate")terms.couponNote="";
-        saveProductFields();renderTermsPreview();});
-      document.getElementById(id).addEventListener("change",function(){saveProductFields();renderTermsPreview();});
+        saveProductFields();renderTermsPreview();scheduleSave();});
+      document.getElementById(id).addEventListener("change",function(){saveProductFields();renderTermsPreview();scheduleSave();});
     });
   /* FCN 利息：離開欄位即自動進位並更新輸入框（PBE 不適用） */
   document.getElementById("tRate").addEventListener("blur",applyCouponRounding);
@@ -2587,12 +2624,12 @@ function initTerms(){
     document.getElementById("slotInitial"+idx).addEventListener("input",function(){
       var v=parseFloat(this.value);
       terms.slots[idx].initial=isFinite(v)&&v>0?v:null;
-      renderTermsPreview();
+      renderTermsPreview();scheduleSave();
     });
     document.getElementById("slotCode"+idx).addEventListener("keydown",function(e){
       if(e.key==="Enter"){e.preventDefault();lookupSlot(idx);}
     });
-    document.getElementById("slotCode"+idx).addEventListener("input",function(){updateSlotBtn(idx);});
+    document.getElementById("slotCode"+idx).addEventListener("input",function(){updateSlotBtn(idx);scheduleSave();});
   })(j);
 }
 
@@ -2931,8 +2968,240 @@ function setupShareBtn(){
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[probe]}))btn.hidden=false;
   }catch(e){/* 不支援就保持隱藏，用長按儲存 */}
 }
+
+/* ---- 本機儲存（正式版）----
+   自行加入的股票、自選、Basket、到價提示、策略／隻數／市場選擇、
+   升跌顏色、技術指標開關及 Issuer Terms 輸入內容，全部自動儲存於
+   本機裝置的 localStorage，重新整理或關閉後再開啟自動恢復。
+   匯出／匯入 JSON 保留作備份及轉換裝置之用。
+   儲存失敗（私隱模式／容量不足）會即時顯示警告，不會靜默遺失；
+   容量不足時會先清除可重新取得的市場數據快取，再重試儲存記錄。 */
+var STATE_KEY="eli-screener-state-v1";
+var stateReady=false,saveTimer=null,lastSavedSnapshot=null;
+var pendingTermsFields={},pendingSlotCodeInputs=["","","",""],pendingEli=null;
+function showStorageWarn(msg){
+  var el=document.getElementById("storageWarn");
+  if(el){el.innerHTML=msg;el.hidden=false;}
+}
+function hideStorageWarn(){
+  var el=document.getElementById("storageWarn");
+  if(el)el.hidden=true;
+}
+function storageUnavailableMsg(){
+  return "<b>⚠ 本機儲存不可用，記錄未能保留。</b>此瀏覽器目前不容許儲存網站資料"+
+    "（例如正在使用私隱／無痕模式，或瀏覽器已封鎖網站資料），自行加入的股票、自選、"+
+    "Basket、提示及設定只會保留於本次開啟期間，重新整理或關閉後便會消失。"+
+    "如需保留，請使用頁面下方「匯出／匯入」下載或複製 JSON 備份，"+
+    "或改用一般模式開啟此頁。";
+}
+function checkStorage(){
+  try{
+    localStorage.setItem("__eli_screener_probe__","1");
+    localStorage.removeItem("__eli_screener_probe__");
+    return true;
+  }catch(e){showStorageWarn(storageUnavailableMsg());return false;}
+}
+function collectTermsState(){
+  if(document.getElementById("tBarrierPct"))saveProductFields();
+  var fields={};
+  ["tKoType","tBarrierType","tStrikePct","tKiPct","tTenor","tCurrency","tPrincipal","tOverride"]
+    .forEach(function(id){var el=document.getElementById(id);if(el)fields[id]=el.value;});
+  return{product:terms.product,chartDays:terms.chartDays,indicators:terms.indicators,
+    koPct:terms.koPct,couponPct:terms.couponPct,rateFCN:terms.rateFCN,ratePBE:terms.ratePBE,
+    couponNote:terms.couponNote,fields:fields,
+    slots:terms.slots.map(function(slot,i){
+      var codeIn=document.getElementById("slotCode"+i);
+      return{code:slot.stock?slot.stock.code:null,initial:slot.initial,
+        codeInput:codeIn?codeIn.value:(slot.stock?slot.stock.code:"")};
+    })};
+}
+function collectPrefs(){
+  function val(id){var el=document.getElementById(id);return el?el.value:"";}
+  var init=document.getElementById("eliInitial");
+  return{poolMode:poolMode,poolFilter:poolFilter,poolSort:poolSort,filter:filter,
+    sorted:sorted,selectedCode:selectedCode,chartRange:chartRange,previewRange:previewRange,
+    eli:{initial:val("eliInitial"),ko:val("eliKo"),strike:val("eliStrike"),ki:val("eliKi"),
+      touched:init&&init.dataset.touched?"1":""}};
+}
+function collectState(){
+  var customs=[],seen={};
+  POOL.forEach(function(s){if(s.custom&&!seen[s.code]){seen[s.code]=1;customs.push(serializeCustom(s));}});
+  terms.slots.forEach(function(slot){
+    var s=slot.stock;
+    if(s&&s.custom&&!seen[s.code]){seen[s.code]=1;customs.push(serializeCustom(s));}
+  });
+  return{app:"eli-screener-state",version:1,customStocks:customs,
+    watchlist:stocks.map(function(s){return s.code;}),
+    basket:basket.slice(),alerts:alerts,
+    suggest:{market:suggestMarket,strategy:suggestStrategy,size:suggestSize},
+    colorMode:document.body.classList.contains("red-up")?"red-up":"green-up",
+    terms:collectTermsState(),prefs:collectPrefs()};
+}
+function saveStateNow(){
+  if(!stateReady)return true;
+  var json;
+  try{json=JSON.stringify(collectState());}catch(e){return false;}
+  if(json===lastSavedSnapshot)return true;
+  try{
+    localStorage.setItem(STATE_KEY,json);
+  }catch(e1){
+    /* 容量不足：市場數據快取可重新取得，先清除再重試，記錄優先 */
+    try{
+      localStorage.removeItem(DATA_CACHE_KEY);
+      localStorage.setItem(STATE_KEY,json);
+    }catch(e2){
+      showStorageWarn("<b>⚠ 記錄未能儲存於本機裝置。</b>可能是瀏覽器儲存空間不足，"+
+        "或正在使用私隱／無痕模式。自行加入的股票、自選、Basket、提示及設定"+
+        "目前只保留於本次開啟期間，重新整理或關閉後可能消失。"+
+        "請即使用頁面下方「匯出／匯入」下載或複製 JSON 備份，"+
+        "並考慮清除其他網站資料後再試。");
+      return false;
+    }
+  }
+  lastSavedSnapshot=json;
+  hideStorageWarn();
+  return true;
+}
+function scheduleSave(){
+  if(!stateReady)return;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveStateNow,300);
+}
+function applyTermsState(t){
+  if(!t||typeof t!=="object")return;
+  if(t.product==="FCN"||t.product==="PBE")terms.product=t.product;
+  if([64,127,253].indexOf(t.chartDays)>=0)terms.chartDays=t.chartDays;
+  if(t.indicators&&typeof t.indicators==="object"){
+    terms.indicators={};
+    INDICATORS.forEach(function(ind){if(t.indicators[ind.key])terms.indicators[ind.key]=true;});
+  }
+  if(isFinite(t.koPct))terms.koPct=+t.koPct;
+  if(isFinite(t.couponPct))terms.couponPct=+t.couponPct;
+  if(typeof t.rateFCN==="string")terms.rateFCN=t.rateFCN;
+  if(typeof t.ratePBE==="string")terms.ratePBE=t.ratePBE;
+  if(typeof t.couponNote==="string")terms.couponNote=t.couponNote;
+  pendingTermsFields=(t.fields&&typeof t.fields==="object")?t.fields:{};
+  for(var i=0;i<4;i++){
+    var sd=Array.isArray(t.slots)?t.slots[i]:null;
+    var stock=sd&&sd.code?poolFind(sd.code):null;
+    terms.slots[i]={stock:stock,
+      initial:stock?(isFinite(sd.initial)&&sd.initial>0?+sd.initial:stock.price):null};
+    pendingSlotCodeInputs[i]=sd&&typeof sd.codeInput==="string"?sd.codeInput:(stock?stock.code:"");
+  }
+}
+function applyPrefsState(p){
+  if(!p||typeof p!=="object")return;
+  if(MODES[p.poolMode])poolMode=p.poolMode;
+  if(["all","HK","US"].indexOf(p.poolFilter)>=0)poolFilter=p.poolFilter;
+  if(["score","vol","trend","turnover"].indexOf(p.poolSort)>=0)poolSort=p.poolSort;
+  if(["all","HK","US"].indexOf(p.filter)>=0)filter=p.filter;
+  if(typeof p.sorted==="boolean")sorted=p.sorted;
+  if([22,64,127,253].indexOf(p.chartRange)>=0)chartRange=p.chartRange;
+  if([22,64,127,253].indexOf(p.previewRange)>=0)previewRange=p.previewRange;
+  if(p.selectedCode&&(poolFind(p.selectedCode)||
+      INDICES.some(function(x){return x.code===p.selectedCode;})))
+    selectedCode=p.selectedCode;
+  if(p.eli&&typeof p.eli==="object")pendingEli=p.eli;
+}
+function applySuggestState(sg){
+  if(!sg||typeof sg!=="object")return;
+  if(sg.market==="HK"||sg.market==="US")suggestMarket=sg.market;
+  if(SUGGEST_STRATEGIES.some(function(x){return x.key===sg.strategy;}))suggestStrategy=sg.strategy;
+  if([1,2,3,4].indexOf(sg.size)>=0)suggestSize=sg.size;
+}
+function restoreState(){
+  var raw=null;
+  try{raw=localStorage.getItem(STATE_KEY);}
+  catch(e){showStorageWarn(storageUnavailableMsg());return;}
+  if(!raw)return;
+  var d;
+  try{d=JSON.parse(raw);}
+  catch(e){
+    showStorageWarn("<b>⚠ 已儲存的記錄未能讀取。</b>本機儲存的資料可能已損壞，"+
+      "目前顯示預設清單，舊記錄未有被清除。如有先前匯出的 JSON 備份，"+
+      "請使用頁面下方「匯入」回復；如繼續使用並修改清單，新的記錄會取代損壞的資料。");
+    return;
+  }
+  if(!d||d.app!=="eli-screener-state")return;
+  (Array.isArray(d.customStocks)?d.customStocks:[]).forEach(function(cd){
+    var s=reviveCustom(cd);
+    if(s&&!poolFind(s.code))POOL.push(s);
+  });
+  if(Array.isArray(d.watchlist)){
+    stocks=[];
+    d.watchlist.forEach(function(code){
+      var s=poolFind(code);
+      if(s&&stocks.indexOf(s)<0)stocks.push(s);
+    });
+  }
+  basket=[];
+  (Array.isArray(d.basket)?d.basket:[]).forEach(function(code){
+    if(poolFind(code)&&basket.indexOf(code)<0&&basket.length<4)basket.push(code);
+  });
+  alerts=Array.isArray(d.alerts)?d.alerts.filter(function(a){
+    return a&&find(a.code)&&(a.dir==="above"||a.dir==="below")&&isFinite(a.price)&&a.price>0;
+  }):[];
+  applySuggestState(d.suggest);
+  applyTermsState(d.terms);
+  applyPrefsState(d.prefs);
+  if(d.colorMode==="red-up"||d.colorMode==="green-up")pendingColorMode=d.colorMode;
+}
+var pendingColorMode=null;
+function applyRestoredUI(){
+  if(pendingColorMode)setColorMode(pendingColorMode);
+  document.querySelectorAll("[data-mode]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.mode===poolMode?"true":"false");});
+  document.querySelectorAll("[data-pfilter]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.pfilter===poolFilter?"true":"false");});
+  document.querySelectorAll("[data-filter]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.dataset.filter===filter?"true":"false");});
+  document.getElementById("poolSort").value=poolSort;
+  document.getElementById("sortBtn").textContent=sorted?"還原預設次序":"按升跌幅排序";
+  ["tKoType","tBarrierType","tStrikePct","tKiPct","tTenor","tCurrency","tPrincipal","tOverride"]
+    .forEach(function(id){
+      if(pendingTermsFields[id]!=null)document.getElementById(id).value=pendingTermsFields[id];
+    });
+  syncProductUI();
+  document.querySelectorAll("[data-terms-range]").forEach(function(b){
+    b.setAttribute("aria-pressed",+b.dataset.termsRange===terms.chartDays?"true":"false");});
+  renderIndicatorToggles();
+  for(var i=0;i<4;i++){
+    var slot=terms.slots[i];
+    setSlotStock(i,slot.stock);
+    if(slot.stock&&slot.initial!=null){
+      terms.slots[i].initial=slot.initial;
+      document.getElementById("slotInitial"+i).value=slot.initial;
+    }
+    document.getElementById("slotCode"+i).value=pendingSlotCodeInputs[i]||"";
+    updateSlotBtn(i);
+  }
+  if(pendingEli){
+    if(pendingEli.initial!=null)document.getElementById("eliInitial").value=pendingEli.initial;
+    if(pendingEli.ko!=null)document.getElementById("eliKo").value=pendingEli.ko;
+    if(pendingEli.strike!=null)document.getElementById("eliStrike").value=pendingEli.strike;
+    if(pendingEli.ki!=null)document.getElementById("eliKi").value=pendingEli.ki;
+    document.getElementById("eliInitial").dataset.touched=pendingEli.touched||"";
+  }
+  renderTermsPreview();
+}
+function applyImportedExtras(d){
+  applyTermsState(d.terms);
+  applyPrefsState(d.prefs);
+  if(d.colorMode==="red-up"||d.colorMode==="green-up")pendingColorMode=d.colorMode;
+  applyRestoredUI();
+}
+window.addEventListener("pagehide",function(){saveStateNow();});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="hidden")saveStateNow();
+});
+
+checkStorage();
+restoreState();
 initTerms();
+applyRestoredUI();
 setupShareBtn();
+stateReady=true;
+try{lastSavedSnapshot=JSON.stringify(collectState());}catch(e){}
 
 
 /* ---- 到價提示 ---- */
@@ -2953,7 +3222,7 @@ function renderAlerts(){
       '<span class="chip '+(hit?"hit":"wait")+'">'+(hit?"已觸發":"未觸發")+'</span>'+
       '<button type="button" class="del" data-del="'+i+'" aria-label="刪除提示">×</button></div>';
   }).join("");
-  el.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",function(){alerts.splice(+b.dataset.del,1);renderAlerts();});});
+  el.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",function(){alerts.splice(+b.dataset.del,1);renderAlerts();scheduleSave();});});
 }
 
 /* ---- ELI 距離 ---- */
@@ -2976,16 +3245,16 @@ function renderEli(){
     level("Strike",strike,"strike","已跌至／跌穿 Strike","仍高於 Strike")+
     level("KI",ki,"ki","已跌至／跌穿 KI 水平","仍高於 KI");
 }
-function renderAll(){renderSuggest();renderPool();renderBasket();renderTermsPreview();renderIndices();renderWatchlist();renderDetail();renderAlertOptions();renderAlerts();renderCustomList();renderPreview();renderFooter();}
+function renderAll(){renderSuggest();renderPool();renderBasket();renderTermsPreview();renderIndices();renderWatchlist();renderDetail();renderAlertOptions();renderAlerts();renderCustomList();renderPreview();renderFooter();scheduleSave();}
 
 /* ---- 事件 ---- */
 document.addEventListener("click",function(e){
   var sm=e.target.closest("[data-suggest-market]");
-  if(sm){suggestMarket=sm.dataset.suggestMarket;document.getElementById("suggestMsg").textContent="";renderSuggest();return;}
+  if(sm){suggestMarket=sm.dataset.suggestMarket;document.getElementById("suggestMsg").textContent="";renderSuggest();scheduleSave();return;}
   var sst=e.target.closest("[data-suggest-strategy]");
-  if(sst){suggestStrategy=sst.dataset.suggestStrategy;document.getElementById("suggestMsg").textContent="";renderSuggest();return;}
+  if(sst){suggestStrategy=sst.dataset.suggestStrategy;document.getElementById("suggestMsg").textContent="";renderSuggest();scheduleSave();return;}
   var ssz=e.target.closest("[data-suggest-size]");
-  if(ssz){suggestSize=+ssz.dataset.suggestSize;document.getElementById("suggestMsg").textContent="";renderSuggest();return;}
+  if(ssz){suggestSize=+ssz.dataset.suggestSize;document.getElementById("suggestMsg").textContent="";renderSuggest();scheduleSave();return;}
   var cb=e.target.closest("[data-copy-basket]");
   if(cb){var b1=suggestCache[+cb.dataset.copyBasket];
     if(b1&&b1.stats)copyPlainText(basketQuoteText(b1),document.getElementById("suggestMsg"),
@@ -3002,27 +3271,27 @@ document.addEventListener("click",function(e){
   if(e.target.closest("#openTermsBtn")){openTerms();return;}
   if(e.target.closest("#backToMainBtn")||e.target.closest("#backToMainBtn2")){closeTerms();return;}
   var tp=e.target.closest("[data-terms-product]");
-  if(tp){applyCouponRounding();saveProductFields();terms.product=tp.dataset.termsProduct;syncProductUI();renderTermsPreview();return;}
+  if(tp){applyCouponRounding();saveProductFields();terms.product=tp.dataset.termsProduct;syncProductUI();renderTermsPreview();scheduleSave();return;}
   var tr=e.target.closest("[data-terms-range]");
   if(tr){terms.chartDays=+tr.dataset.termsRange;
     document.querySelectorAll("[data-terms-range]").forEach(function(b){
       b.setAttribute("aria-pressed",+b.dataset.termsRange===terms.chartDays?"true":"false");});
-    renderTermsPreview();return;}
+    renderTermsPreview();scheduleSave();return;}
   var ip=e.target.closest("[data-ind-preset]");
   if(ip){terms.indicators={};
     IND_PRESETS[ip.dataset.indPreset].forEach(function(k){terms.indicators[k]=true;});
-    renderIndicatorToggles();renderTermsPreview();return;}
+    renderIndicatorToggles();renderTermsPreview();scheduleSave();return;}
   var sl=e.target.closest("[data-slot-lookup]");
   if(sl){lookupSlot(+sl.dataset.slotLookup);return;}
   var sc2=e.target.closest("[data-slot-clear]");
   if(sc2){var ci=+sc2.dataset.slotClear;setSlotStock(ci,null);
     document.getElementById("slotCode"+ci).value="";renderTermsPreview();
-    document.getElementById("termsMsg").textContent="Underlying "+(ci+1)+" 已清空。";return;}
+    document.getElementById("termsMsg").textContent="Underlying "+(ci+1)+" 已清空。";scheduleSave();return;}
   if(e.target.closest("#downloadCardBtn")){downloadClientCard();return;}
   if(e.target.closest("#shareCardBtn")){shareClientCard();return;}
   if(e.target.closest("#previewPngBtn")){previewClientCardPng();return;}
   var pr=e.target.closest("[data-prange]");
-  if(pr){previewRange=+pr.dataset.prange;renderPreview();return;}
+  if(pr){previewRange=+pr.dataset.prange;renderPreview();scheduleSave();return;}
   var pa=e.target.closest("[data-preview-action]");
   if(pa){
     if(pa.dataset.previewAction==="remove"&&previewStock)removeCustom(previewStock.code);
@@ -3071,31 +3340,34 @@ document.querySelectorAll("[data-pfilter]").forEach(function(b){
   b.addEventListener("click",function(){
     poolFilter=b.dataset.pfilter;
     document.querySelectorAll("[data-pfilter]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
-    renderPool();
+    renderPool();scheduleSave();
   });
 });
-document.getElementById("poolSort").addEventListener("change",function(){poolSort=this.value;renderPool();});
+document.getElementById("poolSort").addEventListener("change",function(){poolSort=this.value;renderPool();scheduleSave();});
 document.getElementById("poolSearch").addEventListener("input",renderPool);
 document.querySelectorAll("[data-filter]").forEach(function(b){
   b.addEventListener("click",function(){
     filter=b.dataset.filter;
     document.querySelectorAll("[data-filter]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
-    renderWatchlist();
+    renderWatchlist();scheduleSave();
   });
 });
 document.getElementById("sortBtn").addEventListener("click",function(){
-  sorted=!sorted;this.textContent=sorted?"還原預設次序":"按升跌幅排序";renderWatchlist();
+  sorted=!sorted;this.textContent=sorted?"還原預設次序":"按升跌幅排序";renderWatchlist();scheduleSave();
 });
 /* 升跌顏色：預設綠升紅跌；切換選擇跟 JSON 匯出／匯入保存 */
 function setColorMode(mode){
   var redUp=mode==="red-up";
   document.body.classList.toggle("red-up",redUp);
+  document.documentElement.classList.toggle("red-up",redUp);
+  try{localStorage.setItem("eli-screener-color-v1",redUp?"red-up":"green-up");}catch(e){}
   var btn=document.getElementById("colorToggle");
   btn.textContent=redUp?"升跌顏色：紅升綠跌":"升跌顏色：綠升紅跌";
   btn.setAttribute("aria-pressed",redUp?"true":"false");
 }
 document.getElementById("colorToggle").addEventListener("click",function(){
   setColorMode(document.body.classList.contains("red-up")?"green-up":"red-up");
+  scheduleSave();
 });
 document.getElementById("alertForm").addEventListener("submit",function(e){
   e.preventDefault();
@@ -3105,7 +3377,7 @@ document.getElementById("alertForm").addEventListener("submit",function(e){
   if(!code||!price||price<=0)return;
   alerts.push({code:code,dir:dir,price:price});
   document.getElementById("alertPrice").value="";
-  renderAlerts();
+  renderAlerts();scheduleSave();
 });
 document.getElementById("lookupForm").addEventListener("submit",function(e){
   e.preventDefault();
@@ -3125,20 +3397,25 @@ document.getElementById("lookupForm").addEventListener("submit",function(e){
     document.getElementById("lookupResult").scrollIntoView({behavior:"smooth",block:"nearest"});
     return;
   }
-  lookupLoading=true;
+  lookupLoading=true;userQueryActive=true;
   var btn=document.getElementById("lookupBtn");
   btn.disabled=true;btn.classList.remove("ready");
   btn.innerHTML='<span class="spinner" aria-hidden="true"></span>查詢中，請稍等…';
   document.getElementById("lookupResult").innerHTML="";
-  setLookupMsg('<span class="spinner" aria-hidden="true"></span>正在查詢 '+esc(norm.code)+'（'+(norm.market==="HK"?"港股":"美股")+'）的公開日線數據，正在計算波幅、評級及技術走勢…');
-  fetchStock(norm).then(function(s){
-    lookupLoading=false;btn.disabled=false;updateLookupBtn();
+  if(typeof dataState!=="undefined"&&dataState.updating)
+    setLookupMsg('<span class="spinner" aria-hidden="true"></span>每日數據更新進行中，查詢 '+esc(norm.code)+' 已排隊，更新完成後會自動查詢，無需重新輸入，請稍候…');
+  else
+    setLookupMsg('<span class="spinner" aria-hidden="true"></span>正在查詢 '+esc(norm.code)+'（'+(norm.market==="HK"?"港股":"美股")+'）的公開日線數據，正在計算波幅、評級及技術走勢…如來源暫時沒有回應，程式會自動重試。');
+  waitForDataUpdate().then(function(){
+    return fetchStock(norm,{retry:true});
+  }).then(function(s){
+    lookupLoading=false;userQueryActive=false;btn.disabled=false;updateLookupBtn();
     previewStock=s;previewRange=64;
     renderPreview();
     setLookupMsg("已查得 "+esc(s.name)+"（"+esc(s.code)+"），數據截至 "+esc(s.asOf)+" 收市。下方為完整分析，認為合適才加入候選池／自選／Basket。","ok");
     document.getElementById("lookupResult").scrollIntoView({behavior:"smooth",block:"nearest"});
   }).catch(function(err){
-    lookupLoading=false;btn.disabled=false;updateLookupBtn();
+    lookupLoading=false;userQueryActive=false;btn.disabled=false;updateLookupBtn();
     previewStock=null;
     document.getElementById("lookupResult").innerHTML="";
     setLookupMsg(esc(err&&err.message?err.message:"查詢失敗，請再試一次。")+" 您輸入的「"+esc(raw.trim())+"」已保留，無需重新輸入；未有加入任何股票。","err");
@@ -3151,15 +3428,16 @@ function alertMsg(t){document.getElementById("ioMsg").textContent=t;}
 ["eliInitial","eliKo","eliStrike","eliKi"].forEach(function(id){
   document.getElementById(id).addEventListener("input",function(){
     if(id==="eliInitial")this.dataset.touched="1";
-    renderEli();
+    renderEli();scheduleSave();
   });
 });
 function exportData(){
-  return JSON.stringify({app:"eli-watchlist",version:4,exportedAt:new Date().toISOString(),
+  return JSON.stringify({app:"eli-watchlist",version:5,exportedAt:new Date().toISOString(),
     stocks:stocks.map(function(s){return{code:s.code,name:s.name,market:s.market,currency:s.currency,custom:!!s.custom,asOf:s.asOf||SNAPSHOT_DATE};}),
     customStocks:POOL.filter(function(s){return s.custom;}).map(serializeCustom),
     alerts:alerts,basket:basket,termsIndicators:terms.indicators,termsChartDays:terms.chartDays,
     suggest:{market:suggestMarket,strategy:suggestStrategy,size:suggestSize},
+    terms:collectTermsState(),prefs:collectPrefs(),
     dataAsOf:{HK:marketAsOf("HK"),US:marketAsOf("US"),
       indices:INDICES.map(function(x){return{code:x.code,asOf:x.asOf||SNAPSHOT_DATE};}),
       lastUpdated:dataState.fetchedAt?new Date(dataState.fetchedAt).toISOString():null},
@@ -3170,7 +3448,7 @@ document.getElementById("exportBtn").addEventListener("click",function(){
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="eli-watchlist.json";document.body.appendChild(a);a.click();a.remove();
   var nCustom=POOL.filter(function(s){return s.custom;}).length;
-  alertMsg("已嘗試下載 eli-watchlist.json（連同 "+nCustom+" 隻自行加入股票數據）。如手機點擊後沒有檔案（Muse 內嵌環境可能封鎖下載），請改為點擊「複製 JSON」並貼至備忘錄保存，下次貼回下方匯入。");
+  alertMsg("已嘗試下載 eli-watchlist.json 備份（連同 "+nCustom+" 隻自行加入股票數據）。記錄本身已自動儲存於本機裝置，此檔案供備份及轉換裝置之用。如手機點擊後沒有檔案，請改為點擊「複製 JSON」並貼至備忘錄保存。");
 });
 document.getElementById("copyBtn").addEventListener("click",function(){
   var t=exportData();
@@ -3223,11 +3501,13 @@ document.getElementById("importBtn").addEventListener("click",function(){
       if(SUGGEST_STRATEGIES.some(function(x){return x.key===d.suggest.strategy;}))suggestStrategy=d.suggest.strategy;
       if([1,2,3,4].indexOf(d.suggest.size)>=0)suggestSize=d.suggest.size;
     }
+    applyImportedExtras(d);
     setColorMode(d.colorMode==="red-up"?"red-up":"green-up");
     if(previewStock&&previewStock.custom&&!poolFind(previewStock.code))previewStock=null;
     selectedCode=stocks.length?stocks[0].code:"9988";
     document.getElementById("eliInitial").dataset.touched="";
     renderAll();
+    saveStateNow();
     alertMsg("匯入成功："+stocks.length+" 隻自選股、"+revived+" 隻自行加入的股票、"+alerts.length+" 個提示、Basket "+basket.length+" 隻。"+
       (skipped||skippedCustom?"（"+(skipped+skippedCustom)+" 項沒有完整數據，已跳過，未有加入空白卡。）":""));
   }catch(e){alertMsg("匯入失敗：請貼上先前由此處匯出的 JSON，現有清單未有改變。");}
