@@ -403,7 +403,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </div>
   </div>
   <p class="snapshot">主要用途：<b>挑選哪些股票適合用作 ELI underlying</b> —— IV／波幅高（票息潛力大）＋相對有利好因素（趨勢向好、並非持續陰跌的弱勢股），並由程式<b>自動建議推薦</b>，無需自行逐隻組合。<br>
-  <b>每日自動更新數據</b>：開啟程式時會自動檢查，如數據並非最新交易日收市數據（或已相隔一個曆日／已有新收市數據），程式會自動向公開來源（東方財富優先，無法連接時以騰訊作後備）取得最新約一年日線數據，更新全部候選股（港股＋美股）及指數，重新計算波幅（IV 代理）、MA、RSI、評級、十個策略推薦及圖表；同一日重新開啟會使用本機快取，不會重複取得。港股與美股收市時間不同，數據日期逐個市場標明；週末／假期會顯示最近交易日收市。免費公開報價可能延遲，並非交易所即時授權報價。</p>
+  <b>每日自動更新數據</b>：開啟程式時會自動檢查，如數據並非最新交易日收市數據（或已相隔一個曆日／已有新收市數據），程式會自動向公開來源（東方財富優先，無法連接時以騰訊作後備，兩者均無法連接時再試第三後備渠道——美股及美股指數用新浪財經，港股用騰訊備用域名，邊個通就用邊個，卡上標明實際來源）取得最新約一年日線數據，更新全部候選股（港股＋美股）及指數，重新計算波幅（IV 代理）、MA、RSI、評級、十個策略推薦及圖表；同一日重新開啟會使用本機快取，不會重複取得。港股與美股收市時間不同，數據日期逐個市場標明；週末／假期會顯示最近交易日收市。免費公開報價可能延遲，並非交易所即時授權報價。</p>
   <div class="databar" id="dataBar">
     <div class="dstat" id="dataStatus" aria-live="polite">正在檢查數據日期…</div>
     <button type="button" class="ghost" id="refreshDataBtn">立即更新</button>
@@ -468,7 +468,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     <details class="method">
       <summary>策略與隻數如何選擇？推薦如何組合？（並非只挑選最高分）</summary>
       <div>
-        <b>十個策略</b>（首五個為基本策略，後五個為主題策略）：<b>高票息進取</b> IV／波幅優先，適合追求票息、接受接貨風險的客戶；<b>平衡</b>波幅與趨勢並重，適合大多數客戶；<b>保守穩健</b>趨勢平穩、波幅不過高、最弱一環須較強，適合保守型客戶，票息通常較低；<b>利好趨勢</b>趨勢向好及相對有利好因素優先（站上均線、近 3 個月有動力、RSI 未超買），適合重視 KO 機會與安全邊際的客戶，須防範追高後回吐；<b>安全邊際</b>股價位置偏低、距離 52 週高位有折讓、與支持位有緩衝者優先，適合希望買貨價相對便宜的客戶，但低位可能屬於弱勢，須查看趨勢有否轉差；<b>同板塊組合</b>全籃同一板塊（可自行選擇板塊，或由程式挑選最強板塊），相關性通常較高、同升同跌，票息通常較低，但一隻股票甩隊拖累全籃的機會亦較低，代價是板塊下跌時全籃同時受壓、沒有分散；<b>傳統股</b>只選傳統藍籌／舊經濟穩健股（候選池現以銀行、保險、能源及交易所為主，尚未有地產、公用、電訊預設股），趨勢穩陣與最弱一環優先，票息通常較低；<b>收息股組合</b>只選已知收息股名單（標示「高息」／「穩定派息」），適合即使接貨亦不介意持有收息的客戶——程式未有可靠的公開股息率數據來源，不會估算股息率，實際股息率以公司最新派息公布為準，下單前須查閱；<b>熱門活躍股</b>以近 20 日平均成交額排名優先（成交額來自東方財富／騰訊公開日線，數據日期逐隻標明），成交活躍、客人熟悉的大牌股為主，流動性高，發行商對沖較容易，定價通常較好，但熱門股波幅及估值可以偏高；<b>科技主題股</b>只選 AI、半導體、互聯網平台等科技主題股，波幅高、票息潛力大，但科技股回吐及業績波動風險亦最高。轉換策略會即時重新評分及重新組合，同一隻股票在不同策略下的排名可以相差甚遠。<br>
+        <b>十個策略</b>（首五個為基本策略，後五個為主題策略）：<b>高票息進取</b> IV／波幅優先，適合追求票息、接受接貨風險的客戶；<b>平衡</b>波幅與趨勢並重，適合大多數客戶；<b>保守穩健</b>趨勢平穩、波幅不過高、最弱一環須較強，適合保守型客戶，票息通常較低；<b>利好趨勢</b>趨勢向好及相對有利好因素優先（站上均線、近 3 個月有動力、RSI 未超買），適合重視 KO 機會與安全邊際的客戶，須防範追高後回吐；<b>安全邊際</b>股價位置偏低、距離 52 週高位有折讓、與支持位有緩衝者優先，適合希望買貨價相對便宜的客戶，但低位可能屬於弱勢，須查看趨勢有否轉差；<b>同板塊組合</b>全籃同一板塊（可自行選擇板塊，或由程式挑選最強板塊），相關性通常較高、同升同跌，票息通常較低，但一隻股票甩隊拖累全籃的機會亦較低，代價是板塊下跌時全籃同時受壓、沒有分散；<b>傳統股</b>只選傳統藍籌／舊經濟穩健股（候選池現以銀行、保險、能源及交易所為主，尚未有地產、公用、電訊預設股），趨勢穩陣與最弱一環優先，票息通常較低；<b>收息股組合</b>只選已知收息股名單（標示「高息」／「穩定派息」），適合即使接貨亦不介意持有收息的客戶——程式未有可靠的公開股息率數據來源，不會估算股息率，實際股息率以公司最新派息公布為準，下單前須查閱；<b>熱門活躍股</b>以近 20 日平均成交額排名優先（成交額來自東方財富／騰訊／第三後備公開日線，數據日期逐隻標明），成交活躍、客人熟悉的大牌股為主，流動性高，發行商對沖較容易，定價通常較好，但熱門股波幅及估值可以偏高；<b>科技主題股</b>只選 AI、半導體、互聯網平台等科技主題股，波幅高、票息潛力大，但科技股回吐及業績波動風險亦最高。轉換策略會即時重新評分及重新組合，同一隻股票在不同策略下的排名可以相差甚遠。<br>
         <b>入圍門檻</b>：成員策略評分須達門檻（一般 55 分或以上；利好趨勢用相對趨勢排名，門檻 45 分加趨勢分 40 或以上，市況偏弱時挑選相對抗跌的股票）、日均成交額至少約 0.5 億；進取型另外要求 60 日歷史波幅（IV 代理）達 32% 或以上，保守型波幅不超過 55%，安全邊際策略不會挑選貼近 52 週高位或波幅超過 85% 的股票；同板塊策略因同一板塊內選擇有限，門檻為 36 分，最弱一環評分偏低時警告欄會特別標明，須慎選；傳統股、收息股及科技主題策略門檻分別為 40、42 及 40 分，並只限於已分類名單內的股票，自行加入的股票未有板塊／傳統／收息／科技分類，不會納入此四個策略；熱門活躍股以近 20 日平均成交額在該市場候選池的排名計分，排名須在前列（百分位 55 或以上）且策略評分達 50 分，沒有成交額數據的股票不會入圍，程式不會估算成交額。如合資格股票不足，程式寧願顯示未有合適推薦，也不會勉強將弱勢股加入組合。<br>
         <b>worst-of 計算方法</b>：先取策略評分最高的合資格股票，窮舉該隻數的所有組合逐一評分：平均評分與<b>最弱一隻評分</b>佔最大比重（最弱的一隻決定整籃的 KO 與接貨風險，保守策略再加重最弱一環），再考慮平均波幅是否適合該策略、相關性是否貼近該策略目標；同板塊成員（同板塊策略除外，該策略反而以高相關性換取一致性）、趨勢下跌、RSI 超買、貼近一年低位、短期波幅急升都會扣分。首三個推薦之間如有重疊成員會被扣分，使三個推薦確實為不同選擇，而非同一組合更換一隻股票。<br>
         <b>隻數取捨</b>：<b>單頭</b>沒有 worst-of 拖累，KO 與接貨只取決於一隻股票，條款通常簡單，但風險全部集中於一隻股票，該股如出現問題，沒有其他成員分擔；<b>2 隻</b>少一隻成分股，拖累較小，票息通常較低；<b>3 隻</b>是常見的平衡點；<b>4 隻</b>多一隻 worst-of 成分股，票息潛力通常最高，但一隻股票表現落後而拖累全籃的機會亦最高，選擇前須接受此取捨。<br>
@@ -1069,7 +1069,7 @@ var SUGGEST_STRATEGIES=[
  {key:"div",name:"收息股組合",mode:"balanced",minScore:42,minVol:0,maxVol:999,corrTarget:0.40,
   logic:"<b>選股邏輯：</b>只選已知收息股名單（成員標示「高息」／「穩定派息」），並以趨勢及穩定性評分。<b>股息率：</b>程式未有可靠的公開股息率數據來源，<b>不會估算股息率</b>，實際股息率以公司最新派息公布為準，下單前須查閱。<b>適合：</b>即使接貨亦不介意持有收息的客戶。<b>風險：</b>ELI 票息與股票股息是兩回事；除淨後股價通常會相應下調，影響 KO／Strike 距離，派息亦可被削減。自行加入的股票未有分類，不會納入此策略。"},
  {key:"hot",name:"熱門活躍股",mode:"balanced",minScore:50,minVol:12,maxVol:999,corrTarget:0.40,
-  logic:"<b>選股邏輯：</b>以近 20 日平均成交額排名優先（成交額來自東方財富／騰訊公開日線，數據日期逐隻標明；沒有成交額數據的股票不會入圍，程式不會估算），成交最活躍、客人熟悉的大牌股為主。<b>好處：</b>流動性高，發行商對沖較容易，定價通常較好，客人亦容易理解及跟進。<b>風險：</b>熱門股波幅及估值可以偏高，成交活躍不代表趨勢向好，仍須查看最弱一環及警告。"},
+  logic:"<b>選股邏輯：</b>以近 20 日平均成交額排名優先（成交額來自東方財富／騰訊／第三後備公開日線，數據日期逐隻標明；沒有成交額數據的股票不會入圍，程式不會估算），成交最活躍、客人熟悉的大牌股為主。<b>好處：</b>流動性高，發行商對沖較容易，定價通常較好，客人亦容易理解及跟進。<b>風險：</b>熱門股波幅及估值可以偏高，成交活躍不代表趨勢向好，仍須查看最弱一環及警告。"},
  {key:"tech",name:"科技主題股",mode:"iv",minScore:40,minVol:25,maxVol:999,corrTarget:0.45,
   logic:"<b>選股邏輯：</b>只選 AI、半導體、互聯網平台等科技主題股，波幅高、票息潛力大。<b>適合：</b>看好科技主題、追求票息並接受較高接貨風險的客戶。<b>風險：</b>科技股回吐快、業績及消息波動大，同屬科技主題令相關性偏高，板塊調整時全籃同時受壓；切勿只追求高票息。自行加入的股票未有分類，不會納入此策略。"}
 ];
@@ -1211,7 +1211,7 @@ function suggestWhy(b){
     else if(strategy.key==="margin")lines.push("股價位於一年區間 <b>"+fmt(s.pos52,0)+"%</b> 位置，距離 52 週高位 <b>"+fmt(s.fromHigh,1)+"%</b>，買貨價相對有折讓及緩衝。");
     else if(strategy.key==="cons"||strategy.key==="trad")lines.push("波幅 "+fmt(s.vol60,0)+"% 不過高、趨勢<b>"+s.trend+"</b>，以單頭而言相對穩健。");
     else if(strategy.key==="div")lines.push("屬收息股名單（<b>"+esc(DIVIDEND[s.code]||"")+"</b>標籤），波幅 "+fmt(s.vol60,0)+"%、趨勢<b>"+s.trend+"</b>；股息率未有可靠公開數據，程式不作估算，以公司最新派息公布為準。");
-    else if(strategy.key==="hot"){var hr=turnoverRank(s);lines.push("近 20 日平均成交額約 <b>"+fmt(s.turnover20,1)+" 億"+(s.currency==="HKD"?"港元":"美元")+"</b>"+(hr?"，在"+(s.market==="HK"?"港股":"美股")+"候選池排名第 <b>"+hr.rank+"／"+hr.total+"</b>":"")+"（數據截至 "+esc(s.asOf||SNAPSHOT_DATE)+" 收市，東方財富／騰訊公開日線），流動性高，發行商對沖較容易。");}
+    else if(strategy.key==="hot"){var hr=turnoverRank(s);lines.push("近 20 日平均成交額約 <b>"+fmt(s.turnover20,1)+" 億"+(s.currency==="HKD"?"港元":"美元")+"</b>"+(hr?"，在"+(s.market==="HK"?"港股":"美股")+"候選池排名第 <b>"+hr.rank+"／"+hr.total+"</b>":"")+"（數據截至 "+esc(s.asOf||SNAPSHOT_DATE)+" 收市，東方財富／騰訊／第三後備公開日線），流動性高，發行商對沖較容易。");}
     else if(strategy.key==="tech")lines.push("屬科技主題（<b>"+esc(TECH[s.code]||"")+"</b>），60 日歷史波幅（IV 代理）<b>"+fmt(s.vol60,0)+"%</b>，票息潛力大；趨勢<b>"+s.trend+"</b>，科技股回吐風險須一併考慮。");
     else if(strategy.key==="sector")lines.push("屬<b>"+esc(sectorOf(s))+"</b>板塊，波幅 "+fmt(s.vol60,0)+"%、趨勢<b>"+s.trend+"</b>；單頭沒有同板塊組合的一致性效果，如希望全籃同板塊，請改選 2–4 隻。");
     else lines.push("波幅 "+fmt(s.vol60,0)+"% 與趨勢<b>"+s.trend+"</b> 平衡，並非只靠一邊。");
@@ -1228,7 +1228,7 @@ function suggestWhy(b){
   else if(strategy.key==="trad")
     lines.push("成員全屬傳統股（"+st.members.map(function(s){return esc(TRADITIONAL[s.code]||sectorOf(s));}).join("／")+"），平均波幅（IV 代理）"+fmt(st.avgVol,0)+"%，趨勢穩陣優先，票息通常較低，此為穩健取向的預期取捨。");
   else if(strategy.key==="hot")
-    lines.push("成員近 20 日平均成交額排名前列（"+st.members.map(function(s){var r=turnoverRank(s);return esc(s.name)+" 約 "+fmt(s.turnover20,1)+" 億"+(s.currency==="HKD"?"港元":"美元")+(r?"（第 "+r.rank+"／"+r.total+"）":"");}).join("、")+"；成交額來自東方財富／騰訊公開日線，數據截至 "+esc(marketAsOf(st.members[0].market))+" 收市），流動性高，發行商對沖較容易，定價通常較好。平均波幅（IV 代理）"+fmt(st.avgVol,0)+"%。");
+    lines.push("成員近 20 日平均成交額排名前列（"+st.members.map(function(s){var r=turnoverRank(s);return esc(s.name)+" 約 "+fmt(s.turnover20,1)+" 億"+(s.currency==="HKD"?"港元":"美元")+(r?"（第 "+r.rank+"／"+r.total+"）":"");}).join("、")+"；成交額來自東方財富／騰訊／第三後備公開日線，數據截至 "+esc(marketAsOf(st.members[0].market))+" 收市），流動性高，發行商對沖較容易，定價通常較好。平均波幅（IV 代理）"+fmt(st.avgVol,0)+"%。");
   else if(strategy.key==="tech")
     lines.push("成員全屬科技主題（"+st.members.map(function(s){return esc(s.name)+"「"+esc(TECH[s.code]||"")+"」";}).join("、")+"），平均波幅（IV 代理）<b>"+fmt(st.avgVol,0)+"%</b>，票息潛力大；同屬科技主題令相關性偏高，調整時全籃同時受壓。");
   else if(strategy.key==="div")
@@ -1650,12 +1650,12 @@ function normalizeCode(raw){
     while(code.length<4)code="0"+code;
     var sec=String(num);
     while(sec.length<5)sec="0"+sec;
-    return{code:code,market:"HK",currency:"HKD",secids:["116."+sec],tencentParams:["hk"+sec]};
+    return{code:code,market:"HK",currency:"HKD",secids:["116."+sec],tencentParams:["hk"+sec],sinaSymbol:null};
   }
   if(/^[A-Z]{1,6}([.\-][A-Z]{1,3})?$/.test(v)){
     var us=v.replace("-",".");
     return{code:us,market:"US",currency:"USD",secids:["105."+us,"106."+us,"107."+us],
-      tencentParams:["us"+us+".OQ","us"+us+".N","us"+us+".AM"]};
+      tencentParams:["us"+us+".OQ","us"+us+".N","us"+us+".AM"],sinaSymbol:us};
   }
   return null;
 }
@@ -1821,7 +1821,7 @@ function eastmoneyKline(secid,timeoutMs){
     document.head.appendChild(script);
   });
 }
-function tencentKline(param,timeoutMs){
+function tencentKline(param,timeoutMs,host){
   return new Promise(function(resolve,reject){
     var cb="__txKline"+(++jsonpSeq)+"_"+Date.now();
     var script=document.createElement("script");
@@ -1834,7 +1834,36 @@ function tencentKline(param,timeoutMs){
     window[cb]=undefined;
     script.onload=function(){var data=window[cb];cleanup();if(data)resolve(data);else reject(new Error("network"));};
     script.onerror=function(){cleanup();reject(new Error("network"));};
-    script.src="https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+encodeURIComponent(param+",day,,,320,qfq")+"&_var="+cb;
+    script.src="https://"+(host||"web.ifzq.gtimg.cn")+"/appstock/app/fqkline/get?param="+encodeURIComponent(param+",day,,,320,qfq")+"&_var="+cb;
+    document.head.appendChild(script);
+  });
+}
+/* 第三後備渠道（2026-12-13 逐個實測）：
+   - 新浪財經美股日線 JSONP 通（NVDA／AAPL／BRK.B／標普 .INX／納指 .IXIC，
+     收市價與騰訊一致），但回傳全歷史（約 0.5–1MB）且未復權，只作第三後備；
+     新浪港股日線服務已失效（HK_MarketDataService 回「Service not valid」）。
+   - 騰訊備用域名 ifzq.gtimg.cn 通（港股 6060／恒指／恒生科技實測），
+     與主域名 web.ifzq.gtimg.cn 同一供應商、不同主機，港股第三後備用此。
+   - 試過不通、沒有加入：Yahoo Finance chart（有數據但無跨域許可頭、
+     不支援 JSONP，瀏覽器會封鎖）；Stooq CSV（防機械人驗證頁）；
+     東方財富備用域名（push2 回 502、push2delay 回空日線、編號節點無回應）；
+     百度股市通（驗證碼風控）、雪球（需登入）。 */
+function sinaKline(symbol,timeoutMs){
+  return new Promise(function(resolve,reject){
+    var cb="__sinaKline"+(++jsonpSeq)+"_"+Date.now();
+    var script=document.createElement("script");
+    var timer=setTimeout(function(){cleanup();reject(new Error("timeout"));},timeoutMs||15000);
+    function cleanup(){
+      clearTimeout(timer);
+      /* 新浪以 var 賦值回傳，屬性不可刪除，須先清空避免全歷史數據常駐記憶體 */
+      try{window[cb]=undefined;}catch(e){}
+      try{delete window[cb];}catch(e){}
+      if(script.parentNode)script.parentNode.removeChild(script);
+    }
+    script.onload=function(){var data=window[cb];cleanup();resolve(data||null);};
+    script.onerror=function(){cleanup();reject(new Error("network"));};
+    script.src="https://stock.finance.sina.com.cn/usstock/api/jsonp.php/var%20"+cb+
+      "=/US_MinKService.getDailyK?symbol="+encodeURIComponent(symbol);
     document.head.appendChild(script);
   });
 }
@@ -1864,13 +1893,64 @@ function buildStockFromRows(norm,name,rows,source){
 function fetchWithBuilder(norm,builder,opts){
   var retry=!!(opts&&opts.retry);
   var shortInfo=null,emNetwork=false,emEmpty=false,txNetwork=false,txEmpty=false;
+  var thirdNetwork=false,thirdEmpty=false;
   function noteShort(e){if(e&&e.shortCount!=null&&(!shortInfo||e.shortCount>shortInfo.shortCount))shortInfo=e;}
+  function failAll(){
+    if(shortInfo)throw new Error("已查得 "+shortInfo.stockName+"（"+norm.code+"），但公開來源只有 "+shortInfo.shortCount+" 個交易日數據，不足以計算 60 日波幅（IV 代理）及評級，因此未有加入。請待上市時間較長，或挑選另一隻股票。");
+    if(((emNetwork&&txNetwork)||(norm.market==="US"&&emEmpty&&txNetwork))&&thirdNetwork&&!thirdEmpty)
+      throw new Error("公開數據來源暫時沒有回應（東方財富、騰訊及第三後備渠道均未能連接或逾時，自動重試後仍未成功，可能是網絡問題或來源暫時繁忙／限流），並非查無此股票。請稍候片刻再點擊查詢，無需重新輸入代號。");
+    throw new Error("查無此股票：公開來源沒有「"+norm.code+"」的日線數據。請檢查是否輸入錯誤——港股請輸入純數字（例如 0700、9988），美股請輸入英文代號（例如 NVDA、BRK.B）；剛上市、已除牌或並非股票的代號亦可能未能查得。");
+  }
+  function knownName(){
+    var known=null;
+    try{known=typeof poolFind==="function"?poolFind(norm.code):null;}catch(e){}
+    if(!known&&typeof INDICES!=="undefined")
+      INDICES.forEach(function(x){if(x.code===norm.code)known=x;});
+    return known&&known.name?known.name:norm.code;
+  }
+  /* 第三後備：美股先試新浪財經（獨立供應商），再試騰訊備用域名；
+     港股新浪日線服務已失效，直接試騰訊備用域名。邊個通就用邊個，
+     卡上標明實際來源。 */
+  function tryTencentAlt(i){
+    if(i>=norm.tencentParams.length)return failAll();
+    return klineWithRetry(function(p,t){return tencentKline(p,t,"ifzq.gtimg.cn");},
+      norm.tencentParams[i],13000,retry).then(function(resp){
+      var data=resp&&resp.data&&resp.data[norm.tencentParams[i]];
+      var raw=data&&(data.qfqday||data.day);
+      if(!raw||!raw.length){thirdEmpty=true;return tryTencentAlt(i+1);}
+      var qt=data.qt&&data.qt[norm.tencentParams[i]];
+      var rows=raw.map(function(p){
+        return{date:String(p[0]),open:+p[1],close:+p[2],high:+p[3],low:+p[4],vol:+p[5]||0,amount:(+p[2])*(+p[5]||0)};
+      });
+      try{
+        return builder(norm,qt&&qt[1]?qt[1]:knownName(),rows,
+          "騰訊公開日線（前復權，備用域名 ifzq.gtimg.cn；東方財富及騰訊主域名無法連接時作第三後備）",qt);
+      }catch(e){
+        if(e&&e.shortCount!=null){noteShort(e);return tryTencentAlt(i+1);}
+        throw new Error("已查得 "+norm.code+"，但日線數據不完整，無法計算波幅及評級，因此未有加入。");
+      }
+    },function(){thirdNetwork=true;return tryTencentAlt(i+1);});
+  }
+  function trySina(){
+    if(!norm.sinaSymbol)return tryTencentAlt(0);
+    return klineWithRetry(sinaKline,norm.sinaSymbol,15000,retry).then(function(data){
+      if(!Array.isArray(data)||!data.length){thirdEmpty=true;return tryTencentAlt(0);}
+      var rows=data.slice(-340).map(function(p){
+        var vol=+p.v||0,close=+p.c,amount=+p.a||0;
+        return{date:String(p.d),open:+p.o,close:close,high:+p.h,low:+p.l,vol:vol,
+          amount:amount>0?amount:close*vol};
+      });
+      try{
+        return builder(norm,knownName(),rows,
+          "新浪財經公開日線（未復權；東方財富及騰訊無法連接時作第三後備）");
+      }catch(e){
+        if(e&&e.shortCount!=null){noteShort(e);return tryTencentAlt(0);}
+        throw new Error("已查得 "+norm.code+"，但日線數據不完整，無法計算波幅及評級，因此未有加入。");
+      }
+    },function(){thirdNetwork=true;return tryTencentAlt(0);});
+  }
   function tryTencent(i){
-    if(i>=norm.tencentParams.length){
-      if(shortInfo)throw new Error("已查得 "+shortInfo.stockName+"（"+norm.code+"），但公開來源只有 "+shortInfo.shortCount+" 個交易日數據，不足以計算 60 日波幅（IV 代理）及評級，因此未有加入。請待上市時間較長，或挑選另一隻股票。");
-      if((emNetwork&&txNetwork)||(norm.market==="US"&&emEmpty&&txNetwork))throw new Error("公開數據來源暫時沒有回應（東方財富及騰訊均未能連接或逾時，自動重試後仍未成功，可能是網絡問題或來源暫時繁忙／限流），並非查無此股票。請稍候片刻再點擊查詢，無需重新輸入代號。");
-      throw new Error("查無此股票：公開來源沒有「"+norm.code+"」的日線數據。請檢查是否輸入錯誤——港股請輸入純數字（例如 0700、9988），美股請輸入英文代號（例如 NVDA、BRK.B）；剛上市、已除牌或並非股票的代號亦可能未能查得。");
-    }
+    if(i>=norm.tencentParams.length)return trySina();
     return klineWithRetry(tencentKline,norm.tencentParams[i],13000,retry).then(function(resp){
       var data=resp&&resp.data&&resp.data[norm.tencentParams[i]];
       var raw=data&&(data.qfqday||data.day);
@@ -1947,10 +2027,10 @@ var US_EXCHANGE={JPM:"106",BAC:"106",XOM:"106"}; /* 其餘預設美股是 NASDAQ
    恒生科技／標普 500 在東方財富沒有可靠代號（100.SPX 回 data:null），
    直接用已實測的騰訊代號 hkHSTECH／usINX，切勿用未驗證代號冒充。 */
 var INDEX_NORMS={
-  HSI:{code:"HSI",market:"HK",currency:"點",secids:["100.HSI"],tencentParams:["hkHSI"]},
-  HSTECH:{code:"HSTECH",market:"HK",currency:"點",secids:[],tencentParams:["hkHSTECH"]},
-  SPX:{code:"SPX",market:"US",currency:"點",secids:[],tencentParams:["usINX"]},
-  IXIC:{code:"IXIC",market:"US",currency:"點",secids:["100.NDX"],tencentParams:["us.IXIC","usIXIC"]}
+  HSI:{code:"HSI",market:"HK",currency:"點",secids:["100.HSI"],tencentParams:["hkHSI"],sinaSymbol:null},
+  HSTECH:{code:"HSTECH",market:"HK",currency:"點",secids:[],tencentParams:["hkHSTECH"],sinaSymbol:null},
+  SPX:{code:"SPX",market:"US",currency:"點",secids:[],tencentParams:["usINX"],sinaSymbol:".INX"},
+  IXIC:{code:"IXIC",market:"US",currency:"點",secids:["100.NDX"],tencentParams:["us.IXIC","usIXIC"],sinaSymbol:".IXIC"}
 };
 function ensureDataDefaults(){
   POOL.forEach(function(s){if(!s.asOf)s.asOf=SNAPSHOT_DATE;if(!s.source)s.source="東方財富公開日線（前復權，內置快照）";});
@@ -2118,7 +2198,7 @@ function renderDataStatus(mode,extra){
   var progWrap=document.getElementById("dataProgWrap");
   if(!el)return;
   var dates="港股數據截至 <b>"+esc(marketAsOf("HK"))+" 收市</b> · 美股數據截至 <b>"+esc(marketAsOf("US"))+" 收市</b>";
-  var src="來源：東方財富公開日線（前復權），無法連接時自動以騰訊作後備";
+  var src="來源：東方財富公開日線（前復權）優先，無法連接時依次自動以騰訊、第三後備渠道（美股新浪財經未復權日線／騰訊備用域名）取得，逐隻標明實際來源";
   if(mode==="updating"){
     el.innerHTML='<span class="spinner" aria-hidden="true"></span><b>正在更新數據 '+extra.done+"/"+extra.total+"</b>…"+
       "（全部候選股＋指數，逐隻取得最新日線並重新計算評級及推薦）更新期間可照常查看現有數據，無需等待。";
@@ -2153,7 +2233,7 @@ function renderDataStatus(mode,extra){
 function renderFooter(){
   var el=document.getElementById("foot");if(!el)return;
   el.textContent=
-    "資料來源：東方財富公開日線數據（前復權），無法連接時以騰訊公開日線作後備；港股數據截至 "+marketAsOf("HK")+
+    "資料來源：東方財富公開日線數據（前復權）優先，無法連接時以騰訊公開日線作後備，兩者均無法連接時再試第三後備渠道（美股及美股指數用新浪財經未復權日線，港股用騰訊備用域名 ifzq.gtimg.cn），逐隻標明實際來源；港股數據截至 "+marketAsOf("HK")+
     " 收市、美股數據截至 "+marketAsOf("US")+" 收市（兩地收市時間不同，逐個市場標明；週末／假期顯示最近交易日），"+
     "指數："+indexAsOfText()+"。開啟程式會自動檢查有否新收市數據，如有便更新全部候選股及指數；同一日重新開啟會使用本機快取，不會重複取得；"+
     "哪一隻未能取得，便會保留舊數據並在卡上標明日期。公開日線為收市價，並非即時報價，未收市當日不會當作收市價使用。"+
