@@ -108,6 +108,7 @@ a.card:active{transform:scale(.985)}
 #bkMsg{margin-top:10px;text-align:center;font-size:13.5px;color:var(--dim);line-height:1.6;min-height:20px}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
 #sheet.open{display:flex}
+@media(min-width:700px){#sheet{align-items:center;padding:24px}}
 .panel{background:var(--surface);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:82dvh;overflow:auto}
 .panel h2{font-size:19px;color:var(--text);margin-bottom:14px}
 .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:13px 14px;margin-bottom:10px;cursor:pointer;color:var(--text)}
