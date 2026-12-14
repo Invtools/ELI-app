@@ -59,8 +59,8 @@
     </script>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="image.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="image.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="image.png" />
+    <link rel="icon" type="image/png" href="image.png" />
+    <link rel="icon" type="image/png" href="image.png" />
     <title>ELI 記錄（分享版）</title>
     <style>
       :root {
@@ -401,6 +401,15 @@
       .btn.goldbtn { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
       .btn.danger { color: var(--down); border-color: color-mix(in srgb, var(--down) 40%, var(--border)); }
       .btn.sm { padding: 5px 10px; font-size: 13px; min-height: 2rem; }
+      /* 合規備註：緊貼工具列按鈕下方全行顯示，唔遮住任何按鈕；
+         紅色邊框＋淡紅底喺各主題都同上載掣分得開，文字用 --text 保證易讀 */
+      .upload-compliance-note {
+        flex: 1 1 100%; margin: 0; padding: 9px 12px; border-radius: 10px;
+        border: 1.5px solid color-mix(in srgb, var(--down) 65%, var(--border));
+        background: color-mix(in srgb, var(--down) 12%, var(--surface));
+        color: var(--text); font-size: 13.5px; font-weight: 700; line-height: 1.55;
+      }
+      .upload-compliance-note strong { color: var(--down); }
       .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
       .chip {
         border: 1px solid var(--border); background: var(--surface); color: var(--dim);
@@ -616,10 +625,11 @@
       <div class="toolbar">
         <input type="search" id="search" placeholder="搜尋客戶、發行商編號、股票代號…" aria-label="搜尋" />
         <button class="btn primary" data-action="new-trade">＋ 新增記錄</button>
-        <button class="btn goldbtn" data-action="upload-termsheet">上載 Termsheet PDF</button>
+        <button class="btn goldbtn" data-action="upload-termsheet" aria-describedby="termsheetComplianceNote">上載 Termsheet PDF</button>
         <input type="file" id="termsheetFile" aria-label="Final Termsheet PDF 檔案" accept=".pdf,application/pdf" style="display:none" />
         <button class="btn" data-action="goto-backup">備份 / 匯入</button>
         <button class="btn goldbtn" data-action="goto-security">安全設定</button>
+        <p class="upload-compliance-note" id="termsheetComplianceNote" role="note"><strong>注意：</strong>請勿於公司電腦使用上載功能（合規問題），請使用個人裝置。</p>
       </div>
       <div class="chips" id="lifeChips"></div>
 
