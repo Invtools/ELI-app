@@ -196,6 +196,12 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
 .srcPill.ok{color:var(--ok);border-color:var(--ok)}
 .srcPill.fail{color:var(--warn);border-color:var(--warn)}
 .srcPill .srcInfo{color:var(--faint);margin-left:5px;font-size:11.5px}
+/* 來源標籤預設收起，點按「新聞來源狀態」先展開 */
+.srcToggle{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:44px;padding:8px 16px;background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}
+.srcToggle:hover,.srcToggle:focus-visible{border-color:var(--gold)}
+.srcToggle .srcToggleMeta{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.srcToggle .srcToggleChev{color:var(--gold2);font-size:13px}
+.srcPills[hidden]{display:none}
 .origTitle{display:block;color:var(--faint);font-size:13px;font-weight:400;margin-top:4px;line-height:1.4}
 .newsItem .zhTitle{display:block;font-size:17px;line-height:1.45}
 .miniNews .zhTitle{display:block;font-size:15.5px;line-height:1.45}
@@ -287,7 +293,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
 
   <section id="news">
     <h2>外匯新聞<span class="en">FX NEWS</span></h2>
-    <p class="secNote">英文財經、中文財經及各央行官方消息共 20 個來源，附來源與香港時間，點按標題開啟原文，可按貨幣篩選；交叉盤對照部分亦會按持有貨幣與對照貨幣顯示相關新聞。下方來源標籤可點按查看網站資料，桌面版將滑鼠停留於標籤上亦可查看網站名稱與網址。</p>
+    <p class="secNote">英文財經、中文財經及各央行官方消息共 20 個來源，附來源與香港時間，點按標題開啟原文，可按貨幣篩選；交叉盤對照部分亦會按持有貨幣與對照貨幣顯示相關新聞。點按「新聞來源狀態」可展開各來源標籤，再點按標籤查看網站資料，桌面版將滑鼠停留於標籤上亦可查看網站名稱與網址。</p>
     <div class="newsTopBar">
       <button class="chip on" id="transToggleBtn" type="button" aria-pressed="true">中文標題翻譯：開</button>
       <span class="transHint">開啟後，英文標題自動翻譯為繁體中文並置於上方，英文原文以細字保留於下方。</span>
@@ -1355,6 +1361,9 @@ function progressRow(label,done,total,detail,cls){
     '<div class="progFill '+(cls||"")+'" style="width:'+pct+'%"></div></div>'+
     '<div class="progDetail">'+detail+'</div></div>';
 }
+/* 來源標籤預設隱藏（太多），點按「新聞來源狀態」展開；狀態記喺變數，
+   載入／翻譯進度重繪狀態列時唔會自動收埋。 */
+var srcPillsOpen=false;
 function renderNewsStatus(){
   var totalSrc=NEWS_FEEDS.length,okN=0,failN=0,loadingN=0;
   var pills=NEWS_FEEDS.map(function(f,idx){
@@ -1406,8 +1415,14 @@ function renderNewsStatus(){
   }else{
     head="<b>未能載入即時新聞。</b>可按「重新載入新聞」再試，失敗原因如下：";
   }
+  var toggleMeta="成功 "+okN+" 個、失敗 "+failN+" 個"+(loadingN?"、載入中 "+loadingN+" 個":"");
+  var toggle='<button type="button" class="srcToggle" id="srcToggleBtn" aria-expanded="'+
+    (srcPillsOpen?"true":"false")+'" aria-controls="srcPillsBox">新聞來源狀態'+
+    '<span class="srcToggleMeta">'+esc(toggleMeta)+"</span>"+
+    '<span class="srcToggleChev" aria-hidden="true">'+(srcPillsOpen?"收起 ▾":"展開 ▸")+"</span></button>";
   hideSrcTip();
-  $("newsStatus").innerHTML=head+prog+'<span class="srcPills">'+pills+"</span>"+
+  $("newsStatus").innerHTML=head+prog+toggle+
+    '<span class="srcPills" id="srcPillsBox"'+(srcPillsOpen?"":" hidden")+">"+pills+"</span>"+
     (failLines.length?'<span class="srcLine">'+failLines.join("<br>")+"</span>":"");
   refreshSrcSheet();
 }
@@ -1463,6 +1478,12 @@ function showSrcTip(pill){
 (function(){
   var box=$("newsStatus");
   box.addEventListener("click",function(ev){
+    var tg=ev.target.closest?ev.target.closest("#srcToggleBtn"):null;
+    if(tg){
+      srcPillsOpen=!srcPillsOpen; renderNewsStatus();
+      var nb=$("srcToggleBtn"); if(nb) nb.focus();
+      return;
+    }
     var pill=ev.target.closest?ev.target.closest(".srcPill"):null;
     if(pill) openSrcSheet(Number(pill.getAttribute("data-src-idx")));
   });
