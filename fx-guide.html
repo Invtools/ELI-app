@@ -1,0 +1,1715 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0a1428">
+<link rel="icon" type="image/png" href="image.png" />
+<title>FX 指南 · Invtools</title>
+<script>
+/* 開頁前套用已存主題避免閃色；與 ELI 記錄、選股指南及 Invtools 首頁共用
+   localStorage key「eli-fenxiang-theme-v1」。節日解析邏輯同其他工具一致。 */
+function __holId(){
+  var L={2025:["01-29","05-31","10-06"],2026:["02-17","06-19","09-25"],2027:["02-06","06-09","09-15"],2028:["01-26","05-28","10-03"],2029:["02-13","06-16","09-22"],2030:["02-03","06-05","09-12"]};
+  var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),list=[];
+  for(var y=now.getFullYear()-1;y<=now.getFullYear()+1;y++){
+    var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),em=Math.floor((h+l-7*m+114)/31),ed=((h+l-7*m+114)%31)+1;
+    list.push(["newyear",y,1,1],["valentine",y,2,14],["easter",y,em,ed],["halloween",y,10,31],["christmas",y,12,25]);
+    if(L[y]){var ids=["cny","dragonboat","midautumn"];for(var j=0;j<3;j++){var pp=L[y][j].split("-");list.push([ids[j],y,Number(pp[0]),Number(pp[1])]);}}
+  }
+  var best=null,next=null;
+  list.forEach(function(x){var diff=Math.round((new Date(x[1],x[2]-1,x[3])-today)/86400000);
+    if(diff<=14&&diff>=-3){if(!best||Math.abs(diff)<Math.abs(best[1]))best=[x[0],diff];}
+    else if(diff>0&&(!next||diff<next[1]))next=[x[0],diff];});
+  return (best||next||["christmas"])[0];
+}
+try{
+  var __t=localStorage.getItem("eli-fenxiang-theme-v1");
+  if(__t==="green"||__t==="burgundy")__t="navy";
+  if(__t==="holiday")__t="hol-"+__holId();
+  if(__t&&__t!=="system")document.documentElement.setAttribute("data-theme",__t);
+}catch(e){}
+</script>
+<style>
+:root{--bg:#0a1428;--bg2:#0e1c38;--card:#122344;--card2:#16294f;--line:#243a68;--ink:#f2f5fc;--muted:#9db0d4;--faint:#6f84ad;--gold:#d4af37;--gold2:#f0d27a;--up:#2ecc8f;--down:#ff5a5a;--radius:16px;--ma50:#7ab8ff;--ma200:#c792ea;--on-gold:#0a1428;--accent:#d4af37;--on-accent:#0a1428;--ok:#7fe6bb;--warn:#f0a3b8}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6f9;--bg2:#eef2f7;--card:#ffffff;--card2:#f7f9fc;--line:#dde3ec;--ink:#16283f;--muted:#4d5f76;--faint:#647791;--gold:#b98a2f;--gold2:#8a6414;--up:#067647;--down:#b42318;--ma50:#175cd3;--ma200:#7c3aed;--on-gold:#10243e;--accent:#10243e;--on-accent:#ffffff;--ok:#067647;--warn:#b42318}}
+[data-theme="navy"]{--bg:#0b1522;--bg2:#0e1a2e;--card:#152238;--card2:#1b2c47;--line:#263650;--ink:#eef2f7;--muted:#a8b8cc;--faint:#8496b0;--gold:#d9b45c;--gold2:#e8cc82;--on-gold:#10243e;--accent:#d9b45c;--on-accent:#10243e;--up:#32d583;--down:#f97066;--ma50:#84adff;--ma200:#c792ea;--ok:#7fe6bb;--warn:#f0a3b8}
+[data-theme="grey"]{--bg:#17181a;--bg2:#1d1f22;--card:#222428;--card2:#2a2d33;--line:#3a3e45;--ink:#f2f3f5;--muted:#b4bac4;--faint:#8f96a1;--gold:#c9a86a;--gold2:#dcc08a;--on-gold:#1a1408;--accent:#e8e8e8;--on-accent:#17181a;--up:#32d583;--down:#f97066;--ma50:#84adff;--ma200:#c792ea;--ok:#7fe6bb;--warn:#f0a3b8}
+[data-theme="black"]{--bg:#000000;--bg2:#0a0a0c;--card:#0d0d0f;--card2:#16161a;--line:#2c2c30;--ink:#f5f5f7;--muted:#b8b8c0;--faint:#8e8e96;--gold:#d9b45c;--gold2:#e3c878;--on-gold:#141003;--accent:#f5f5f7;--on-accent:#000000;--up:#32d583;--down:#f97066;--ma50:#84adff;--ma200:#c792ea;--ok:#7fe6bb;--warn:#f0a3b8}
+[data-theme="light"]{--bg:#f4f6f9;--bg2:#eef2f7;--card:#ffffff;--card2:#f7f9fc;--line:#dde3ec;--ink:#16283f;--muted:#4d5f76;--faint:#647791;--gold:#b98a2f;--gold2:#8a6414;--on-gold:#10243e;--accent:#10243e;--on-accent:#ffffff;--up:#067647;--down:#b42318;--ma50:#175cd3;--ma200:#7c3aed;--ok:#067647;--warn:#b42318}
+[data-theme="eva"]{--bg:#1a0b2e;--bg2:#221040;--card:#2b1650;--card2:#361d63;--line:#5a3a8a;--ink:#f5f0ff;--muted:#d3c2f0;--faint:#a98fd0;--gold:#8cff00;--gold2:#a6ff4d;--on-gold:#102500;--accent:#ff7b1c;--on-accent:#1a0b00;--up:#3dff7a;--down:#ff7a6e;--ma50:#82c7ff;--ma200:#ff9f43;--ok:#7dffb0;--warn:#ffb3c9}
+[data-theme="hol-christmas"]{--bg:#0a2418;--bg2:#0e2e20;--card:#123524;--card2:#17452f;--line:#2c5f43;--ink:#f2f7f0;--muted:#c3dbc9;--faint:#93b8a0;--gold:#e3b341;--gold2:#f0c75e;--on-gold:#241a00;--accent:#c62828;--on-accent:#ffffff;--up:#4ade80;--down:#ff8a7a;--ma50:#93c5fd;--ma200:#5eead4;--ok:#7fe6bb;--warn:#ffb3a7}
+[data-theme="hol-newyear"]{--bg:#14100a;--bg2:#1a150d;--card:#211a10;--card2:#2a2115;--line:#4d3d22;--ink:#faf3e3;--muted:#e0d0ae;--faint:#b39f78;--gold:#f2c14e;--gold2:#f6cd6b;--on-gold:#241a00;--accent:#d32f2f;--on-accent:#ffffff;--up:#4ade80;--down:#ff8a7a;--ma50:#93c5fd;--ma200:#5eead4;--ok:#7fe6bb;--warn:#ffb3a7}
+[data-theme="hol-cny"]{--bg:#3d0a0a;--bg2:#4a0d0d;--card:#571111;--card2:#671818;--line:#8a3434;--ink:#fff5e6;--muted:#f3d2b2;--faint:#d69a7a;--gold:#ffd166;--gold2:#ffd166;--on-gold:#3d0a0a;--accent:#ffdf8e;--on-accent:#3d0a0a;--up:#6ee7a0;--down:#ffb199;--ma50:#a5c8ff;--ma200:#7de8d8;--ok:#8ff0b3;--warn:#ffc4b3}
+[data-theme="hol-valentine"]{--bg:#2b0f1e;--bg2:#351327;--card:#3f1730;--card2:#4d1e3b;--line:#7a3a5c;--ink:#fff0f6;--muted:#f0c9dc;--faint:#c48aa8;--gold:#ffb3c9;--gold2:#ffc2d4;--on-gold:#3f0f24;--accent:#ff5c8a;--on-accent:#2b0f1e;--up:#6ee7a0;--down:#ff9d8a;--ma50:#a5c8ff;--ma200:#7de8d8;--ok:#8ff0b3;--warn:#ffbfa8}
+[data-theme="hol-easter"]{--bg:#f6f1fb;--bg2:#efe7f8;--card:#ffffff;--card2:#faf6ff;--line:#ddd0ee;--ink:#3d2b52;--muted:#5f4a7d;--faint:#7d689c;--gold:#d98a1f;--gold2:#9a5b00;--on-gold:#2b1a00;--accent:#7c5cbf;--on-accent:#ffffff;--up:#1a7f4b;--down:#c62f2f;--ma50:#2f5fc6;--ma200:#7c5cbf;--ok:#1a7f4b;--warn:#c62f2f}
+[data-theme="hol-dragonboat"]{--bg:#06231f;--bg2:#082b26;--card:#0b352e;--card2:#0f443b;--line:#1f6657;--ink:#eafff8;--muted:#b5e0d2;--faint:#82b3a4;--gold:#e8c95a;--gold2:#f0d67c;--on-gold:#241d00;--accent:#2fbf9b;--on-accent:#04231c;--up:#4ade80;--down:#ff8a7a;--ma50:#8fd0ff;--ma200:#4de8d0;--ok:#7fe6bb;--warn:#ffb3a7}
+[data-theme="hol-midautumn"]{--bg:#0a1633;--bg2:#0d1c40;--card:#12224d;--card2:#182c61;--line:#2c447e;--ink:#f4f7ff;--muted:#c0cdef;--faint:#8fa3d4;--gold:#ffd166;--gold2:#ffd98a;--on-gold:#2b1d00;--accent:#f2b63c;--on-accent:#241a00;--up:#4ade80;--down:#ff8a7a;--ma50:#93c5fd;--ma200:#5eead4;--ok:#7fe6bb;--warn:#ffb3a7}
+[data-theme="hol-halloween"]{--bg:#0d0a08;--bg2:#14100c;--card:#1c1510;--card2:#261c15;--line:#4d3822;--ink:#fff4e6;--muted:#e2c9ae;--faint:#b08f6e;--gold:#b388ff;--gold2:#c9a8ff;--on-gold:#1e0a33;--accent:#ff7b1c;--on-accent:#1a0b00;--up:#4ade80;--down:#ff7a6e;--ma50:#93c5fd;--ma200:#5eead4;--ok:#7fe6bb;--warn:#ffb3a7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.55;
+ padding-top:env(safe-area-inset-top,0px);
+ padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px 8px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer}
+select,input{font-size:16px;min-height:44px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+h1{font-size:26px;margin:0;letter-spacing:.02em}
+h1 .en{color:var(--gold);font-size:13px;letter-spacing:.18em;display:block;margin-top:2px}
+.sub{color:var(--muted);font-size:14px;margin:8px 0 0}
+.themeBtn{flex:none;background:var(--card);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:6px 14px;font-size:14px}
+.status{margin:14px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;font-size:14px;color:var(--muted)}
+.status b{color:var(--ink)}
+.status .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.refresh{background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 14px;color:var(--gold2);font-size:14px}
+nav.tabs{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;padding:12px 2px 10px;background:var(--bg)}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;text-decoration:none;color:var(--muted);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 11px;font-size:14.5px;min-height:40px;display:inline-flex;align-items:center}
+nav.tabs a.on{color:var(--on-gold);background:var(--gold);border-color:var(--gold);font-weight:700}
+section{scroll-margin-top:64px;margin-top:10px}
+h2{font-size:20px;margin:18px 0 4px}
+h2 .en{color:var(--faint);font-size:12px;letter-spacing:.14em;margin-left:8px;font-weight:600}
+.secNote{color:var(--muted);font-size:14px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.summary{font-size:15.5px}
+.summary p{margin:0 0 8px}.summary p:last-child{margin:0}
+.grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.pair{text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px}
+.pair.sel{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.pair .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pair .name{font-weight:700;font-size:17px}
+.pair .cname{color:var(--muted);font-size:13px;font-weight:400;margin-left:6px}
+.pair .rate{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.chg{font-variant-numeric:tabular-nums;font-weight:600}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--muted)}
+.pair .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:13px;margin-top:4px;font-variant-numeric:tabular-nums}
+.pair .comment{color:var(--muted);font-size:14px;margin-top:8px}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:700;border:1px solid var(--line);color:var(--muted);vertical-align:2px}
+.badge.strong{color:var(--up);border-color:var(--up)}
+.badge.weak{color:var(--down);border-color:var(--down)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.controls label{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14.5px;color:var(--muted)}
+.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold);font-weight:700}
+.chartBox{position:relative}
+.chartBox svg{width:100%;height:auto;display:block}
+.readout{min-height:24px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.pctHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pctHead strong{font-size:17px}
+.pctNote{color:var(--muted);font-size:13px;margin:4px 0 0}
+.pctSummary{font-size:15px;margin-top:10px}
+.pctSummary .sep{color:var(--faint);margin:0 6px}
+.pctLegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(min-width:640px){.pctLegend{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pctLegend button{display:flex;flex-direction:column;gap:1px;align-items:stretch;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:52px}
+.pctLegend button .top{display:flex;align-items:center;gap:6px}
+.pctLegend button .sw{flex:none;width:18px;height:4px;border-radius:2px}
+.pctLegend button .code{font-weight:700;font-size:15px}
+.pctLegend button .val{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;font-size:14.5px}
+.pctLegend button .nm{color:var(--muted);font-size:12.5px}
+.pctLegend button.off{opacity:.42}
+.pctLegend button.off .code{text-decoration:line-through}
+.statGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media(min-width:640px){.statGrid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .k{font-size:13px;color:var(--muted)}
+.stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .d{font-size:12.5px;color:var(--faint)}
+.conclusion{font-size:15.5px;margin-top:12px}
+.conclusion p{margin:0 0 8px}.conclusion p:last-child{margin:0}
+.rsiBar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--down),var(--gold) 50%,var(--up));position:relative;margin:10px 2px 4px}
+.rsiBar i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
+.rsiScale{display:flex;justify-content:space-between;font-size:12px;color:var(--faint)}
+#crossList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(min-width:640px){#crossList{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.crossRow{display:flex;flex-direction:column;gap:3px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 13px;width:100%;text-align:left;min-width:0}
+.crossRow .tileHd{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.crossRow .pairName{font-weight:700;font-size:16.5px;letter-spacing:.01em}
+.crossRow .rate{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.crossRow .meta{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;line-height:1.5}
+.crossRow .metaR{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.crossRow .holdLine{display:block;margin-top:5px;padding-top:7px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums}
+.crossRow .holdLine b{color:var(--ink);font-weight:600}
+.crossRow.sel{border-color:var(--gold);background:var(--card2);background:color-mix(in srgb,var(--gold) 16%,var(--card));box-shadow:inset 0 0 0 2px var(--gold)}
+.crossRow.sel .pairName{color:var(--gold2)}
+.crossRow.sel .rate{color:var(--gold2)}
+.badge.selBadge{display:none;background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.crossRow.sel .selBadge{display:inline-block}
+.crossQuoteWrap{display:inline-flex;align-items:center;gap:8px}
+.crossQuoteWrap label{font-size:14px;font-weight:700;color:var(--gold2);white-space:nowrap;cursor:pointer}
+.strength{height:6px;border-radius:3px;background:var(--card2);position:relative;margin-top:auto}
+.strength i{position:absolute;top:0;bottom:0;border-radius:3px}
+.verdict{margin-top:12px;font-size:15.5px}
+.verdict p{margin:0 0 8px}.verdict p:last-child{margin:0}
+.note{color:var(--faint);font-size:13px;margin-top:14px}
+.disclaimer{color:var(--muted);font-size:12.5px;line-height:1.65;margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:700;border-radius:999px;padding:10px 26px;min-height:44px;display:inline-flex;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);
+ bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#themeSheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none}
+#themeSheet.open{display:block}
+.th-panel{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:var(--bg2);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:640px){.th-panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(480px,92vw);border-radius:20px;border:1px solid var(--line)}}
+.th-panel h2{margin:0 0 4px}
+.th-sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.th-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;min-height:56px}
+.th-opt.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.th-opt .sw{display:flex;gap:4px;flex:none}
+.th-opt .sw i{width:16px;height:16px;border-radius:50%;border:1px solid var(--line)}
+.th-opt .lb{font-weight:700}
+.th-opt .ds{color:var(--muted);font-size:13px}
+.th-opt .tick{margin-left:auto;color:var(--gold2);font-weight:700}
+/* 新聞 */
+.newsItem{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-top:10px}
+.newsItem .nt{font-weight:700;font-size:16px;line-height:1.4}
+.newsItem .nm{color:var(--faint);font-size:13px;margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.newsItem .nd{color:var(--muted);font-size:14px;margin-top:6px}
+.tag{display:inline-block;border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:0 8px;font-size:12px;font-weight:700}
+.srcTag{color:var(--gold2);font-weight:700}
+.newsStatus{color:var(--muted);font-size:14px;margin-top:8px}
+.newsStatus b{color:var(--ink)}
+.newsStatus .srcLine{display:block;margin-top:3px;font-size:13px}
+button.chip:disabled{opacity:.65;cursor:wait}
+.miniNews{margin-top:10px}
+.miniNews a{display:block;color:inherit;text-decoration:none;padding:8px 0;border-top:1px solid var(--line)}
+.miniNews a:first-of-type{border-top:none}
+.miniNews .nt{font-weight:600;font-size:15px}
+.miniNews .nm{color:var(--faint);font-size:12.5px;margin-top:2px}
+.factLabel{color:var(--gold2);font-weight:700;font-size:13px;letter-spacing:.06em}
+.talkBox ul{margin:8px 0 0;padding-left:20px}
+.talkBox li{margin:6px 0;font-size:15px}
+.crossNewsGrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+@media(min-width:640px){.crossNewsGrid{grid-template-columns:1fr 1fr}}
+.crossNewsCol h3{margin:4px 0 2px;font-size:16px}
+.extLink{color:var(--gold2);font-size:14px}
+.limited{background:var(--accent);color:var(--on-accent);border-radius:6px;font-size:11.5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.srcPills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.srcPill{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12.5px;color:var(--muted)}
+.srcPill.ok{color:var(--ok);border-color:var(--ok)}
+.srcPill.fail{color:var(--warn);border-color:var(--warn)}
+.origTitle{display:block;color:var(--faint);font-size:13px;margin-top:4px;line-height:1.4}
+.transNote{color:var(--faint);font-size:12.5px}
+.calRow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.calRow:first-of-type{border-top:none}
+.calTime{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13.5px;white-space:nowrap}
+.calMeta{color:var(--faint);font-size:12.5px}
+.impactHigh{color:var(--down);border-color:var(--down)}
+.impactMed{color:var(--gold2);border-color:var(--gold)}
+</style>
+<link rel="manifest" href="manifest.webmanifest" /><link rel="apple-touch-icon" href="image.png" /></head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>FX 指南<span class="en">FX GUIDE</span></h1>
+      <p class="sub">主流貨幣每日簡評、外匯新聞、走勢與技術參考，另設交叉盤對照連相關新聞，方便同時跟進直盤與交叉盤。</p>
+    </div>
+    <button class="themeBtn" id="themeBtn" type="button">主題</button>
+  </header>
+
+  <div class="status" id="statusBox" aria-live="polite">
+    <div class="row"><span id="statusText">正在載入匯率數據…</span>
+    <button class="refresh" id="refreshBtn" type="button">重新載入</button></div>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="章節">
+    <a href="#daily" data-sec="daily" class="on">每日簡評</a>
+    <a href="#news" data-sec="news">外匯新聞</a>
+    <a href="#trend" data-sec="trend">走勢</a>
+    <a href="#tech" data-sec="tech">技術參考</a>
+    <a href="#cross" data-sec="cross">交叉盤對照</a>
+  </nav>
+
+  <section id="daily">
+    <h2>主流 FX 每日簡評<span class="en">DAILY BRIEF</span></h2>
+    <p class="secNote">簡評按最新參考匯率自動計算（日變動、近月走勢、與平均線距離），貨幣對按市場慣例 pairing 報價（EUR/USD、GBP/USD、AUD/USD、NZD/USD 及 USD/JPY、USD/CHF、USD/CAD、USD/CNY、USD/HKD），點按貨幣對可跳到走勢與技術參考。</p>
+    <div class="card summary" id="summaryBox">載入中…</div>
+    <div class="card" style="margin-top:10px"><span class="factLabel">新聞重點（事實，附來源與時間）</span><div class="miniNews" id="dailyNewsBox">正在載入新聞…</div><p class="note" style="margin-top:8px">上方簡評按匯率數據自動計算；新聞重點為傳媒報道標題，兩者分開列明，點按標題可閱讀原文。</p></div>
+    <div class="card" style="margin-top:10px">
+      <div class="pctHead"><strong>主流貨幣兌美元累計升跌幅（%）</strong>
+      <div class="chips" id="pctRangeChips" role="group" aria-label="累計升跌幅期間"></div></div>
+      <p class="pctNote">EUR、GBP、AUD、NZD、JPY、CHF、CAD、CNY 各自兌美元的累計升跌幅，起點為 0%，不包括 USD/HKD。正數代表該貨幣兌美元升值；USD/JPY、USD/CHF、USD/CAD、USD/CNY 已按 pairing 方向反向換算為該貨幣本身的升跌。點按下方圖例可顯示或隱藏個別貨幣，點按或滑動圖表可查看個別日期數值。</p>
+      <div class="chartBox" id="pctChartBox" style="margin-top:8px"></div>
+      <div class="readout" id="pctReadout" aria-live="polite"></div>
+      <div class="pctLegend" id="pctLegend"></div>
+      <p class="pctSummary" id="pctSummary"></p>
+    </div>
+    <div class="grid" id="pairGrid"></div>
+    <p class="disclaimer">免責聲明：本簡評內容只供參考，並不構成投資建議或買賣任何外匯產品的要約。所載匯率為歐洲央行每日參考匯率，與銀行實際報價可能有差異，實際成交價以銀行報價為準。外匯交易涉及風險，匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。</p>
+  </section>
+
+  <section id="news">
+    <h2>外匯新聞<span class="en">FX NEWS</span></h2>
+    <p class="secNote">英文財經、中文財經及各央行官方消息共 20 個來源，附來源與香港時間，點按標題開啟原文。英文標題自動翻譯為繁體中文（原文保留於標題下方），可按貨幣篩選；交叉盤對照部分亦會按持有貨幣與對照貨幣顯示相關新聞。</p>
+    <div class="chips" id="newsChips" role="group" aria-label="按貨幣篩選新聞"></div>
+    <div class="newsStatus" id="newsStatus" aria-live="polite">正在載入新聞…</div>
+    <div id="newsList"></div>
+    <div class="card" style="margin-top:14px">
+      <strong style="font-size:17px">本週重要經濟數據</strong>
+      <span class="calMeta">Forex Factory 經濟日曆 · 香港時間 · 只列中／高影響</span>
+      <div id="calBox" style="margin-top:6px">正在載入經濟日曆…</div>
+    </div>
+    <div class="controls" style="margin-top:12px">
+      <button class="chip" id="newsRefreshBtn" type="button">重新載入新聞</button>
+      <button class="chip on" id="transToggleBtn" type="button" aria-pressed="true">中文標題：開</button>
+      <a class="extLink" href="https://news.google.com/search?q=forex%20currency%20central%20bank&amp;hl=en-US&amp;gl=US&amp;ceid=US:en" target="_blank" rel="noopener noreferrer">在 Google News 搜尋更多外匯新聞 ›</a>
+    </div>
+  </section>
+
+  <section id="trend">
+    <h2>走勢<span class="en">TREND</span></h2>
+    <p class="secNote">選擇貨幣對查看日線走勢，連 20 日／50 日平均線及近 60 日支撐、阻力。亦可自選任何交叉組合；報價方向一律按市場慣例排列（例如 EUR/USD、USD/JPY、EUR/GBP），揀選後會自動排好。</p>
+    <div class="chips" id="pairChips"></div>
+    <div class="controls">
+      <label for="baseSel">基準貨幣</label><select id="baseSel"></select>
+      <span aria-hidden="true">／</span>
+      <label for="quoteSel">報價貨幣</label><select id="quoteSel"></select>
+      <span style="color:var(--faint);font-size:13px">按市場慣例 pairing 顯示</span>
+    </div>
+    <div class="chips" id="rangeChips" role="group" aria-label="走勢期間"></div>
+    <div class="card" style="margin-top:10px">
+      <div class="hd" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+        <strong id="chartTitle" style="font-size:18px">—</strong>
+        <span id="chartNow" style="font-variant-numeric:tabular-nums"></span>
+      </div>
+      <div class="chartBox" id="chartBox"></div>
+      <div class="readout" id="readout">點按或滑動圖表查看個別日期匯率。</div>
+      <div class="legend">
+        <span><i style="background:var(--gold)"></i>匯率</span>
+        <span><i style="background:var(--ma50)"></i>MA20</span>
+        <span><i style="background:var(--ma200)"></i>MA50</span>
+        <span><i style="background:var(--up)"></i>阻力（60日高）</span>
+        <span><i style="background:var(--down)"></i>支撐（60日低）</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech">
+    <h2>技術參考<span class="en">TECHNICALS</span></h2>
+    <p class="secNote" id="techNote">以下為所選貨幣對的技術指標。</p>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+        <strong id="techTitle" style="font-size:18px">—</strong><span id="techBadge"></span>
+      </div>
+      <div class="statGrid" id="statGrid"></div>
+      <div style="margin-top:14px">
+        <div style="font-size:14px;color:var(--muted)">RSI（14 日）<strong id="rsiVal" style="color:var(--ink);margin-left:8px">—</strong></div>
+        <div class="rsiBar"><i id="rsiMark" style="left:50%"></i></div>
+        <div class="rsiScale"><span>0 超賣</span><span>30</span><span>50</span><span>70</span><span>100 超買</span></div>
+      </div>
+      <div class="conclusion" id="conclusionBox"></div>
+    </div>
+    <p class="disclaimer">免責聲明：以上技術指標及結論按歷史匯率自動計算，只供參考，並不構成投資建議或買賣要約；匯率可升可跌，過往走勢不代表將來表現，作出任何投資決定前請自行評估風險，並考慮尋求專業意見。</p>
+  </section>
+
+  <section id="cross">
+    <h2>交叉盤對照<span class="en">CROSS RATES</span></h2>
+    <p class="secNote">輸入客戶持有貨幣，下方格仔即時對照兌其他貨幣的交叉匯率與近期強弱，一眼睇晒，協助判斷交叉盤方向。格仔標題按市場慣例 pairing 報價，格內另列持有貨幣兌該貨幣的兌換價。選擇會保留於本機。</p>
+    <div class="controls">
+      <label for="holdSel">持有貨幣</label><select id="holdSel"></select>
+    </div>
+    <div class="card verdict" id="crossVerdict">載入中…</div>
+    <div class="card talkBox" style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong style="font-size:17px">交叉盤新聞與溝通要點</strong>
+        <span class="crossQuoteWrap"><label for="crossQuoteSel">對照貨幣</label>
+        <select id="crossQuoteSel" aria-label="選擇對照貨幣"></select></span>
+      </div>
+      <div id="crossTalk">載入中…</div>
+      <div class="crossNewsGrid">
+        <div class="crossNewsCol"><h3 id="holdNewsTitle">持有貨幣新聞</h3><div class="miniNews" id="holdNewsBox">載入中…</div></div>
+        <div class="crossNewsCol"><h3 id="quoteNewsTitle">對照貨幣新聞</h3><div class="miniNews" id="quoteNewsBox">載入中…</div></div>
+      </div>
+      <p class="note" id="crossNewsNote"></p>
+    </div>
+    <div id="crossList"></div>
+    <p class="note">格仔標題一律按市場慣例 pairing 報價（例如 EUR/AUD、AUD/JPY、USD/HKD），匯率、單日／一月／三月變幅、一年區間位置、強弱標籤及下方橫條全部跟該 pairing 方向：變幅為正代表標題左邊的基準貨幣兌右邊貨幣升值。格內「持有…兌…：1 持有貨幣 = …」一行是客戶實際兌換時每單位持有貨幣可換到的金額，方便計數。金色框標示的一格即上方揀選的對照貨幣，轉換對照貨幣時標示會跟隨移動。點按任何一格可查看該交叉盤走勢，並會將該貨幣設為上方新聞面板的對照貨幣。</p>
+  </section>
+
+  <p class="note" id="footNote"></p>
+</div>
+
+<a class="homePill" href="index.html">‹ 首頁</a>
+
+<div id="themeSheet" role="dialog" aria-modal="true" aria-label="主題配色">
+  <div class="th-panel">
+    <h2>主題配色</h2>
+    <p class="th-sub">與 ELI 記錄、選股指南及首頁共用同一設定，選擇後各工具同步套用。</p>
+    <div id="themeOpts"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- 內置快照（後備）：Frankfurter / ECB 參考匯率，base=USD ---------- */
+var SNAPSHOT = {"dates":["2025-12-12","2025-12-15","2025-12-16","2025-12-17","2025-12-18","2025-12-19","2025-12-22","2025-12-23","2025-12-24","2025-12-29","2025-12-30","2025-12-31","2026-01-02","2026-01-05","2026-01-06","2026-01-07","2026-01-08","2026-01-09","2026-01-12","2026-01-13","2026-01-14","2026-01-15","2026-01-16","2026-01-19","2026-01-20","2026-01-21","2026-01-22","2026-01-23","2026-01-26","2026-01-27","2026-01-28","2026-01-29","2026-01-30","2026-02-02","2026-02-03","2026-02-04","2026-02-05","2026-02-06","2026-02-09","2026-02-10","2026-02-11","2026-02-12","2026-02-13","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-23","2026-02-24","2026-02-25","2026-02-26","2026-02-27","2026-03-02","2026-03-03","2026-03-04","2026-03-05","2026-03-06","2026-03-09","2026-03-10","2026-03-11","2026-03-12","2026-03-13","2026-03-16","2026-03-17","2026-03-18","2026-03-19","2026-03-20","2026-03-23","2026-03-24","2026-03-25","2026-03-26","2026-03-27","2026-03-30","2026-03-31","2026-04-01","2026-04-02","2026-04-07","2026-04-08","2026-04-09","2026-04-10","2026-04-13","2026-04-14","2026-04-15","2026-04-16","2026-04-17","2026-04-20","2026-04-21","2026-04-22","2026-04-23","2026-04-24","2026-04-27","2026-04-28","2026-04-29","2026-04-30","2026-05-04","2026-05-05","2026-05-06","2026-05-07","2026-05-08","2026-05-11","2026-05-12","2026-05-13","2026-05-14","2026-05-15","2026-05-18","2026-05-19","2026-05-20","2026-05-21","2026-05-22","2026-05-25","2026-05-26","2026-05-27","2026-05-28","2026-05-29","2026-06-01","2026-06-02","2026-06-03","2026-06-04","2026-06-05","2026-06-08","2026-06-09","2026-06-10","2026-06-11","2026-06-12","2026-06-15","2026-06-16","2026-06-17","2026-06-18","2026-06-19","2026-06-22","2026-06-23","2026-06-24","2026-06-25","2026-06-26","2026-06-29","2026-06-30","2026-07-01","2026-07-02","2026-07-03","2026-07-06","2026-07-07","2026-07-08","2026-07-09","2026-07-10","2026-07-13","2026-07-14","2026-07-15","2026-07-16","2026-07-17","2026-07-20","2026-07-21","2026-07-22","2026-07-23","2026-07-24","2026-07-27","2026-07-28","2026-07-29","2026-07-30","2026-07-31","2026-08-03","2026-08-04","2026-08-05","2026-08-06","2026-08-07","2026-08-10","2026-08-11","2026-08-12","2026-08-13","2026-08-14","2026-08-17","2026-08-18","2026-08-19","2026-08-20","2026-08-21","2026-08-24","2026-08-25","2026-08-26","2026-08-27","2026-08-28","2026-08-31","2026-09-01","2026-09-02","2026-09-03","2026-09-04","2026-09-07","2026-09-08","2026-09-09","2026-09-10","2026-09-11","2026-09-14","2026-09-15","2026-09-16","2026-09-17","2026-09-18","2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-28","2026-09-29","2026-09-30","2026-10-01","2026-10-02","2026-10-05","2026-10-06","2026-10-07","2026-10-08","2026-10-09","2026-10-12","2026-10-13","2026-10-14","2026-10-15","2026-10-16","2026-10-19","2026-10-20","2026-10-21","2026-10-22","2026-10-23","2026-10-26","2026-10-27","2026-10-28","2026-10-29","2026-10-30","2026-11-02","2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-09","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11"],"rates":{"EUR":[0.85244,0.85085,0.84918,0.8531,0.85332,0.85383,0.85143,0.84846,0.84839,0.84991,0.85056,0.85106,0.85317,0.85734,0.85419,0.85587,0.85653,0.85896,0.85529,0.85807,0.8583,0.86029,0.86081,0.85977,0.85266,0.85186,0.85426,0.85164,0.84488,0.83829,0.83514,0.83556,0.839,0.84459,0.84739,0.84602,0.8476,0.84789,0.84133,0.84076,0.84034,0.84218,0.84303,0.84353,0.84559,0.84424,0.85085,0.84983,0.84861,0.84911,0.84861,0.84645,0.8471,0.85485,0.86162,0.85844,0.86073,0.86498,0.86543,0.85903,0.86348,0.86603,0.87138,0.87123,0.86723,0.86957,0.8704,0.86543,0.86237,0.86415,0.86266,0.86663,0.86828,0.87078,0.86972,0.8617,0.86768,0.86528,0.85426,0.8558,0.8539,0.85587,0.84796,0.8489,0.84875,0.84767,0.85034,0.84983,0.8523,0.85514,0.85383,0.85114,0.85616,0.85426,0.85455,0.8547,0.85572,0.8502,0.84962,0.85027,0.84998,0.85193,0.85361,0.85455,0.85999,0.85852,0.86059,0.86207,0.86214,0.86244,0.85889,0.85955,0.85933,0.86081,0.85881,0.85866,0.85844,0.86103,0.85911,0.85911,0.86655,0.86408,0.86663,0.86678,0.86453,0.86155,0.86252,0.86274,0.87252,0.87207,0.87291,0.87781,0.88183,0.88168,0.87712,0.87673,0.87765,0.8785,0.87727,0.87352,0.87604,0.87466,0.87689,0.87451,0.87489,0.87535,0.87681,0.87673,0.87207,0.87451,0.8752,0.87581,0.87658,0.87781,0.87897,0.87804,0.87974,0.87873,0.87138,0.8707,0.86693,0.86843,0.8655,0.8664,0.86693,0.86543,0.86655,0.86618,0.867,0.86453,0.86259,0.86386,0.8617,0.85609,0.85477,0.85734,0.85749,0.85697,0.85874,0.85889,0.86237,0.86281,0.86371,0.86096,0.86044,0.86044,0.86103,0.85822,0.86088,0.86266,0.86573,0.86663,0.86678,0.871,0.8726,0.87032,0.87237,0.87635,0.87974,0.87696,0.87889,0.88067,0.88067,0.88511,0.89087,0.89254,0.88739,0.89469,0.89397,0.89238,0.89437,0.89381,0.89326,0.89222,0.88865,0.89087,0.89166,0.89015,0.89246,0.89342,0.89381,0.89686,0.89823,0.89847,0.89509,0.89158,0.89453,0.88755,0.89095,0.89566,0.89342,0.89174,0.89871,0.90245,0.90481,0.90794,0.91,0.91174,0.90975,0.90992,0.91416,0.91216,0.91449,0.91116,0.91266,0.91794,0.91684,0.92115,0.92362,0.92584,0.92039,0.922,0.91912,0.92123,0.92421],"JPY":[155.99,155.13,154.61,155.59,155.77,157.23,157.32,156.02,155.96,156.36,156.06,156.67,156.93,156.83,156.44,156.55,156.72,157.64,157.73,158.85,158.63,158.56,158.1,157.93,157.9,157.79,158.79,158.16,154.21,153.34,152.63,153.31,154.03,155.06,155.85,156.64,156.9,157.09,156.19,155.13,153.61,153.71,153.29,153.34,153.1,153.64,154.9,155.21,154.82,155.84,156.74,156.06,155.98,157.45,157.66,157.11,157.54,157.92,158.5,157.78,158.56,158.86,159.33,159.14,158.95,159.56,158.81,158.77,158.55,158.93,158.96,159.62,159.9,159.46,159.5,158.32,159.6,159.84,158.15,158.92,159.19,159.83,158.85,159.09,158.98,159.13,158.91,159.04,159.22,159.48,159.42,159.21,159.74,159.79,156.56,157.12,157.81,156.21,156.39,156.76,157.14,157.59,157.77,157.95,158.55,158.77,159.11,159.03,159.14,159.15,158.93,159.21,159.42,159.46,159.27,159.49,159.75,159.86,159.8,159.86,159.97,160.16,160.49,160.54,160.2,160.19,160.38,160.31,160.93,161.23,161.78,161.53,161.68,161.85,161.65,161.86,162.44,162.71,161.58,161.15,162.34,161.89,162.49,162.41,161.87,162.14,162.22,162.39,162.2,162.35,162.38,162.74,163.07,163.47,163.82,163.64,163.91,163.68,162.94,160.24,156.68,157.41,157.59,157.83,158.34,158.64,159.2,159.09,159.33,159.01,159.23,159.7,159.09,158.76,158.7,159.12,159.24,159.07,159.39,159.68,159.73,160.16,159.6,156.01,156.25,154.75,154.3,153.27,154.18,154.04,154.55,155.0,155.05,155.69,157.89,157.27,157.18,157.92,158.85,157.59,156.88,157.12,157.0,157.98,157.67,158.23,158.09,158.23,158.28,158.25,158.6,158.12,158.45,157.98,158.02,158.24,158.13,157.88,157.05,156.8,157.45,157.82,157.96,158.06,157.25,157.9,158.29,158.25,158.46,158.33,157.95,158.18,159.23,159.7,160.0,159.6,159.3,159.42,159.97,158.64,159.07,159.07,159.32,159.26,159.54,159.64,159.87,161.36,160.35,161.05,160.43,160.66,161.19,161.2,161.2],"GBP":[0.74734,0.74696,0.74423,0.74945,0.74631,0.74795,0.74432,0.74062,0.74056,0.74163,0.74101,0.74264,0.74388,0.74383,0.73998,0.74153,0.74407,0.74532,0.74187,0.74309,0.74397,0.74621,0.74632,0.74551,0.74369,0.74487,0.74509,0.73931,0.73293,0.72789,0.72532,0.72376,0.72674,0.73125,0.7307,0.72893,0.73665,0.73588,0.73204,0.73104,0.73101,0.73362,0.73478,0.73302,0.73846,0.73651,0.74347,0.74174,0.74117,0.74136,0.73948,0.73802,0.74231,0.74705,0.75108,0.74727,0.74841,0.74987,0.74885,0.74345,0.74573,0.74689,0.75377,0.75281,0.74954,0.75124,0.75192,0.74806,0.74526,0.74785,0.7467,0.74976,0.75297,0.75586,0.7552,0.75065,0.75708,0.75502,0.74229,0.745,0.74379,0.7451,0.73699,0.73799,0.73836,0.7389,0.74018,0.73965,0.74067,0.74034,0.74115,0.73691,0.74242,0.74016,0.74026,0.7381,0.73886,0.73431,0.73415,0.73472,0.73513,0.7395,0.74019,0.7402,0.74862,0.74708,0.74588,0.74616,0.74518,0.7453,0.74083,0.74244,0.74433,0.74602,0.74479,0.74268,0.74225,0.74367,0.74304,0.74255,0.74835,0.74605,0.74727,0.74829,0.74613,0.74509,0.74583,0.74595,0.75594,0.75567,0.75478,0.75667,0.75983,0.75986,0.75654,0.75587,0.75635,0.75528,0.75151,0.74878,0.74935,0.74706,0.74917,0.74651,0.74501,0.74694,0.74717,0.74604,0.74015,0.74419,0.74294,0.74623,0.74807,0.74893,0.75053,0.75094,0.75262,0.7525,0.74691,0.74508,0.74238,0.74372,0.74191,0.74255,0.74352,0.7405,0.74075,0.73935,0.7412,0.73874,0.73751,0.73933,0.73768,0.73388,0.73228,0.73345,0.73358,0.73368,0.73628,0.73624,0.7386,0.73904,0.74167,0.7409,0.7391,0.73906,0.73825,0.7372,0.73963,0.7403,0.74104,0.74166,0.74317,0.74758,0.74939,0.74656,0.74832,0.75322,0.75645,0.75458,0.75396,0.75489,0.75265,0.75565,0.75753,0.75616,0.75322,0.75731,0.75718,0.75641,0.75555,0.75492,0.75377,0.75491,0.74989,0.75016,0.74925,0.74617,0.74761,0.74804,0.7492,0.7503,0.75258,0.75093,0.74633,0.74519,0.74567,0.74075,0.74299,0.74711,0.74538,0.74501,0.75149,0.7544,0.75605,0.75767,0.75808,0.75939,0.76038,0.76192,0.76491,0.76348,0.76571,0.76314,0.76211,0.76639,0.76596,0.7681,0.7703,0.77227,0.77009,0.76978,0.76645,0.76848,0.77177],"AUD":[1.4998,1.5034,1.5062,1.5103,1.5133,1.5146,1.5042,1.4939,1.4921,1.4944,1.4921,1.4963,1.4937,1.4997,1.4882,1.4864,1.4932,1.4981,1.489,1.4925,1.4977,1.4954,1.493,1.491,1.4853,1.4771,1.4691,1.4567,1.4475,1.4391,1.4287,1.415,1.4264,1.4394,1.4262,1.4225,1.4343,1.4312,1.417,1.415,1.4065,1.4046,1.4183,1.4113,1.4186,1.4139,1.4207,1.419,1.4145,1.4195,1.4101,1.4044,1.4072,1.4173,1.4246,1.4167,1.4193,1.4273,1.4249,1.4049,1.3984,1.4021,1.4197,1.4177,1.4073,1.4178,1.4277,1.4151,1.4245,1.439,1.4361,1.4467,1.4527,1.4577,1.4518,1.4381,1.4552,1.442,1.4171,1.42,1.4141,1.4216,1.4041,1.4013,1.3941,1.3934,1.3973,1.3957,1.3981,1.3979,1.3997,1.3905,1.3979,1.3962,1.399,1.3922,1.3947,1.3805,1.378,1.3825,1.3811,1.3846,1.3793,1.3811,1.3988,1.3956,1.4051,1.4027,1.403,1.4043,1.3948,1.3956,1.4025,1.4047,1.3945,1.394,1.3925,1.3964,1.4001,1.4004,1.4134,1.4163,1.4278,1.4291,1.4215,1.415,1.4155,1.4164,1.4276,1.4257,1.4269,1.4416,1.4494,1.4507,1.4488,1.4493,1.452,1.4511,1.4515,1.4413,1.4421,1.4393,1.4443,1.441,1.4389,1.4403,1.4404,1.4321,1.4269,1.4337,1.4272,1.4255,1.4299,1.43,1.431,1.4287,1.435,1.4409,1.4325,1.4249,1.4272,1.4222,1.4181,1.42,1.4204,1.4158,1.4156,1.4142,1.4181,1.412,1.4035,1.4062,1.4133,1.4072,1.3951,1.3963,1.398,1.3918,1.3908,1.3899,1.3963,1.4003,1.3991,1.3902,1.3882,1.3861,1.3861,1.3841,1.3918,1.3942,1.4026,1.4034,1.4021,1.4057,1.4045,1.401,1.4064,1.415,1.4232,1.4224,1.4237,1.4277,1.4352,1.4388,1.4411,1.4367,1.4322,1.4386,1.4402,1.4324,1.4339,1.4331,1.4266,1.447,1.437,1.4314,1.4317,1.4217,1.4261,1.424,1.4236,1.4221,1.4219,1.4234,1.4236,1.4269,1.4319,1.4255,1.4285,1.4554,1.4505,1.4485,1.4579,1.4661,1.4738,1.48,1.4848,1.4856,1.49,1.5002,1.5113,1.5057,1.5221,1.5071,1.4996,1.5127,1.5039,1.5094,1.5113,1.5225,1.517,1.5202,1.5172,1.5187,1.5306],"NZD":[1.721,1.7264,1.7278,1.7313,1.7343,1.7427,1.7269,1.713,1.7135,1.7249,1.7248,1.7345,1.7334,1.7401,1.7282,1.7289,1.7399,1.747,1.7337,1.736,1.7426,1.7417,1.737,1.728,1.7137,1.7053,1.7008,1.6909,1.6794,1.6688,1.6585,1.6451,1.6495,1.6643,1.6551,1.6584,1.6677,1.6681,1.6562,1.6552,1.6502,1.6497,1.6602,1.6553,1.6593,1.6657,1.6786,1.6795,1.676,1.6798,1.674,1.6693,1.6714,1.6848,1.6964,1.6889,1.689,1.7029,1.693,1.6834,1.6899,1.6964,1.7158,1.7117,1.7078,1.7185,1.7234,1.7069,1.7106,1.7192,1.7185,1.7296,1.7382,1.7475,1.7447,1.7322,1.7519,1.7537,1.7132,1.7132,1.7107,1.7187,1.6952,1.6959,1.6963,1.6981,1.7009,1.6918,1.6932,1.6984,1.7024,1.6896,1.7042,1.7069,1.7054,1.6986,1.7008,1.676,1.6726,1.678,1.6817,1.682,1.6858,1.6864,1.7121,1.7048,1.7108,1.7104,1.7072,1.7091,1.7023,1.7116,1.6992,1.6969,1.6739,1.6794,1.6841,1.6958,1.7003,1.7015,1.7151,1.7117,1.7228,1.7284,1.717,1.7129,1.7169,1.7213,1.7354,1.7413,1.745,1.7613,1.7721,1.7735,1.7701,1.7688,1.7672,1.7631,1.7634,1.7513,1.759,1.757,1.7554,1.7417,1.733,1.7306,1.724,1.7191,1.7078,1.7148,1.7084,1.7107,1.7188,1.7283,1.7277,1.7265,1.7325,1.7319,1.7119,1.7056,1.7023,1.6993,1.7033,1.6998,1.7032,1.6974,1.7007,1.7042,1.711,1.6981,1.6901,1.6994,1.7008,1.6828,1.6703,1.6776,1.6761,1.6781,1.6802,1.6821,1.6902,1.6975,1.716,1.703,1.6998,1.7019,1.7115,1.7081,1.7166,1.7179,1.7325,1.7369,1.7354,1.7414,1.7511,1.7437,1.745,1.757,1.7638,1.7634,1.764,1.768,1.7715,1.7809,1.7819,1.7885,1.7802,1.7873,1.7892,1.7813,1.7859,1.7815,1.7812,1.7855,1.7656,1.7632,1.7609,1.7567,1.7603,1.7584,1.7604,1.7535,1.7815,1.7805,1.7743,1.7773,1.778,1.774,1.7789,1.8039,1.7816,1.7768,1.791,1.7997,1.8076,1.8132,1.8186,1.819,1.8095,1.8169,1.8355,1.8278,1.8332,1.8253,1.8244,1.8423,1.8371,1.8443,1.851,1.8625,1.8517,1.8506,1.8416,1.8486,1.8544],"CAD":[1.3758,1.3757,1.3762,1.379,1.379,1.3794,1.3766,1.3701,1.3683,1.3689,1.3697,1.3692,1.3733,1.3792,1.3777,1.3809,1.3861,1.3883,1.3872,1.3877,1.3878,1.3904,1.3889,1.3884,1.3826,1.3793,1.3814,1.3763,1.3712,1.3678,1.3564,1.3524,1.3525,1.3646,1.3656,1.3653,1.3684,1.3666,1.3608,1.3571,1.3561,1.3583,1.3624,1.3627,1.3656,1.3646,1.3705,1.3693,1.369,1.3711,1.3691,1.3674,1.3671,1.367,1.3685,1.3658,1.3624,1.3651,1.357,1.3553,1.3593,1.3602,1.3703,1.3681,1.3706,1.3717,1.3726,1.3716,1.3708,1.3749,1.3783,1.3835,1.387,1.3921,1.3935,1.3894,1.3909,1.3912,1.386,1.3843,1.3822,1.3845,1.3758,1.3782,1.3728,1.3672,1.3695,1.3657,1.3666,1.367,1.3681,1.36,1.3676,1.3674,1.3668,1.3615,1.3615,1.3602,1.3628,1.3658,1.3667,1.3706,1.3691,1.3724,1.3756,1.3741,1.3756,1.3758,1.377,1.3801,1.3813,1.3812,1.3834,1.3854,1.3805,1.383,1.3837,1.3857,1.3897,1.3882,1.3937,1.3921,1.3929,1.3979,1.3988,1.3981,1.4014,1.4012,1.4125,1.4152,1.4161,1.4187,1.4233,1.424,1.4182,1.4204,1.4236,1.4224,1.4214,1.4202,1.4223,1.4218,1.4184,1.4169,1.4153,1.4135,1.4112,1.4074,1.4025,1.4023,1.4031,1.4073,1.4087,1.4075,1.4086,1.4105,1.4108,1.4105,1.4046,1.4041,1.4028,1.4061,1.4047,1.3998,1.401,1.394,1.3938,1.3926,1.3949,1.3875,1.3859,1.3874,1.3872,1.377,1.374,1.3849,1.386,1.3862,1.3869,1.3854,1.3886,1.3888,1.3925,1.3792,1.38,1.382,1.3805,1.3768,1.3816,1.3858,1.3887,1.392,1.3939,1.3995,1.401,1.4004,1.4044,1.4089,1.4117,1.4143,1.4166,1.418,1.4183,1.4246,1.424,1.4253,1.425,1.4253,1.4262,1.4226,1.4262,1.4241,1.4219,1.4207,1.4161,1.4074,1.4051,1.4046,1.4034,1.3995,1.4028,1.4023,1.4047,1.3996,1.3969,1.3974,1.3975,1.3935,1.3966,1.4066,1.4103,1.4136,1.4235,1.4249,1.4258,1.4285,1.4291,1.4305,1.43,1.4307,1.4362,1.4327,1.4258,1.423,1.4245,1.4278,1.4257,1.4257,1.426,1.4269,1.4217,1.4262,1.4238,1.4307,1.4348],"CHF":[0.79558,0.79597,0.79407,0.79611,0.79495,0.79559,0.79319,0.78797,0.78765,0.78982,0.79042,0.79268,0.79311,0.79638,0.79329,0.7963,0.7976,0.80003,0.79653,0.79895,0.80105,0.80127,0.80167,0.79804,0.79025,0.78951,0.79301,0.79007,0.77923,0.77098,0.76733,0.76721,0.76827,0.77694,0.77731,0.77563,0.77649,0.77794,0.76981,0.76703,0.76773,0.76992,0.76893,0.77005,0.77084,0.77028,0.77589,0.77607,0.77605,0.77439,0.77478,0.77366,0.7712,0.77936,0.78468,0.77964,0.78017,0.78237,0.77958,0.77545,0.77981,0.78185,0.78721,0.78768,0.7864,0.78896,0.79389,0.78719,0.78682,0.79027,0.7896,0.79305,0.79691,0.79998,0.79962,0.79199,0.79939,0.79969,0.78789,0.79076,0.78909,0.791,0.78097,0.78268,0.7834,0.78249,0.78138,0.77947,0.78198,0.78476,0.78543,0.7839,0.79092,0.789,0.78534,0.78402,0.78427,0.7792,0.77799,0.77851,0.77884,0.78139,0.78148,0.78192,0.78638,0.78503,0.78744,0.79009,0.78843,0.78646,0.7815,0.78528,0.78654,0.7891,0.78246,0.78379,0.78539,0.78931,0.78763,0.78823,0.7961,0.79547,0.7992,0.79925,0.79684,0.79366,0.79558,0.79312,0.80429,0.80649,0.80805,0.80978,0.8127,0.81317,0.80853,0.80852,0.80955,0.81121,0.80709,0.80276,0.80604,0.80626,0.80866,0.80691,0.80691,0.80996,0.81166,0.8115,0.80666,0.807,0.80833,0.81091,0.81241,0.81592,0.81761,0.81517,0.81983,0.82004,0.81248,0.8101,0.80798,0.80929,0.80881,0.80974,0.81032,0.80831,0.81031,0.81126,0.81264,0.81179,0.80989,0.81254,0.81017,0.79899,0.79947,0.80264,0.80269,0.80384,0.80515,0.80426,0.80855,0.81053,0.81396,0.80844,0.80924,0.80924,0.81152,0.80707,0.81198,0.8153,0.81647,0.81818,0.81902,0.82449,0.82565,0.82141,0.81942,0.82289,0.82775,0.82829,0.83178,0.8332,0.8347,0.83528,0.82664,0.83104,0.83051,0.83287,0.83372,0.83107,0.83284,0.83232,0.83341,0.83021,0.82396,0.82503,0.82363,0.82393,0.82204,0.82435,0.82615,0.82861,0.83059,0.82857,0.82295,0.81963,0.81993,0.81548,0.81789,0.8189,0.81873,0.82067,0.82987,0.83314,0.8384,0.8393,0.8402,0.84272,0.84261,0.83922,0.83975,0.83764,0.83082,0.83399,0.83572,0.84019,0.84285,0.84958,0.84853,0.8539,0.85219,0.85543,0.85506,0.85896,0.85924],"CNY":[7.0547,7.0471,7.0423,7.0439,7.0413,7.0411,7.037,7.0281,7.0144,7.0065,6.9929,7.001,6.9937,6.9854,6.9844,6.9912,6.9818,6.9823,6.9731,6.9756,6.9734,6.9673,6.9697,6.9634,6.9589,6.9639,6.9757,6.9646,6.9544,6.9548,6.9464,6.9462,6.9497,6.9434,6.9381,6.9417,6.9392,6.939,6.9225,6.9148,6.9113,6.9011,6.9086,6.9086,6.9087,6.9087,6.9086,6.9086,6.9087,6.8817,6.8695,6.8413,6.8582,6.8825,6.9076,6.8973,6.9011,6.9047,6.9173,6.8772,6.8662,6.869,6.8966,6.8961,6.8868,6.8882,6.9004,6.8943,6.8917,6.8934,6.8995,6.9102,6.9138,6.9114,6.9004,6.8738,6.8976,6.8574,6.8297,6.8347,6.8284,6.8322,6.8158,6.8211,6.8213,6.8223,6.8177,6.8158,6.8244,6.835,6.8363,6.8231,6.8388,6.8335,6.8287,6.8303,6.8302,6.8112,6.8019,6.8012,6.7965,6.7921,6.791,6.7852,6.8106,6.8002,6.8061,6.8028,6.8022,6.7953,6.7843,6.7852,6.7821,6.7799,6.7668,6.7651,6.7626,6.7694,6.7739,6.7656,6.7819,6.7715,6.7807,6.7774,6.7623,6.757,6.7564,6.7595,6.7716,6.7693,6.7748,6.7857,6.8109,6.7982,6.7982,6.794,6.7855,6.7945,6.789,6.7814,6.7957,6.7935,6.8002,6.796,6.7745,6.7776,6.7801,6.7743,6.7669,6.7775,6.7669,6.7661,6.773,6.7703,6.7722,6.7661,6.7713,6.7663,6.7551,6.7513,6.7526,6.7535,6.75,6.7491,6.7476,6.7444,6.7453,6.7432,6.743,6.7413,6.7394,6.7423,6.7382,6.7236,6.7206,6.7227,6.7198,6.7205,6.7203,6.7209,6.7197,6.7223,6.7215,6.7191,6.7109,6.711,6.7105,6.7078,6.7063,6.7082,6.7084,6.7115,6.7071,6.7075,6.6976,6.6954,6.7001,6.7074,6.7126,6.7132,6.7105,6.7034,6.7045,6.7045,6.7046,6.7046,6.7046,6.7046,6.7023,6.6921,6.6928,6.6938,6.6927,6.691,6.6862,6.6807,6.678,6.6761,6.6743,6.6702,6.6681,6.6675,6.6664,6.6616,6.6529,6.6483,6.6723,6.6723,6.6684,6.6713,6.6728,6.6703,6.6707,6.6683,6.6719,6.6665,6.6661,6.6672,6.6667,6.6777,6.6647,6.6645,6.6757,6.6602,6.6544,6.6525,6.6646,6.6605,6.6587,6.6706,6.6657,6.6735,6.6744,6.6722,6.6806],"HKD":[7.7855,7.782,7.7793,7.7808,7.7814,7.7809,7.7788,7.7782,7.7759,7.7738,7.7835,7.7842,7.7919,7.7865,7.7878,7.7864,7.7928,7.7962,7.7964,7.802,7.7968,7.7991,7.8,7.7968,7.7981,7.7973,7.798,7.7977,7.7973,7.8,7.8015,7.8047,7.8083,7.8111,7.813,7.8117,7.8124,7.8135,7.8149,7.8176,7.8162,7.8167,7.817,7.8153,7.8157,7.8147,7.8147,7.8152,7.8187,7.8225,7.8205,7.8227,7.8237,7.8226,7.8022,7.8173,7.8209,7.8194,7.8158,7.8236,7.8268,7.8271,7.8274,7.8307,7.8358,7.8378,7.8306,7.836,7.8319,7.8271,7.8189,7.824,7.8339,7.8343,7.8393,7.8376,7.8373,7.8363,7.8323,7.8349,7.8327,7.8318,7.8328,7.8344,7.8251,7.831,7.8321,7.8304,7.8319,7.8331,7.835,7.8373,7.8362,7.8367,7.833,7.8331,7.8365,7.8357,7.8318,7.8282,7.8293,7.8282,7.8306,7.833,7.8315,7.8306,7.8326,7.8328,7.8346,7.8366,7.8342,7.8357,7.8348,7.8346,7.8356,7.8371,7.8374,7.8364,7.8338,7.8338,7.836,7.8364,7.8366,7.8365,7.8355,7.8341,7.8334,7.8355,7.8376,7.8388,7.8396,7.84,7.8404,7.8406,7.8421,7.8423,7.8418,7.8439,7.844,7.8434,7.843,7.8423,7.8389,7.836,7.84,7.8386,7.8375,7.839,7.8397,7.8402,7.8406,7.8407,7.8404,7.8413,7.8426,7.842,7.8416,7.8424,7.844,7.8432,7.8426,7.8433,7.8431,7.8446,7.8449,7.8453,7.8463,7.847,7.8469,7.8473,7.8453,7.8437,7.8416,7.8438,7.8405,7.8368,7.838,7.8381,7.8387,7.8396,7.8379,7.841,7.8425,7.8414,7.8403,7.8402,7.8412,7.8423,7.8412,7.842,7.8434,7.8445,7.8449,7.8452,7.8449,7.8454,7.8434,7.8438,7.8427,7.844,7.8448,7.846,7.8463,7.8472,7.8471,7.8476,7.8479,7.8484,7.8476,7.8476,7.8475,7.8479,7.8481,7.8473,7.8482,7.8483,7.8487,7.8472,7.8398,7.8436,7.8448,7.8445,7.8451,7.8464,7.8457,7.8461,7.846,7.8458,7.8452,7.8374,7.8417,7.8449,7.8456,7.8448,7.846,7.847,7.8461,7.8467,7.8456,7.8389,7.8409,7.8418,7.838,7.8374,7.8282,7.8324,7.8377,7.8364,7.8329,7.8338,7.834,7.8314,7.8276,7.8311,7.8328]}};
+var CUR = {
+  USD:{name:"美元"},EUR:{name:"歐元"},JPY:{name:"日圓"},GBP:{name:"英鎊"},
+  AUD:{name:"澳元"},NZD:{name:"紐元"},CAD:{name:"加元"},CHF:{name:"瑞士法郎"},
+  CNY:{name:"人民幣"},HKD:{name:"港元"}
+};
+var CODES = Object.keys(CUR);
+var MAJORS = [["EUR","USD"],["GBP","USD"],["AUD","USD"],["NZD","USD"],
+  ["USD","JPY"],["USD","CHF"],["USD","CAD"],["USD","CNY"],["USD","HKD"]];
+var CROSS_PRESETS = [["EUR","JPY"],["GBP","JPY"],["AUD","JPY"],["EUR","GBP"],["AUD","NZD"],["EUR","CHF"]];
+/* 市場慣例 pairing：基準貨幣優先次序，排前者做基準（左邊）。
+   EUR/GBP/AUD/NZD 兌 USD 用外幣做基準，USD 兌 JPY/CHF/CAD/CNY/HKD 用美元做基準；
+   交叉盤如 EUR/GBP、GBP/JPY、AUD/NZD、EUR/CHF、CAD/CHF、CHF/JPY、CNY/HKD 亦跟此序，
+   全站（簡評、走勢、技術、交叉盤、溝通要點）一致，不出現 USD/EUR、JPY/AUD 等反方向。 */
+var PAIR_ORDER = ["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY","CNY","HKD"];
+function conventionalPair(a,b){
+  return PAIR_ORDER.indexOf(a) <= PAIR_ORDER.indexOf(b) ? [a,b] : [b,a];
+}
+function pairLabel(a,b){ var p=conventionalPair(a,b); return p[0]+"/"+p[1]; }
+var RANGES = [{id:"1m",label:"1個月",days:22},{id:"3m",label:"3個月",days:66},
+  {id:"6m",label:"6個月",days:132},{id:"1y",label:"1年",days:9999}];
+
+var state = {
+  dates:[], rates:{}, source:"", asOf:"", live:false,
+  base:"EUR", quote:"USD", range:"3m",
+  pctRange:"3m", pctHidden:{},
+  holding:"AUD"
+};
+try{
+  var h = localStorage.getItem("fx-guide-holding-v1");
+  if(h && CUR[h]) state.holding = h;
+  var p = localStorage.getItem("fx-guide-pair-v1");
+  if(p){ var pp=p.split("/"); if(CUR[pp[0]]&&CUR[pp[1]]&&pp[0]!==pp[1]){var cp=conventionalPair(pp[0],pp[1]);state.base=cp[0];state.quote=cp[1];} }
+}catch(e){}
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function decimals(base,quote){
+  if(quote==="JPY") return 2;
+  if(quote==="HKD"||base==="HKD") return 4;
+  return 4;
+}
+function fmtRate(v,base,quote){
+  if(v==null||!isFinite(v)) return "—";
+  var d = decimals(base,quote);
+  if(v>=100) d=2; else if(v<0.01) d=6; else if(v<0.1) d=5;
+  return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+}
+function fmtPct(v,digits){
+  if(v==null||!isFinite(v)) return "—";
+  var d = digits==null?2:digits;
+  return (v>0?"+":"") + v.toFixed(d) + "%";
+}
+function cls(v){ return v>0.005?"up":(v<-0.005?"down":"flat"); }
+function arrow(v){ return v>0.005?"▲":(v<-0.005?"▼":"■"); }
+
+/* 匯率序列：1 base = x quote（rates 以 USD 為基準） */
+function series(base,quote){
+  var out=[];
+  for(var i=0;i<state.dates.length;i++){
+    var rb = base==="USD"?1:state.rates[base][i];
+    var rq = quote==="USD"?1:state.rates[quote][i];
+    out.push(rb&&rq ? rq/rb : null);
+  }
+  return out;
+}
+function lastIdx(s){ for(var i=s.length-1;i>=0;i--) if(s[i]!=null) return i; return -1; }
+function pctOver(s,n){
+  var i=lastIdx(s); if(i<0) return null;
+  var j=i-n; if(j<0) j=0;
+  if(s[j]==null||s[i]==null) return null;
+  return (s[i]/s[j]-1)*100;
+}
+function sma(s,n,end){
+  var i = end==null?lastIdx(s):end, sum=0,c=0;
+  for(var j=i;j>=0&&c<n;j--){ if(s[j]!=null){sum+=s[j];c++;} }
+  return c?sum/c:null;
+}
+function smaSeries(s,n){
+  var out=new Array(s.length).fill(null),sum=0,c=0;
+  for(var i=0;i<s.length;i++){
+    if(s[i]!=null){sum+=s[i];c++;}
+    if(i-n>=0&&s[i-n]!=null){sum-=s[i-n];c--;}
+    if(c>=Math.min(n,5)) out[i]=sum/c;
+  }
+  return out;
+}
+function rsi(s,n){
+  n=n||14; var gains=0,losses=0,c=0;
+  for(var i=s.length-1;i>0&&c<n;i--){
+    if(s[i]==null||s[i-1]==null) continue;
+    var d=s[i]-s[i-1];
+    if(d>0)gains+=d; else losses-=d;
+    c++;
+  }
+  if(!c) return null;
+  if(losses===0) return 100;
+  var rs=(gains/c)/(losses/c);
+  return 100-100/(1+rs);
+}
+function volatility(s,n){
+  n=n||20; var rets=[];
+  for(var i=s.length-1;i>0&&rets.length<n;i--){
+    if(s[i]!=null&&s[i-1]!=null) rets.push(Math.log(s[i]/s[i-1]));
+  }
+  if(rets.length<5) return null;
+  var m=rets.reduce(function(a,b){return a+b;},0)/rets.length;
+  var v=rets.reduce(function(a,b){return a+(b-m)*(b-m);},0)/(rets.length-1);
+  return Math.sqrt(v)*Math.sqrt(252)*100;
+}
+function rangePos(s,n){
+  var i=lastIdx(s), lo=Infinity, hi=-Infinity;
+  for(var j=Math.max(0,i-n+1);j<=i;j++){ if(s[j]!=null){lo=Math.min(lo,s[j]);hi=Math.max(hi,s[j]);} }
+  if(!isFinite(lo)||hi===lo) return {lo:lo,hi:hi,pos:50};
+  return {lo:lo,hi:hi,pos:(s[i]-lo)/(hi-lo)*100};
+}
+function biasOf(base,quote){
+  var s=series(base,quote), i=lastIdx(s), now=s[i];
+  var ma20=sma(s,20), ma50=sma(s,50), m1=pctOver(s,22), r=rsi(s);
+  var score=0;
+  if(ma20&&now>ma20)score++; else if(ma20)score--;
+  if(ma50&&now>ma50)score++; else if(ma50)score--;
+  if(ma20&&ma50&&ma20>ma50)score++; else if(ma20&&ma50)score--;
+  if(m1!=null) score += m1>0.5?1:(m1<-0.5?-1:0);
+  var label = score>=2?"偏強":(score<=-2?"偏弱":"中性");
+  return {s:s,now:now,ma20:ma20,ma50:ma50,rsi:r,score:score,label:label,
+    d1:pctOver(s,1),w1:pctOver(s,5),m1:m1,m3:pctOver(s,66),y1:pctOver(s,9999),
+    vol:volatility(s), rp60:rangePos(s,60), rp1y:rangePos(s,9999)};
+}
+
+/* ---------- 數據載入 ---------- */
+function applyData(dates,rates,source,live){
+  state.dates=dates; state.rates=rates; state.source=source; state.live=live;
+  state.asOf=dates[dates.length-1]||"";
+  renderAll();
+}
+function loadSnapshot(reason){
+  if(!SNAPSHOT){ $("statusText").textContent="未能載入匯率數據，請檢查網絡後重新載入。"; return; }
+  applyData(SNAPSHOT.dates,SNAPSHOT.rates,
+    "內置快照（Frankfurter／歐洲央行 ECB 參考匯率）"+(reason?"；即時來源暫時未能接通":""),false);
+}
+function loadData(){
+  $("statusText").textContent="正在載入匯率數據…";
+  var end=new Date(), start=new Date(Date.now()-400*86400000);
+  function iso(d){return d.toISOString().slice(0,10);}
+  var url="https://api.frankfurter.dev/v1/"+iso(start)+".."+iso(end)+
+    "?base=USD&symbols=EUR,JPY,GBP,AUD,NZD,CAD,CHF,CNY,HKD";
+  var ctrl = ("AbortController" in window)?new AbortController():null;
+  var timer = ctrl?setTimeout(function(){ctrl.abort();},12000):null;
+  fetch(url, ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(j){
+    if(timer)clearTimeout(timer);
+    var dates=Object.keys(j.rates).sort();
+    if(dates.length<30) throw new Error("數據不足");
+    var rates={};
+    CODES.forEach(function(c){ if(c!=="USD") rates[c]=dates.map(function(d){return j.rates[d][c]||null;}); });
+    applyData(dates,rates,"Frankfurter／歐洲央行 ECB 每日參考匯率",true);
+  }).catch(function(){ if(timer)clearTimeout(timer); loadSnapshot(true); });
+}
+
+/* ---------- 每日簡評 ---------- */
+function pairComment(base,quote,b){
+  var dir = b.d1>0.05?"上升":(b.d1<-0.05?"下跌":"窄幅上落");
+  var trend = b.label==="偏強"?"短線趨勢偏強":(b.label==="偏弱"?"短線趨勢偏弱":"趨勢未明，處於整固");
+  var maTxt = (b.ma20&&b.now>b.ma20)?"現價企穩 20 日平均線之上":"現價處於 20 日平均線之下";
+  var rsiTxt = b.rsi==null?"":(b.rsi>=70?"，RSI 進入超買區，追高宜謹慎":(b.rsi<=30?"，RSI 進入超賣區，留意反彈":""));
+  return base+"/"+quote+" 最新 "+dir+" "+fmtPct(b.d1)+"，近一個月 "+fmtPct(b.m1)+"；"+trend+"，"+maTxt+rsiTxt+"。";
+}
+function renderDaily(){
+  /* 美元強弱：美元兌一籃子貨幣平均變幅 */
+  var basket=["EUR","JPY","GBP","AUD","NZD","CAD","CHF","CNY"];
+  var usdD1=0,usdM1=0,n=0, moves=[];
+  basket.forEach(function(c){
+    var b=biasOf("USD",c); /* USD/c 上升 = 美元升 */
+    if(b.d1!=null){usdD1+=b.d1;usdM1+=b.m1||0;n++;}
+    var vs=biasOf(c,"USD"); /* 該貨幣兌美元 */
+    moves.push({code:c,d1:vs.d1,m1:vs.m1});
+  });
+  usdD1/=n; usdM1/=n;
+  moves.sort(function(a,b){return b.d1-a.d1;});
+  var strong=moves[0], weak=moves[moves.length-1];
+  var usdWord = usdD1>0.08?"偏強":(usdD1<-0.08?"偏弱":"大致持平");
+  var html="<p><span class=\"factLabel\">數據簡評（按匯率計算）</span></p><p><strong>美元整體"+usdWord+"：</strong>兌主要貨幣籃子單日平均 "+fmtPct(usdD1)+
+    "，近一個月平均 "+fmtPct(usdM1)+"。</p>"+
+    "<p>單日表現最強為<strong>"+CUR[strong.code].name+"（"+strong.code+"）</strong>兌美元 "+fmtPct(strong.d1)+
+    "；最弱為<strong>"+CUR[weak.code].name+"（"+weak.code+"）</strong>兌美元 "+fmtPct(weak.d1)+"。</p>";
+  var hkd=biasOf("USD","HKD");
+  html+="<p>港元方面，USD/HKD 報 "+fmtRate(hkd.now,"USD","HKD")+"，單日 "+fmtPct(hkd.d1)+
+    "，近一個月 "+fmtPct(hkd.m1)+"，仍處於聯繫匯率 7.75–7.85 區間之內。</p>";
+  $("summaryBox").innerHTML=html;
+
+  $("pairGrid").innerHTML=MAJORS.map(function(pr){
+    var base=pr[0],quote=pr[1],b=biasOf(base,quote);
+    var sel=(base===state.base&&quote===state.quote)?" sel":"";
+    var badgeCls=b.label==="偏強"?"strong":(b.label==="偏弱"?"weak":"");
+    return '<button type="button" class="pair'+sel+'" data-base="'+base+'" data-quote="'+quote+'">'+
+      '<span class="hd"><span class="name">'+base+"/"+quote+
+      '<span class="cname">'+CUR[base].name+"兌"+CUR[quote].name+'</span></span>'+
+      '<span class="rate">'+fmtRate(b.now,base,quote)+'</span></span>'+
+      '<span class="meta"><span>單日 <span class="chg '+cls(b.d1)+'">'+arrow(b.d1)+" "+fmtPct(b.d1)+'</span></span>'+
+      '<span>一週 <span class="chg '+cls(b.w1)+'">'+fmtPct(b.w1)+'</span></span>'+
+      '<span>一月 <span class="chg '+cls(b.m1)+'">'+fmtPct(b.m1)+'</span></span>'+
+      '<span class="badge '+badgeCls+'">'+b.label+'</span></span>'+
+      '<span class="comment" style="display:block">'+esc(pairComment(base,quote,b))+'</span></button>';
+  }).join("");
+  Array.prototype.forEach.call($("pairGrid").querySelectorAll(".pair"),function(el){
+    el.addEventListener("click",function(){
+      setPair(el.getAttribute("data-base"),el.getAttribute("data-quote"));
+      document.getElementById("trend").scrollIntoView({behavior:"smooth"});
+    });
+  });
+}
+
+/* ---------- 主流貨幣兌美元累計升跌幅（%）線形圖 ---------- */
+var PCT_CURRENCIES=[
+  {code:"EUR",color:"#3b82f6"},{code:"GBP",color:"#a855f7"},
+  {code:"AUD",color:"#f59e0b"},{code:"NZD",color:"#22a35c"},
+  {code:"JPY",color:"#ef4444"},{code:"CHF",color:"#ec4899"},
+  {code:"CAD",color:"#f97316"},{code:"CNY",color:"#0891b2"}
+];
+function renderPctChart(){
+  var days=RANGES.filter(function(r){return r.id===state.pctRange;})[0].days;
+  /* 起點取 end-days，與格仔「一月／三月」變幅 pctOver 的計法一致，最新 % 對得上 */
+  var end=state.dates.length-1, start=Math.max(0,end-days);
+  /* 每隻貨幣一律以「該貨幣兌美元」計：series(code,"USD")。
+     EUR/USD 等上升即該貨幣升值；USD/JPY 等 pairing 上升代表 JPY 貶值，
+     用 JPY/USD 序列計算正好反向，累計 % 正數一律代表該貨幣兌美元升值。 */
+  var lines=PCT_CURRENCIES.map(function(c){
+    var s=series(c.code,"USD"), baseVal=null, pct=[];
+    for(var i=start;i<=end;i++){ if(s[i]!=null){ baseVal=s[i]; break; } }
+    for(var j=0;j<s.length;j++)
+      pct.push(s[j]!=null&&baseVal ? (s[j]/baseVal-1)*100 : null);
+    return {code:c.code,color:c.color,pct:pct,latest:pct[end],
+      visible:!state.pctHidden[c.code]};
+  });
+  var vis=lines.filter(function(l){return l.visible;});
+  var sorted=vis.slice().sort(function(a,b){return b.latest-a.latest;});
+  var strong=sorted[0], weak=sorted[sorted.length-1];
+
+  $("pctRangeChips").innerHTML=RANGES.map(function(r){
+    return '<button type="button" class="chip'+(r.id===state.pctRange?" on":"")+
+      '" data-pct-range="'+r.id+'" aria-pressed="'+(r.id===state.pctRange)+'">'+r.label+"</button>";
+  }).join("");
+  Array.prototype.forEach.call($("pctRangeChips").querySelectorAll(".chip"),function(el){
+    el.addEventListener("click",function(){
+      state.pctRange=el.getAttribute("data-pct-range"); renderPctChart();
+    });
+  });
+
+  var W=680,H=360,padL=10,padR=62,padT=16,padB=34;
+  var lo=0,hi=0;
+  vis.forEach(function(l){
+    for(var i=start;i<=end;i++) if(l.pct[i]!=null){
+      lo=Math.min(lo,l.pct[i]); hi=Math.max(hi,l.pct[i]);
+    }
+  });
+  var span=(hi-lo)||1; hi+=span*0.08; lo-=span*0.08;
+  function X(i){return padL+(W-padL-padR)*(end===start?0.5:(i-start)/(end-start));}
+  function Y(v){return padT+(H-padT-padB)*(1-(v-lo)/(hi-lo));}
+  var tickDigits=span<2?2:1;
+  var grid="";
+  for(var g=0;g<=4;g++){
+    var v=lo+(hi-lo)*g/4, y=Y(v);
+    grid+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+
+      '" stroke="var(--line)" stroke-width="1" opacity="0.55"/>'+
+      '<text x="'+(W-padR+7)+'" y="'+(y+5).toFixed(1)+'" font-size="15" fill="var(--faint)">'+
+      fmtPct(v,tickDigits)+"</text>";
+  }
+  var zero='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+
+    '" stroke="var(--muted)" stroke-width="1.6" opacity="0.9"/>'+
+    '<text x="'+(padL+2)+'" y="'+(Y(0)-7).toFixed(1)+'" font-size="14" fill="var(--muted)">0%</text>';
+  var paths=vis.map(function(l){
+    var d="",pen=false;
+    for(var i=start;i<=end;i++){
+      if(l.pct[i]==null){pen=false;continue;}
+      d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(l.pct[i]).toFixed(1); pen=true;
+    }
+    return '<path d="'+d+'" fill="none" stroke="'+l.color+'" stroke-width="2.4" stroke-linejoin="round"/>'+
+      '<circle cx="'+X(end).toFixed(1)+'" cy="'+Y(l.latest).toFixed(1)+'" r="4" fill="'+l.color+'"/>';
+  }).join("");
+  var mid=Math.round((start+end)/2);
+  var svg='<svg viewBox="0 0 '+W+" "+H+'" role="img" id="pctSvg" aria-label="主流貨幣兌美元累計升跌幅線形圖，'+
+    state.dates[start]+" 至 "+state.dates[end]+"，最強 "+strong.code+" "+fmtPct(strong.latest)+
+    "，最弱 "+weak.code+" "+fmtPct(weak.latest)+'">'+grid+zero+paths+
+    '<g id="pctHoverG" style="display:none"><line id="pctHoverLine" y1="'+padT+'" y2="'+(H-padB)+
+    '" stroke="var(--muted)" stroke-width="1"/>'+
+    vis.map(function(l){
+      return '<circle class="pctHoverDot" data-code="'+l.code+'" r="4.5" fill="'+l.color+
+        '" stroke="var(--card)" stroke-width="1.5"/>';
+    }).join("")+"</g>"+
+    '<text x="'+padL+'" y="'+(H-8)+'" font-size="15" fill="var(--faint)">'+state.dates[start]+"</text>"+
+    '<text x="'+X(mid).toFixed(1)+'" y="'+(H-8)+'" font-size="15" fill="var(--faint)" text-anchor="middle">'+state.dates[mid]+"</text>"+
+    '<text x="'+(W-padR)+'" y="'+(H-8)+'" font-size="15" fill="var(--faint)" text-anchor="end">'+state.dates[end]+"</text></svg>";
+  $("pctChartBox").innerHTML=svg;
+  $("pctReadout").textContent="期間："+state.dates[start]+" 至 "+state.dates[end]+
+    "（"+(end-start+1)+" 個交易日），起點 "+state.dates[start]+" 為 0%。";
+
+  var el=$("pctSvg");
+  function onMove(ev){
+    var rect=el.getBoundingClientRect();
+    var cx=(ev.touches?ev.touches[0].clientX:ev.clientX);
+    var fx=(cx-rect.left)/rect.width*W;
+    var idx=Math.round(start+(fx-padL)/(W-padL-padR)*(end-start));
+    idx=Math.max(start,Math.min(end,idx));
+    var gEl=el.querySelector("#pctHoverG"); gEl.style.display="";
+    var line=el.querySelector("#pctHoverLine");
+    line.setAttribute("x1",X(idx)); line.setAttribute("x2",X(idx));
+    Array.prototype.forEach.call(el.querySelectorAll(".pctHoverDot"),function(dot){
+      var l=vis.filter(function(x){return x.code===dot.getAttribute("data-code");})[0];
+      if(l&&l.pct[idx]!=null){
+        dot.style.display="";
+        dot.setAttribute("cx",X(idx)); dot.setAttribute("cy",Y(l.pct[idx]));
+      } else dot.style.display="none";
+    });
+    var vals=vis.filter(function(l){return l.pct[idx]!=null;})
+      .sort(function(a,b){return b.pct[idx]-a.pct[idx];});
+    $("pctReadout").innerHTML=state.dates[idx]+"："+vals.map(function(l){
+      return '<span style="white-space:nowrap"><strong style="color:'+l.color+'">'+l.code+
+        "</strong> "+fmtPct(l.pct[idx])+"</span>";
+    }).join(" · ");
+  }
+  el.addEventListener("pointermove",onMove);
+  el.addEventListener("pointerdown",onMove);
+  el.addEventListener("touchmove",onMove,{passive:true});
+
+  $("pctLegend").innerHTML=lines.map(function(l){
+    return '<button type="button" class="'+(l.visible?"":"off")+'" data-code="'+l.code+
+      '" aria-pressed="'+l.visible+'" aria-label="'+(l.visible?"隱藏":"顯示")+
+      CUR[l.code].name+"（"+l.code+"）線，最新累計 "+fmtPct(l.latest)+'">'+
+      '<span class="top"><span class="sw" style="background:'+l.color+'"></span>'+
+      '<span class="code">'+l.code+'</span>'+
+      '<span class="val '+cls(l.latest)+'">'+fmtPct(l.latest)+"</span></span>"+
+      '<span class="nm">'+CUR[l.code].name+" · "+pairLabel(l.code,"USD")+"</span></button>";
+  }).join("");
+  Array.prototype.forEach.call($("pctLegend").querySelectorAll("button"),function(btn){
+    btn.addEventListener("click",function(){
+      var code=btn.getAttribute("data-code");
+      if(!state.pctHidden[code]&&vis.length<=1) return; /* 至少保留一條線 */
+      state.pctHidden[code]=!state.pctHidden[code];
+      renderPctChart();
+    });
+  });
+
+  var rangeLabel=RANGES.filter(function(r){return r.id===state.pctRange;})[0].label;
+  if(vis.length===1){
+    $("pctSummary").innerHTML="近"+rangeLabel+"目前只顯示<strong>"+CUR[strong.code].name+
+      "（"+strong.code+"）</strong>，累計 <span class=\"chg "+cls(strong.latest)+'">'+
+      fmtPct(strong.latest)+"</span>。";
+  }else{
+    $("pctSummary").innerHTML="近"+rangeLabel+"顯示中貨幣之中，最強為<strong>"+
+      CUR[strong.code].name+"（"+strong.code+"）</strong> <span class=\"chg "+cls(strong.latest)+'">'+
+      fmtPct(strong.latest)+"</span>，最弱為<strong>"+CUR[weak.code].name+"（"+weak.code+
+      "）</strong> <span class=\"chg "+cls(weak.latest)+'">'+fmtPct(weak.latest)+
+      "</span>，兩者相差 "+(strong.latest-weak.latest).toFixed(2)+" 個百分點。";
+  }
+}
+
+/* ---------- 走勢圖 ---------- */
+function renderChips(){
+  var all=MAJORS.concat(CROSS_PRESETS);
+  $("pairChips").innerHTML=all.map(function(pr){
+    var on=(pr[0]===state.base&&pr[1]===state.quote)?" on":"";
+    return '<button type="button" class="chip'+on+'" data-base="'+pr[0]+'" data-quote="'+pr[1]+'">'+pr[0]+"/"+pr[1]+"</button>";
+  }).join("");
+  Array.prototype.forEach.call($("pairChips").querySelectorAll(".chip"),function(el){
+    el.addEventListener("click",function(){ setPair(el.getAttribute("data-base"),el.getAttribute("data-quote")); });
+  });
+  $("rangeChips").innerHTML=RANGES.map(function(r){
+    return '<button type="button" class="chip'+(r.id===state.range?" on":"")+'" data-range="'+r.id+'">'+r.label+"</button>";
+  }).join("");
+  Array.prototype.forEach.call($("rangeChips").querySelectorAll(".chip"),function(el){
+    el.addEventListener("click",function(){ state.range=el.getAttribute("data-range"); renderChips(); renderChart(); });
+  });
+}
+function renderChart(){
+  var base=state.base,quote=state.quote,b=biasOf(base,quote),s=b.s;
+  $("chartTitle").textContent=base+"/"+quote+"（"+CUR[base].name+"兌"+CUR[quote].name+"）";
+  $("chartNow").innerHTML="最新 <strong>"+fmtRate(b.now,base,quote)+'</strong> <span class="chg '+cls(b.d1)+'">'+arrow(b.d1)+" "+fmtPct(b.d1)+"</span>";
+  var days=RANGES.filter(function(r){return r.id===state.range;})[0].days;
+  var end=lastIdx(s), start=Math.max(0,end-days+1);
+  var ma20=smaSeries(s,20), ma50=smaSeries(s,50);
+  var W=720,H=300,padL=8,padR=64,padT=14,padB=26;
+  var lo=Infinity,hi=-Infinity;
+  for(var i=start;i<=end;i++){ [s[i],ma20[i],ma50[i]].forEach(function(v){ if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);} }); }
+  if(b.rp60.hi>hi)hi=b.rp60.hi; if(b.rp60.lo<lo)lo=b.rp60.lo;
+  var span=(hi-lo)||hi*0.01||1; hi+=span*0.06; lo-=span*0.06;
+  function X(i){return padL+(W-padL-padR)*(end===start?0.5:(i-start)/(end-start));}
+  function Y(v){return padT+(H-padT-padB)*(1-(v-lo)/(hi-lo));}
+  function path(arr){
+    var d="",pen=false;
+    for(var i=start;i<=end;i++){ if(arr[i]==null){pen=false;continue;}
+      d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(arr[i]).toFixed(1); pen=true; }
+    return d;
+  }
+  var grid="";
+  for(var g=0;g<=4;g++){
+    var v=lo+(hi-lo)*g/4, y=Y(v);
+    grid+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1" opacity="0.55"/>'+
+      '<text x="'+(W-padR+6)+'" y="'+(y+4)+'" font-size="12" fill="var(--faint)">'+fmtRate(v,base,quote)+"</text>";
+  }
+  function hline(v,color,label){
+    if(v==null||v<lo||v>hi)return "";
+    return '<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+color+'" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.85"/>'+
+      '<text x="'+(padL+2)+'" y="'+(Y(v)-5)+'" font-size="12" fill="'+color+'">'+label+" "+fmtRate(v,base,quote)+"</text>";
+  }
+  var d0=state.dates[start],d1=state.dates[end];
+  var svg='<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="'+base+"/"+quote+' 走勢圖" id="fxSvg">'+grid+
+    hline(b.rp60.hi,"var(--up)","阻力")+hline(b.rp60.lo,"var(--down)","支撐")+
+    '<path d="'+path(ma50)+'" fill="none" stroke="var(--ma200)" stroke-width="1.6" opacity="0.9"/>'+
+    '<path d="'+path(ma20)+'" fill="none" stroke="var(--ma50)" stroke-width="1.6" opacity="0.9"/>'+
+    '<path d="'+path(s)+'" fill="none" stroke="var(--gold)" stroke-width="2.4"/>'+
+    '<circle cx="'+X(end)+'" cy="'+Y(b.now)+'" r="4" fill="var(--gold)"/>'+
+    '<g id="hoverG" style="display:none"><line id="hoverLine" y1="'+padT+'" y2="'+(H-padB)+'" stroke="var(--muted)" stroke-width="1"/>'+
+    '<circle id="hoverDot" r="4.5" fill="var(--ink)"/></g>'+
+    '<text x="'+padL+'" y="'+(H-6)+'" font-size="12" fill="var(--faint)">'+d0+"</text>"+
+    '<text x="'+(W-padR)+'" y="'+(H-6)+'" font-size="12" fill="var(--faint)" text-anchor="end">'+d1+"</text></svg>";
+  $("chartBox").innerHTML=svg;
+  $("readout").textContent="期間："+d0+" 至 "+d1+"（"+(end-start+1)+" 個交易日）· 點按或滑動圖表查看個別日期匯率。";
+  var el=$("fxSvg");
+  function onMove(ev){
+    var rect=el.getBoundingClientRect();
+    var cx=(ev.touches?ev.touches[0].clientX:ev.clientX);
+    var fx=(cx-rect.left)/rect.width*W;
+    var idx=Math.round(start+(fx-padL)/(W-padL-padR)*(end-start));
+    idx=Math.max(start,Math.min(end,idx));
+    if(s[idx]==null)return;
+    var g=el.querySelector("#hoverG"); g.style.display="";
+    var line=el.querySelector("#hoverLine"),dot=el.querySelector("#hoverDot");
+    line.setAttribute("x1",X(idx));line.setAttribute("x2",X(idx));
+    dot.setAttribute("cx",X(idx));dot.setAttribute("cy",Y(s[idx]));
+    var chg=idx>0&&s[idx-1]?(s[idx]/s[idx-1]-1)*100:null;
+    $("readout").innerHTML=state.dates[idx]+"：<strong>"+fmtRate(s[idx],base,quote)+
+      '</strong> <span class="chg '+cls(chg)+'">'+fmtPct(chg)+"</span>"+
+      (ma20[idx]?" · MA20 "+fmtRate(ma20[idx],base,quote):"")+
+      (ma50[idx]?" · MA50 "+fmtRate(ma50[idx],base,quote):"");
+  }
+  el.addEventListener("pointermove",onMove);
+  el.addEventListener("pointerdown",onMove);
+  el.addEventListener("touchmove",onMove,{passive:true});
+}
+
+/* ---------- 技術參考 ---------- */
+function renderTech(){
+  var base=state.base,quote=state.quote,b=biasOf(base,quote);
+  $("techTitle").textContent=base+"/"+quote+" 技術結論";
+  $("techNote").textContent="以下為 "+base+"/"+quote+"（"+CUR[base].name+"兌"+CUR[quote].name+"）的技術指標，隨上方所選貨幣對更新。";
+  var badgeCls=b.label==="偏強"?"strong":(b.label==="偏弱"?"weak":"");
+  $("techBadge").innerHTML='<span class="badge '+badgeCls+'" style="font-size:14px;padding:3px 12px">趨勢'+b.label+"</span>";
+  function stat(k,v,d){return '<div class="stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="d">'+(d||"")+"</div></div>";}
+  var maArr = (b.ma20&&b.ma50)?(b.now>b.ma20&&b.ma20>b.ma50?"多頭排列":(b.now<b.ma20&&b.ma20<b.ma50?"空頭排列":"排列混雜")):"—";
+  $("statGrid").innerHTML=
+    stat("最新匯率",fmtRate(b.now,base,quote),"單日 "+fmtPct(b.d1))+
+    stat("MA20 / MA50",fmtRate(b.ma20,base,quote),fmtRate(b.ma50,base,quote)+" · "+maArr)+
+    stat("近 1 月 / 3 月",fmtPct(b.m1),"3 月 "+fmtPct(b.m3))+
+    stat("近 1 年",fmtPct(b.y1),"區間位置 "+b.rp1y.pos.toFixed(0)+"%")+
+    stat("阻力（60日高）",fmtRate(b.rp60.hi,base,quote),"距離 "+fmtPct((b.rp60.hi/b.now-1)*100))+
+    stat("支撐（60日低）",fmtRate(b.rp60.lo,base,quote),"距離 "+fmtPct((b.rp60.lo/b.now-1)*100))+
+    stat("波幅（20日年化）",b.vol==null?"—":b.vol.toFixed(1)+"%",b.vol>10?"波動較高":(b.vol>6?"波動中等":"波動偏低"))+
+    stat("RSI（14日）",b.rsi==null?"—":b.rsi.toFixed(0),b.rsi>=70?"超買區":(b.rsi<=30?"超賣區":"中性區"));
+  if(b.rsi!=null){ $("rsiVal").textContent=b.rsi.toFixed(0); $("rsiMark").style.left=b.rsi+"%"; }
+  var lines=[];
+  lines.push(base+"/"+quote+" 現報 "+fmtRate(b.now,base,quote)+"，技術面整體<strong>"+b.label+"</strong>："+
+    (b.ma20?(b.now>b.ma20?"現價高於 20 日平均線（"+fmtRate(b.ma20,base,quote)+"）":"現價低於 20 日平均線（"+fmtRate(b.ma20,base,quote)+"）"):"")+
+    (b.ma50?(b.now>b.ma50?"，亦高於 50 日平均線":"，亦低於 50 日平均線"):"")+"，平均線呈"+maArr+"。");
+  lines.push("動量方面，近一個月 "+fmtPct(b.m1)+"、近三個月 "+fmtPct(b.m3)+"；RSI 為 "+
+    (b.rsi==null?"—":b.rsi.toFixed(0))+
+    (b.rsi>=70?"，已進入超買區，短線回吐風險上升":(b.rsi<=30?"，已進入超賣區，留意技術反彈":"，處於中性區，未見明顯超買超賣"))+"。");
+  lines.push("上方阻力看近 60 日高位 "+fmtRate(b.rp60.hi,base,quote)+"（距離 "+fmtPct((b.rp60.hi/b.now-1)*100)+
+    "），下方支撐看近 60 日低位 "+fmtRate(b.rp60.lo,base,quote)+"（距離 "+fmtPct((b.rp60.lo/b.now-1)*100)+
+    "）；20 日年化波幅約 "+(b.vol==null?"—":b.vol.toFixed(1)+"%")+"。");
+  if(base==="USD"&&quote==="HKD")
+    lines.push("港元受聯繫匯率制度約束，兌換保證區間為 7.75–7.85，技術指標參考價值有限，應以區間位置及資金流向為主。");
+  $("conclusionBox").innerHTML=lines.map(function(t){return "<p>"+t+"</p>";}).join("");
+}
+
+/* ---------- 交叉盤對照 ---------- */
+function markCrossSel(){
+  Array.prototype.forEach.call($("crossList").querySelectorAll(".crossRow"),function(el){
+    var on=el.getAttribute("data-quote")===state.crossQuote;
+    el.classList.toggle("sel",on);
+    if(on) el.setAttribute("aria-current","true"); else el.removeAttribute("aria-current");
+  });
+}
+function renderCross(){
+  var hold=state.holding;
+  if(!state.crossQuote||state.crossQuote===hold) state.crossQuote=(hold==="USD"?"EUR":"USD");
+  /* 每格同時計兩個方向：格仔標題／匯率／變幅／區間／強弱跟市場慣例 pairing，
+     持有貨幣兌換價（1 hold = x code）及最強／最弱判斷則以持有貨幣計，兩者分開標明。 */
+  var rows=CODES.filter(function(c){return c!==hold;}).map(function(c){
+    var hb=biasOf(hold,c), pr=conventionalPair(hold,c), pb=biasOf(pr[0],pr[1]);
+    return {code:c,holdNow:hb.now,holdM1:hb.m1,holdPos:hb.rp1y.pos,
+      pair:pr,now:pb.now,d1:pb.d1,m1:pb.m1,m3:pb.m3,pos:pb.rp1y.pos,label:pb.label};
+  });
+  var byM1=rows.slice().sort(function(a,b){return b.holdM1-a.holdM1;});
+  var best=byM1[0], worst=byM1[byM1.length-1];
+  var hkdRow=rows.filter(function(r){return r.code==="HKD";})[0];
+  var usdRow=rows.filter(function(r){return r.code==="USD";})[0];
+  var html="<p>持有 <strong>"+CUR[hold].name+"（"+hold+"）</strong>，對照各貨幣如下。</p>";
+  if(hold!=="HKD"&&hkdRow)
+    html+="<p>兌港元（"+pairLabel(hold,"HKD")+" 現報 "+fmtRate(hkdRow.now,hkdRow.pair[0],hkdRow.pair[1])+"）：1 "+hold+" = "+fmtRate(hkdRow.holdNow,hold,"HKD")+" HKD，持有"+CUR[hold].name+"近一個月 "+fmtPct(hkdRow.holdM1)+"。</p>";
+  if(hold!=="USD"&&usdRow)
+    html+="<p>兌美元（"+pairLabel(hold,"USD")+" 現報 "+fmtRate(usdRow.now,usdRow.pair[0],usdRow.pair[1])+"）：1 "+hold+" = "+fmtRate(usdRow.holdNow,hold,"USD")+" USD，持有"+CUR[hold].name+"近一個月 "+fmtPct(usdRow.holdM1)+"。</p>";
+  html+="<p>近一個月以持有貨幣計，"+CUR[hold].name+"兌<strong>"+CUR[best.code].name+"（"+pairLabel(hold,best.code)+"）</strong>表現最強（持有"+CUR[hold].name+" "+fmtPct(best.holdM1)+
+    "，兌換價處近一年區間 "+best.holdPos.toFixed(0)+"% 位置）"+
+    (best.holdM1>=0?"，如考慮將持有貨幣轉換為 "+best.code+"，匯率相對近期較有利":"，但整體仍屬下跌，轉換為 "+best.code+" 只是相對跌幅最小")+"；"+
+    "兌<strong>"+CUR[worst.code].name+"（"+pairLabel(hold,worst.code)+"）</strong>最弱（持有"+CUR[hold].name+" "+fmtPct(worst.holdM1)+
+    "，兌換價區間位置 "+worst.holdPos.toFixed(0)+"%），現時轉換相對吃虧，可考慮等待或分段處理。</p>";
+  $("crossVerdict").innerHTML=html;
+
+  $("crossList").innerHTML=rows.map(function(r){
+    var barColor=r.m1>=0?"var(--up)":"var(--down)";
+    var barW=Math.min(50,Math.abs(r.m1)*6);
+    var barStyle=r.m1>=0?("left:50%;width:"+barW+"%"):("right:50%;width:"+barW+"%");
+    var badgeCls=r.label==="偏強"?"strong":(r.label==="偏弱"?"weak":"");
+    var isSel=r.code===state.crossQuote;
+    return '<button type="button" class="crossRow'+(isSel?" sel":"")+'" data-base="'+r.pair[0]+'" data-pair-quote="'+r.pair[1]+'" data-quote="'+r.code+'"'+(isSel?' aria-current="true"':"")+
+      ' aria-label="'+r.pair[0]+"/"+r.pair[1]+" "+CUR[r.pair[0]].name+"兌"+CUR[r.pair[1]].name+"，持有"+CUR[hold].name+"兌"+CUR[r.code].name+'">'+
+      '<span class="tileHd"><span class="pairName">'+r.pair[0]+"/"+r.pair[1]+'</span>'+
+      '<span class="badge '+badgeCls+'">'+r.pair[0]+" "+r.label+'</span>'+
+      '<span class="badge selBadge">★ 對照貨幣</span></span>'+
+      '<span class="rate">'+fmtRate(r.now,r.pair[0],r.pair[1])+"</span>"+
+      '<span class="meta">單日 <span class="chg '+cls(r.d1)+'">'+fmtPct(r.d1)+'</span><br>一月 <span class="chg '+cls(r.m1)+'">'+fmtPct(r.m1)+'</span> · 三月 <span class="chg '+cls(r.m3)+'">'+fmtPct(r.m3)+"</span></span>"+
+      '<span class="metaR">一年區間 '+r.pos.toFixed(0)+"%</span>"+
+      '<span class="holdLine">持有'+CUR[hold].name+"兌"+CUR[r.code].name+"：<br><b>1 "+hold+" = "+fmtRate(r.holdNow,hold,r.code)+" "+r.code+"</b></span>"+
+      '<span class="strength"><i style="'+barStyle+";background:"+barColor+'"></i></span></button>';
+  }).join("");
+  Array.prototype.forEach.call($("crossList").querySelectorAll(".crossRow"),function(el){
+    el.addEventListener("click",function(){
+      state.crossQuote=el.getAttribute("data-quote");
+      markCrossSel();
+      setPair(el.getAttribute("data-base"),el.getAttribute("data-pair-quote"));
+      renderCrossNews();
+      document.getElementById("trend").scrollIntoView({behavior:"smooth"});
+    });
+  });
+  renderCrossNews();
+}
+
+/* ---------- 選擇器 ---------- */
+function fillSelect(el,selected){
+  el.innerHTML=CODES.map(function(c){
+    return '<option value="'+c+'"'+(c===selected?" selected":"")+">"+c+" "+CUR[c].name+"</option>";
+  }).join("");
+}
+function setPair(base,quote){
+  if(base===quote) return;
+  var cp=conventionalPair(base,quote); base=cp[0]; quote=cp[1];
+  state.base=base; state.quote=quote;
+  try{localStorage.setItem("fx-guide-pair-v1",base+"/"+quote);}catch(e){}
+  fillSelect($("baseSel"),base); fillSelect($("quoteSel"),quote);
+  renderChips(); renderChart(); renderTech(); renderDailySel();
+}
+function renderDailySel(){
+  Array.prototype.forEach.call($("pairGrid").querySelectorAll(".pair"),function(el){
+    el.classList.toggle("sel",el.getAttribute("data-base")===state.base&&el.getAttribute("data-quote")===state.quote);
+  });
+}
+function renderAll(){
+  $("statusText").innerHTML="數據來源：<b>"+esc(state.source)+"</b> · 最新日期：<b>"+esc(state.asOf)+"</b>"+
+    (state.live?"":"（快照，僅供參考）");
+  $("footNote").textContent="匯率為歐洲央行（ECB）每日參考匯率，經 Frankfurter 提供，並非銀行買賣報價，實際成交價以銀行報價為準。"+
+    "人民幣為在岸 CNY 參考匯率，與離岸 CNH 或有差異。簡評及技術結論按歷史數據自動計算，只供參考，不構成投資建議。"+
+    "新聞標題來自 FXStreet、InvestingLive、ActionForex、Investing.com、CNBC、MarketWatch、Yahoo Finance、Bloomberg、鉅亨網外匯、東方財富外匯、華爾街見聞、金管局及各央行官方發布，另有 Bing News 按貨幣搜尋結果；版權屬原出版機構，內容以原文為準。英文標題經自動翻譯為繁體中文，僅供參考，原文保留於標題下方，如有出入以原文為準。";
+  fillSelect($("baseSel"),state.base); fillSelect($("quoteSel"),state.quote);
+  fillSelect($("holdSel"),state.holding);
+  renderDaily(); renderPctChart(); renderChips(); renderChart(); renderTech(); renderCross();
+}
+$("baseSel").addEventListener("change",function(){ setPair(this.value,state.quote===this.value?state.base:state.quote); });
+$("quoteSel").addEventListener("change",function(){ setPair(state.base===this.value?state.quote:state.base,this.value); });
+$("holdSel").addEventListener("change",function(){
+  state.holding=this.value;
+  try{localStorage.setItem("fx-guide-holding-v1",this.value);}catch(e){}
+  renderCross();
+});
+$("refreshBtn").addEventListener("click",function(){ loadData(); loadNews(true); });
+$("newsRefreshBtn").addEventListener("click",function(){ loadNews(true); loadCalendar(); });
+$("crossQuoteSel").addEventListener("change",function(){ state.crossQuote=this.value; markCrossSel(); renderCrossNews(); });
+
+/* 章節高亮 */
+var secObs=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(en.isIntersecting){
+      Array.prototype.forEach.call($("tabs").querySelectorAll("a"),function(a){
+        a.classList.toggle("on",a.getAttribute("data-sec")===en.target.id);
+      });
+    }
+  });
+},{rootMargin:"-30% 0px -60% 0px"});
+["daily","news","trend","tech","cross"].forEach(function(id){secObs.observe($(id));});
+
+
+/* ---------- 外匯新聞 ---------- */
+/* 雙通道逐個來源試（2026-12-14 真機回報 rss2json 單通道全失敗後改版）：
+   通道 1：proxy.cors.dev 直讀 RSS XML，瀏覽器內 DOMParser 解析；
+   通道 2：rss2json 轉 JSON（免費額度／Cloudflare 挑戰時會回 403/429，
+   故只作後備，唔再係唯一通道）。每個來源邊個通就先顯示邊個，
+   失敗會列明來源、通道同原因；全部即時來源失敗時顯示內置快照並標明擷取時間。
+   Google News RSS 無 CORS、經代理回 503，故只作外部搜尋連結。 */
+var NEWS_FEEDS=[
+  {name:"FXStreet",url:"https://www.fxstreet.com/rss/news",limit:12},
+  {name:"InvestingLive",url:"https://www.forexlive.com/feed/news",limit:12},
+  {name:"ActionForex",url:"https://www.actionforex.com/feed/",limit:12},
+  {name:"Investing.com",url:"https://www.investing.com/rss/news_1.rss",limit:10},
+  {name:"CNBC",url:"https://www.cnbc.com/id/100003114/device/rss/rss.html",limit:8},
+  {name:"MarketWatch",url:"https://feeds.marketwatch.com/marketwatch/topstories/",limit:8},
+  {name:"Yahoo Finance",url:"https://feeds.finance.yahoo.com/rss/2.0/headline?s=EURUSD=X&region=US&lang=en-US",limit:10},
+  {name:"Bloomberg",url:"https://feeds.bloomberg.com/markets/news.rss",limit:8},
+  {name:"鉅亨網外匯",type:"cnyes",limit:10},
+  {name:"東方財富外匯",type:"eastmoney",limit:10},
+  {name:"華爾街見聞",type:"wscn",limit:8},
+  {name:"金管局 HKMA",type:"hkma",tag:"HKD",limit:5},
+  {name:"歐洲央行 ECB",url:"https://www.ecb.europa.eu/rss/press.html",tag:"EUR",limit:4},
+  {name:"聯儲局 Fed",url:"https://www.federalreserve.gov/feeds/press_monetary.xml",tag:"USD",limit:4},
+  {name:"英倫銀行 BoE",url:"https://www.bankofengland.co.uk/rss/news",tag:"GBP",limit:4},
+  {name:"日本央行 BoJ",url:"https://www.boj.or.jp/en/rss/whatsnew.xml",tag:"JPY",limit:4},
+  {name:"澳洲央行 RBA",url:"https://www.rba.gov.au/rss/rss-cb-media-releases.xml",tag:"AUD",limit:4},
+  {name:"加拿大央行 BoC",url:"https://www.bankofcanada.ca/feed/",tag:"CAD",limit:4},
+  {name:"瑞士央行 SNB",url:"https://www.snb.ch/public/en/rss/news",tag:"CHF",limit:4},
+  {name:"紐西蘭央行 RBNZ",url:"https://www.rbnz.govt.nz/feeds/news",tag:"NZD",limit:4}
+];
+/* 實測未能加入（2026-12-14）：DailyFX、Forex Factory 新聞、香港經濟日報、明報財經
+   被 Cloudflare 擋下（雙通道皆 403/422）；Reuters、AASTOCKS、信報、新浪財經外匯
+   未有可用的公開 RSS（新浪只有一般財經 JSON 列表，無外匯專欄）。Forex Factory
+   經濟日曆 XML 可通，另設「本週重要經濟數據」顯示。 */
+/* 內置新聞快照（後備）：即時來源全部未能接通時顯示，必須標明擷取時間，不作即時新聞。 */
+var NEWS_SNAPSHOT = {"fetchedAt": "2026-12-14 11:30 HKT", "items": [{"title": "AUD/USD Price Forecast: Sees further downside below 0.6480", "link": "https://www.fxstreet.com/news/aud-usd-price-forecast-sees-further-downside-below-06480-202612140315", "desc": "The Australian Dollar (AUD) trades slightly lower at around 0.6510 against the US Dollar (USD) during the Asian trade on Monday.", "pubDate": "2026-12-14 03:15:40", "source": "FXStreet"}, {"title": "Chinese Electric Vehicle Stocks Rise on Bets for More Subsidies", "link": "https://www.bloomberg.com/news/articles/2026-12-14/chinese-electric-vehicle-stocks-rise-on-bets-for-more-subsidies", "desc": "Chinese electric vehicle shares gained on speculation that trade-in subsidies will be extended into 2027. Great Wall Motor Co. led gains following news that it had received an over", "pubDate": "2026-12-14 03:13:40", "source": "Bloomberg"}, {"title": "Xi Arrives G20 in Miami Amid Low Expectations", "link": "https://www.bloomberg.com/news/videos/2026-12-14/xi-arrives-g20-in-miami-amid-low-expectations-video", "desc": "Xi Jinping has arrived Miami for the G20 summit amid dampened expectations for major steps forward in the US-China trade relationship. While Trump has signaled an extension of the ", "pubDate": "2026-12-14 03:12:04", "source": "Bloomberg"}, {"title": "US Dollar Index (DXY) sits near March 2025 high, around 105.50 amid Fed bets, Iran risks", "link": "https://www.fxstreet.com/news/us-dollar-index-dxy-sits-near-march-2025-high-around-10550-amid-fed-bets-iran-risks-202612140306", "desc": "The US Dollar Index (DXY), which tracks the Greenback against a basket of currencies, steadies around mid-105.00s during the Asian session on Monday and remains close to its highes", "pubDate": "2026-12-14 03:06:31", "source": "FXStreet"}, {"title": "资产管理公司以创纪录幅度削减澳元空头押注", "link": "https://finance.eastmoney.com/a/202612143954538267.html", "desc": "【资产管理公司以创纪录幅度削减澳元空头押注】资产管理公司以创纪录的幅度削减澳元空头押注，表明随着澳元跌至一年多来最低水平，获利了结可能正在进行。据美国商品期货交易委员会数据，截至12月8日当周，资产管理公司将澳元净空头头寸从137,231份合约大幅削减至69,981份合约，为空头头寸最大降幅。", "pubDate": "2026-12-14 02:57:05", "source": "東方財富外匯"}, {"title": "「拋售美國」交易退潮！華爾街集體看漲：美元有望迎來持續數年的強勢週期", "link": "https://news.cnyes.com/news/id/6692461", "desc": "美元擺脫「拋售美國」交易回潮，創兩年最長連漲、升至2025年4月高點。&#10;多家華爾街調高美元預期，摩根大通稱美元恐開啟數年多頭，美元強勢或延續至2027年。&#10;AI投資、利率偏高與美國經濟韌性支撐美元，但財赤、貿易赤字與儲備占比下滑仍構成長期隱憂。", "pubDate": "2026-12-14 02:50:05", "source": "鉅亨網外匯"}, {"title": "Japan Tankan Hits 35-Year Manufacturing High as Loose Financial Conditions Support BoJ Hikes", "link": "https://www.actionforex.com/live-comments/664027-japan-tankan-hits-35-year-manufacturing-high-as-loose-financial-conditions-support-boj-hikes/", "desc": "Japan&#8217;s BoJ Tankan survey showed large manufacturers&#8217; business confidence rising from +24 to +27 in Q4, above expectations of +26. The reading marked the seventh consec", "pubDate": "2026-12-14 02:19:38", "source": "ActionForex"}, {"title": "资管机构大幅削减澳元空头头寸 规模创历史新高", "link": "https://finance.eastmoney.com/a/202612143954517132.html", "desc": "【资管机构大幅削减澳元空头头寸 规模创历史新高】随着澳元跌至一年多以来的最低水平，资产管理机构以创纪录的幅度削减澳元空头头寸，这可能是获利了结的迹象。CFTC数据显示，截至12月8日当周，资产管理机构持有的澳元净空头头寸从137231份合约大幅降至69981份，为2006年有数据记录以来的最大降幅。", "pubDate": "2026-12-14 02:17:32", "source": "東方財富外匯"}, {"title": "NZIER Survey Sees Stronger NZ Recovery Now, but Less Momentum Later", "link": "https://www.actionforex.com/live-comments/664023-nzier-survey-sees-stronger-nz-recovery-now-but-less-momentum-later/", "desc": "The latest NZIER Consensus Forecasts point to a stronger near-term recovery in New Zealand, with annual average GDP growth for the year ending March 2027 revised up from 1.7% to 2.", "pubDate": "2026-12-14 02:06:00", "source": "ActionForex"}, {"title": "NZ PSI Slips to 51.0 as Weak Consumer Demand Holds Back Services", "link": "https://www.actionforex.com/live-comments/664020-nz-psi-slips-to-51-0-as-weak-consumer-demand-holds-back-services/", "desc": "New Zealand&#8217;s BNZ–BusinessNZ Performance of Services Index fell from 51.6 to 51.0 in November, remaining below its long-term average of 52.7. The services sector has struggle", "pubDate": "2026-12-14 01:55:43", "source": "ActionForex"}, {"title": "什么信号？“抛售美国”叙事退潮 华尔街大行集体看好美元强势延续！", "link": "https://finance.eastmoney.com/a/202612143954466133.html", "desc": "【什么信号？“抛售美国”叙事退潮 华尔街大行集体看好美元强势延续！】一年以前，“抛售美国”交易席卷全球市场，并引发美元霸权即将终结的严峻警告。而一年以后，美元正以强劲的势头迈进新的一年。美元刚走完近两年来力度最大的一轮上涨行情，上周的交易价格更是升至2025年4月以来的最高水平。华尔街多家大型机构预测，本轮涨势将延续至2027年，摩根大通更是认为美元的强势行", "pubDate": "2026-12-14 01:24:21", "source": "東方財富外匯"}, {"title": "【遠東商銀】英國GDP零成長，打擊英鎊走低", "link": "https://news.cnyes.com/news/id/6682258", "desc": "美國11月CPI月減，FedWatch顯示1月FED升息25個基點機率升至80.4%。&#10;BOJ12/17-18會議料升息25個基點，日圓近四個月低點，美元兌日圓一度見161.70。&#10;全球股市重挫推升避險，英鎊、歐元走弱；歐元兌美元跌至1.0759、英鎊兌美元先跌後彈。", "pubDate": "2026-12-14 01:14:56", "source": "鉅亨網外匯"}, {"title": "UKMTO says unidentified projectile hits tanker near Oman", "link": "https://www.fxstreet.com/news/centcom-says-no-vessels-struck-sea-mines-while-passing-internationally-through-strait-of-hormuz-202612140002", "desc": "The United Kingdom Maritime Trade Operations agency (UKMTO) said on Monday that a tanker heading out of the Strait of Hormuz was hit by an unknown projectile and caught fire off Om", "pubDate": "2026-12-14 00:02:45", "source": "FXStreet"}, {"title": "‘I work full time’: I have a $4,000-a-month income and $146,000 in debt. At 69, how do I dig myself out of this hole?", "link": "https://www.marketwatch.com/story/i-work-full-time-im-69-have-a-4-000-a-month-income-and-146-000-in-debt-how-do-i-recover-5d2af4ac?mod=mw_rss_topstories", "desc": "“I have $164,000 in equity in my home and own a piece of land valued at $60,000.”", "pubDate": "2026-12-13 18:15:00", "source": "MarketWatch"}, {"title": "My wife and I bought a beach house in Orange County 15 years ago. Here’s why I regret it.", "link": "https://www.marketwatch.com/story/my-wife-and-i-bought-a-beach-house-in-orange-county-15-years-ago-heres-why-i-regret-it-71f6c4c1?mod=mw_rss_topstories", "desc": "“My wife loves it and calls it her happy place.”", "pubDate": "2026-12-13 18:00:00", "source": "MarketWatch"}, {"title": "〈紐約匯市〉美元兌歐元連八週走升 利率前景支撐", "link": "https://news.cnyes.com/news/id/6690952", "desc": "美元指數跌0.2%至105.49，但仍連七週上漲，站上2025年3月以來高點&#10;市場押注Fed明年1月再升息機率達71%，美元受美國經濟韌性與風險資產拋售支撐&#10;日元續貶至161.39附近，逼近日本當局可能干預區間，BoJ下週將開會", "pubDate": "2026-12-11 21:51:28", "source": "鉅亨網外匯"}, {"title": "金管局與銀聯國際推出「轉數快x銀聯二維碼支付」服務", "link": "https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261211-3/", "desc": "", "pubDate": "2026-12-10 16:00:00", "source": "金管局 HKMA"}, {"title": "Frank Elderson: Interview with Milano Finanza", "link": "https://www.ecb.europa.eu//press/inter/date/2026/html/ecb.in261209~58445ec832.en.html", "desc": "", "pubDate": "2026-12-10 08:00:00", "source": "歐洲央行 ECB"}, {"title": "調整基本利率", "link": "https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261210-3/", "desc": "", "pubDate": "2026-12-09 16:00:00", "source": "金管局 HKMA"}, {"title": "Federal Reserve issues FOMC statement", "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm", "desc": "Federal Reserve issues FOMC statement", "pubDate": "2026-12-09 19:00:00", "source": "聯儲局 Fed"}, {"title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting", "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm", "desc": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting", "pubDate": "2026-12-09 19:00:00", "source": "聯儲局 Fed"}, {"title": "Frank Elderson: Bank resilience in the age of AI and emerging risks to cryptography", "link": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261209~e64049f200.en.html", "desc": "", "pubDate": "2026-12-09 18:30:00", "source": "歐洲央行 ECB"}, {"title": "2026年12月9日人民幣國債投標結果", "link": "https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261209-4/", "desc": "", "pubDate": "2026-12-08 16:00:00", "source": "金管局 HKMA"}]};
+var CUR_NEWS={
+  USD:{q:"US dollar USD forex Federal Reserve",qz:"美元 聯儲局",re:/\bUSD\b|U\.S\. dollar|US dollar|Federal Reserve|\bFed\b|FOMC|Powell|美元|聯儲局|聯準會|美聯儲/i},
+  EUR:{q:"euro EUR forex ECB European Central Bank",qz:"歐元 歐洲央行",re:/\bEUR\b|euro\b|ECB|European Central Bank|Lagarde|eurozone|euro area|歐元|歐洲央行/i},
+  JPY:{q:"Japanese yen JPY forex Bank of Japan",qz:"日圓 日本央行",re:/\bJPY\b|\byen\b|Bank of Japan|\bBOJ\b|Ueda|日圓|日元|日本央行|日銀/i},
+  GBP:{q:"British pound GBP forex Bank of England",qz:"英鎊 英倫銀行",re:/\bGBP\b|sterling|British pound|Bank of England|\bBoE\b|英鎊|英倫銀行/i},
+  AUD:{q:"Australian dollar AUD forex RBA",qz:"澳元 澳洲央行",re:/\bAUD\b|Australian dollar|Reserve Bank of Australia|\bRBA\b|澳元|澳洲央行|澳儲行/i},
+  NZD:{q:"New Zealand dollar NZD forex RBNZ",qz:"紐元 紐西蘭央行",re:/\bNZD\b|New Zealand dollar|kiwi|RBNZ|Reserve Bank of New Zealand|紐元|紐西蘭元/i},
+  CAD:{q:"Canadian dollar CAD forex Bank of Canada",qz:"加元 加拿大央行",re:/\bCAD\b|Canadian dollar|Bank of Canada|\bBoC\b|加元|加拿大央行/i},
+  CHF:{q:"Swiss franc CHF forex SNB",qz:"瑞郎 瑞士央行",re:/\bCHF\b|Swiss franc|Swiss National Bank|\bSNB\b|瑞郎|瑞士法郎|瑞士央行/i},
+  CNY:{q:"Chinese yuan CNY forex PBOC",qz:"人民幣 人民銀行",re:/\bCNY\b|\bCNH\b|\byuan\b|renminbi|PBOC|People's Bank of China|人民幣|人行|人民銀行/i},
+  HKD:{q:"Hong Kong dollar HKD HKMA",qz:"港元 金管局",re:/\bHKD\b|Hong Kong dollar|HKMA|Hong Kong Monetary Authority|港元|港幣|金管局/i}
+};
+var newsState={items:[],loadedAt:null,okSources:[],failSources:[],filter:"ALL",loading:false,
+  gen:0,startedAt:null,sourceStatus:{},bySource:{},snapshotUsed:false,liveItems:false,
+  targeted:{},targetedLoading:{},targetedFail:{},targetedErr:{},targetedAt:{},targetedTry:{}};
+state.crossQuote = state.holding==="USD" ? "EUR" : "USD";
+
+function stripHtml(t){
+  var d=document.createElement("textarea");
+  d.innerHTML=String(t||"").replace(/<[^>]*>/g," ");
+  return d.value.replace(/\s+/g," ").trim();
+}
+function parseNewsDate(s){
+  if(!s) return null;
+  if(s instanceof Date) return isNaN(s.getTime())?null:s;
+  var t=String(s).trim(),d;
+  if(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(t)) d=new Date(t.replace(" ","T")+"Z"); /* rss2json：UTC 無時區標記 */
+  else d=new Date(t); /* RSS RFC822 或 ISO 8601 */
+  return isNaN(d.getTime())?null:d;
+}
+function fmtNewsTime(d){
+  if(!d) return "時間未明";
+  var abs=d.toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
+  var mins=Math.round((Date.now()-d.getTime())/60000), rel;
+  if(mins<2) rel="剛剛";
+  else if(mins<60) rel=mins+" 分鐘前";
+  else if(mins<1440) rel=Math.round(mins/60)+" 小時前";
+  else rel=Math.round(mins/1440)+" 日前";
+  return abs+" HKT（"+rel+"）";
+}
+function unwrapLink(link){
+  try{
+    var u=new URL(link);
+    if(/bing\.com$/i.test(u.hostname)){
+      var real=u.searchParams.get("url");
+      if(real) return real;
+    }
+    return link;
+  }catch(e){ return link; }
+}
+function sourceOf(link,fallback){
+  try{
+    var h=new URL(link).hostname.replace(/^www\./,"");
+    var map={"fxstreet.com":"FXStreet","investinglive.com":"InvestingLive","forexlive.com":"InvestingLive",
+      "investing.com":"Investing.com","reuters.com":"Reuters","bloomberg.com":"Bloomberg",
+      "marketwatch.com":"MarketWatch","wsj.com":"WSJ","ft.com":"FT","cnbc.com":"CNBC",
+      "scmp.com":"SCMP","hket.com":"香港經濟日報","aastocks.com":"AASTOCKS","msn.com":"MSN",
+      "cnyes.com":"鉅亨網","eastmoney.com":"東方財富","wallstreetcn.com":"華爾街見聞","hkma.gov.hk":"金管局 HKMA",
+      "chinatimes.com":"中時新聞網","udn.com":"聯合新聞網","ltn.com.tw":"自由時報","moneydj.com":"MoneyDJ"};
+    return map[h]||h;
+  }catch(e){ return fallback||"新聞來源"; }
+}
+function tagCurrencies(text){
+  return CODES.filter(function(c){ return CUR_NEWS[c].re.test(text); });
+}
+function normalizeItems(items,fallbackSource,opts){
+  opts=opts||{};
+  var out=(items||[]).map(function(it){
+    var link=unwrapLink(it.link||"");
+    var title=stripHtml(it.title);
+    var desc=stripHtml(it.description||it.content||"");
+    if(desc.length>180) desc=desc.slice(0,180)+"…";
+    var tags=tagCurrencies(title+" "+desc);
+    if(opts.tag&&tags.indexOf(opts.tag)<0) tags.push(opts.tag);
+    return {title:title,link:link,desc:desc,
+      date:it.dateObj||parseNewsDate(it.pubDate),
+      source:opts.keepPublisher?sourceOf(link,fallbackSource):(opts.source||it.source||fallbackSource||sourceOf(link)),
+      tags:tags};
+  }).filter(function(x){ return x.title && /^https?:\/\//.test(x.link); });
+  return opts.limit?out.slice(0,opts.limit):out;
+}
+function errText(e){
+  if(!e) return "未知錯誤";
+  if(e.name==="AbortError") return "逾時（9 秒未有回應）";
+  if(e instanceof TypeError) return "網絡／跨域連接失敗";
+  return e.message||String(e);
+}
+function fetchTextTimeout(url,ms){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},ms||9000):null;
+  return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+    return r.text().then(function(t){
+      if(timer)clearTimeout(timer);
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return t;
+    });
+  },function(e){ if(timer)clearTimeout(timer); throw e; });
+}
+function xmlChildText(el,names){
+  for(var n=0;n<names.length;n++){
+    for(var i=0;i<el.children.length;i++){
+      var c=el.children[i];
+      if(c.localName===names[n]){
+        var v=(c.textContent||"").trim();
+        if(v) return v;
+        var href=c.getAttribute&&c.getAttribute("href");
+        if(href) return href;
+      }
+    }
+  }
+  return "";
+}
+function parseRssXml(text,sourceName,opts){
+  var doc=new DOMParser().parseFromString(text,"text/xml");
+  if(doc.querySelector("parsererror")) throw new Error("回應並非有效 RSS");
+  var nodes=doc.querySelectorAll("item, entry"),raw=[];
+  for(var i=0;i<nodes.length&&raw.length<40;i++){
+    var el=nodes[i];
+    raw.push({
+      title:xmlChildText(el,["title"]),
+      link:xmlChildText(el,["link","guid","id"]),
+      description:xmlChildText(el,["description","summary","encoded","content"]),
+      pubDate:xmlChildText(el,["pubDate","published","updated","date"])
+    });
+  }
+  var items=normalizeItems(raw,sourceName,opts);
+  if(!items.length) throw new Error("無新聞項目");
+  return items;
+}
+/* 逐個通道試：通道 1 cors.dev 直讀 XML → 通道 2 rss2json。
+   成功回 {items,channel}；全部失敗拋出列明每個通道原因嘅錯誤。 */
+function fetchFeed(feedUrl,sourceName,opts){
+  var errors=[];
+  function viaCorsDev(){
+    return fetchTextTimeout("https://proxy.cors.dev/"+feedUrl).then(function(t){
+      return {items:parseRssXml(t,sourceName,opts),channel:"通道 1"};
+    });
+  }
+  function viaRss2json(){
+    var url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feedUrl);
+    return fetchTextTimeout(url).then(function(t){
+      var j;
+      try{ j=JSON.parse(t); }catch(e){ throw new Error("回應並非 JSON（可能被限流／驗證頁攔截）"); }
+      if(j.status!=="ok"||!j.items||!j.items.length) throw new Error(j.message||"無新聞項目");
+      var items=normalizeItems(j.items,sourceName,opts);
+      if(!items.length) throw new Error("無新聞項目");
+      return {items:items,channel:"通道 2"};
+    });
+  }
+  return viaCorsDev().catch(function(e1){
+    errors.push("通道 1（cors.dev）："+errText(e1));
+    return viaRss2json().catch(function(e2){
+      errors.push("通道 2（rss2json）："+errText(e2));
+      var err=new Error(errors.join("；"));
+      err.detail=errors.join("；");
+      throw err;
+    });
+  });
+}
+/* JSON 來源（實測 2026-12-14）：金管局 API 有 CORS 可直連，失敗再經 cors.dev；
+   鉅亨網、華爾街見聞無 CORS，經 cors.dev；東方財富 API 有 CORS（ACAO *）可直連，
+   失敗再經 cors.dev。rss2json 只處理 RSS，不適用於 JSON API。 */
+function fetchJsonSource(feed){
+  var defs={
+    hkma:{url:"https://api.hkma.gov.hk/public/press-releases?lang=tc&pagesize=8&sortby=date&sortorder=desc",
+      parse:function(j){ return (j.result.records||[]).map(function(d){
+        return {title:d.title,link:d.link,description:"",dateObj:new Date(d.date+"T00:00:00+08:00")}; }); }},
+    cnyes:{url:"https://api.cnyes.com/media/api/v1/newslist/category/forex?limit=15",
+      parse:function(j){ return ((j.items||{}).data||[]).map(function(d){
+        return {title:d.title,link:"https://news.cnyes.com/news/id/"+d.newsId,
+          description:d.summary||"",dateObj:new Date(d.publishAt*1000)}; }); }},
+    eastmoney:{url:"https://np-listapi.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=107&pageSize=15&req_trace=1&sortEnd=",
+      parse:function(j){ return ((j.data||{}).fastNewsList||[]).map(function(d){
+        return {title:d.title,link:"https://finance.eastmoney.com/a/"+d.code+".html",
+          description:d.summary||"",dateObj:new Date(String(d.showTime).replace(" ","T")+"+08:00")}; }); }},
+    wscn:{url:"https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=global-channel&limit=40",
+      parse:function(j){
+        var kw=/美元|歐元|欧元|日圓|日元|英鎊|英镑|澳元|紐元|纽元|加元|瑞郎|人民幣|人民币|港元|央行|聯儲|联储|美聯儲|美联储|通脹|通胀|加息|減息|降息|匯率|汇率|外匯|外汇/;
+        return ((j.data||{}).items||[]).filter(function(d){ return kw.test(d.content_text||""); })
+        .map(function(d){
+          var t=stripHtml(d.title||"")||stripHtml(d.content_text||"");
+          if(t.length>70) t=t.slice(0,70)+"…";
+          return {title:t,link:d.uri,description:d.content_text||"",dateObj:new Date(d.display_time*1000)}; }); }}
+  };
+  var def=defs[feed.type];
+  var opts={source:feed.name,tag:feed.tag,limit:feed.limit};
+  function attempt(url,label){
+    return fetchTextTimeout(url).then(function(t){
+      var j; try{ j=JSON.parse(t); }catch(e){ throw new Error("回應不是 JSON"); }
+      var items=normalizeItems(def.parse(j),feed.name,opts);
+      if(!items.length) throw new Error("無新聞項目");
+      return {items:items,channel:label};
+    });
+  }
+  var directFirst=(feed.type==="hkma"||feed.type==="eastmoney");
+  var first=directFirst?attempt(def.url,"直連"):attempt("https://proxy.cors.dev/"+def.url,"通道 1");
+  return first.catch(function(e1){
+    var second=directFirst?attempt("https://proxy.cors.dev/"+def.url,"通道 1"):attempt(def.url,"直連");
+    return second.catch(function(e2){
+      var err=new Error("通道 1／直連："+errText(e1)+"；後備："+errText(e2));
+      err.detail=err.message; throw err;
+    });
+  });
+}
+function fetchSource(feed){
+  if(feed.type) return fetchJsonSource(feed);
+  return fetchFeed(feed.url,feed.name,{source:feed.name,tag:feed.tag,limit:feed.limit});
+}
+function dedupeSort(items){
+  var seen={},out=[];
+  items.forEach(function(x){
+    var k="t:"+x.title.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g," ").trim().slice(0,90);
+    var lk="l:"+x.link.split("?")[0].replace(/\/$/,"").toLowerCase();
+    if(seen[k]||seen[lk])return; seen[k]=1; seen[lk]=1; out.push(x);
+  });
+  out.sort(function(a,b){ return (b.date?b.date.getTime():0)-(a.date?a.date.getTime():0); });
+  return out;
+}
+function displayTitle(x){
+  if(transState.on&&x.zh) return x.zh;
+  return x.title;
+}
+function titleBlock(x){
+  if(!transState.on||!needsTranslation(x.title)) return esc(x.title);
+  if(x.zh) return esc(x.zh)+'<span class="origTitle">原文：'+esc(x.title)+"</span>";
+  if(x.zhFail) return esc(x.title)+'<span class="transNote">（未能翻譯，顯示原文）</span>';
+  return esc(x.title)+'<span class="transNote">（翻譯中…）</span>';
+}
+function newsItemHtml(x,full){
+  var tags=x.tags.map(function(t){return '<span class="tag">'+t+"</span>";}).join(" ");
+  return '<a class="newsItem" href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">'+
+    '<span class="nt">'+titleBlock(x)+"</span>"+
+    '<span class="nm"><span class="srcTag">'+esc(x.source)+"</span><span>"+esc(fmtNewsTime(x.date))+"</span>"+tags+"</span>"+
+    (full&&x.desc?'<span class="nd" style="display:block">'+esc(x.desc)+"</span>":"")+"</a>";
+}
+function miniNewsHtml(items,emptyMsg){
+  if(!items.length) return '<p class="note" style="margin-top:6px">'+esc(emptyMsg)+"</p>";
+  return items.map(function(x){
+    return '<a href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">'+
+      '<span class="nt">'+titleBlock(x)+"</span>"+
+      '<span class="nm" style="display:block"><span class="srcTag">'+esc(x.source)+"</span> · "+esc(fmtNewsTime(x.date))+"</span></a>";
+  }).join("");
+}
+function renderNewsChips(){
+  var all=["ALL"].concat(CODES);
+  $("newsChips").innerHTML=all.map(function(c){
+    return '<button type="button" class="chip'+(newsState.filter===c?" on":"")+'" data-cur="'+c+'">'+
+      (c==="ALL"?"全部":c+" "+CUR[c].name)+"</button>";
+  }).join("");
+  Array.prototype.forEach.call($("newsChips").querySelectorAll(".chip"),function(el){
+    el.addEventListener("click",function(){ newsState.filter=el.getAttribute("data-cur"); renderNewsChips(); renderNewsList(); });
+  });
+}
+function renderNewsList(){
+  var f=newsState.filter;
+  var items=newsState.items.filter(function(x){ return f==="ALL"||x.tags.indexOf(f)>=0; }).slice(0,30);
+  queueTranslations(items);
+  if(newsState.loading&&!newsState.items.length){
+    $("newsList").innerHTML='<div class="card" style="margin-top:10px">正在載入新聞，逐個來源載入，哪個來源接通便先顯示哪個…</div>';
+    return;
+  }
+  if(!newsState.items.length){
+    $("newsList").innerHTML='<div class="card" style="margin-top:10px">暫時未能載入即時新聞，失敗原因見上方狀態列。可按「重新載入新聞」再試，或使用下方 Google News 外部搜尋連結查看最新報道。</div>';
+    return;
+  }
+  if(!items.length){
+    $("newsList").innerHTML='<div class="card" style="margin-top:10px">最新一批新聞中，暫時未有標示為 '+esc(f)+"（"+esc(CUR[f].name)+'）相關的標題。可切換「全部」查看，或到交叉盤對照部分按貨幣搜尋。</div>';
+    return;
+  }
+  $("newsList").innerHTML=items.map(function(x){return newsItemHtml(x,true);}).join("");
+}
+function renderDailyNews(){
+  if(!newsState.items.length){
+    $("dailyNewsBox").innerHTML='<p class="note" style="margin-top:6px">'+
+      (newsState.loading?"正在載入新聞…":"暫時未能載入新聞，簡評仍按匯率數據計算。失敗原因見「外匯新聞」部分狀態列。")+"</p>";
+    return;
+  }
+  var snap=newsState.snapshotUsed?
+    '<p class="note" style="margin-top:6px">即時來源暫時未能接通，以下為內置快照（'+esc(NEWS_SNAPSHOT.fetchedAt)+' 擷取），並非即時新聞。</p>':"";
+  queueTranslations(newsState.items.slice(0,3));
+  $("dailyNewsBox").innerHTML=snap+miniNewsHtml(newsState.items.slice(0,3),"暫時未有新聞。");
+}
+function newsClock(d){
+  return d.toLocaleTimeString("zh-HK",{timeZone:"Asia/Hong_Kong",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+}
+function renderNewsStatus(){
+  var pills=NEWS_FEEDS.map(function(f){
+    var s=newsState.sourceStatus[f.name];
+    if(!s||s.state==="loading") return '<span class="srcPill">'+esc(f.name)+" 載入中…</span>";
+    if(s.state==="ok") return '<span class="srcPill ok" title="'+esc(s.channel)+'">✓ '+esc(f.name)+"（"+s.count+"）</span>";
+    return '<span class="srcPill fail" title="'+esc(s.detail||"未能接通")+'">✗ '+esc(f.name)+"</span>";
+  }).join("");
+  var failLines=NEWS_FEEDS.filter(function(f){
+    var s=newsState.sourceStatus[f.name]; return s&&s.state==="fail";
+  }).map(function(f){
+    return esc(f.name)+"：✗ "+esc(newsState.sourceStatus[f.name].detail||"未能接通");
+  });
+  var transLine=transState.on&&transState.total?
+    '<span class="srcLine">標題翻譯：已譯 '+transState.done+"／"+transState.total+" 則"+
+    (transState.failed?"，"+transState.failed+" 則未能翻譯（顯示原文）":"")+
+    (transState.pending?"，其餘翻譯中…":"")+"</span>":"";
+  var head;
+  if(newsState.loading){
+    head="<b>正在載入新聞…</b>（"+newsClock(newsState.startedAt)+" 開始，逐個來源載入，哪個來源接通便先顯示哪個）";
+  }else if(newsState.liveItems){
+    var newest=newsState.items.length?newsState.items[0].date:null;
+    var stale=newest&&(Date.now()-newest.getTime()>48*3600000);
+    var reloadFailed=newsState.failSources.length>=NEWS_FEEDS.length&&
+      newsState.loadedAt&&newsState.startedAt&&newsState.loadedAt<newsState.startedAt;
+    head=(reloadFailed?"<b>重新載入失敗</b>（原因見下），繼續顯示之前載入的新聞。":"")+
+      "已載入 <b>"+newsState.items.length+"</b> 則標題，來源："+esc(newsState.okSources.join("、"))+
+      "；最新一則："+esc(fmtNewsTime(newest))+"。載入時間："+esc(fmtNewsTime(newsState.loadedAt))+"。"+
+      (stale?" 注意：最新標題已超過 48 小時，可能並非最新市況。":"");
+  }else if(newsState.snapshotUsed){
+    head="<b>即時新聞來源全部未能接通</b>，以下顯示內置快照（"+esc(NEWS_SNAPSHOT.fetchedAt)+
+      " 擷取，並非即時新聞）。可按「重新載入新聞」再試，失敗原因如下：";
+  }else{
+    head="<b>未能載入即時新聞。</b>可按「重新載入新聞」再試，失敗原因如下：";
+  }
+  $("newsStatus").innerHTML=head+'<span class="srcPills">'+pills+"</span>"+transLine+
+    (failLines.length?'<span class="srcLine">'+failLines.join("<br>")+"</span>":"");
+}
+function setNewsBtn(){
+  var b=$("newsRefreshBtn");
+  b.disabled=!!newsState.loading;
+  b.textContent=newsState.loading?"載入中…":"重新載入新聞";
+}
+/* manual=true（撳掣）：即刻有反饋、重新試晒所有來源，連交叉盤失敗紀錄一併重試。
+   載入期間再撳唔會靜默無反應：新一輪會取代舊一輪（gen 計數，舊結果丟棄）。 */
+function loadNews(manual){
+  var gen=++newsState.gen;
+  newsState.loading=true;
+  newsState.startedAt=new Date();
+  newsState.sourceStatus={};
+  NEWS_FEEDS.forEach(function(f){ newsState.sourceStatus[f.name]={state:"loading"}; });
+  setNewsBtn(); renderNewsStatus();
+  renderNewsChips(); renderNewsList(); renderDailyNews();
+  if(manual){
+    /* 交叉盤兩個貨幣一齊重試，唔好留住舊失敗紀錄 */
+    [state.holding,state.crossQuote].forEach(function(c){
+      if(c){ newsState.targetedTry[c]=0; loadTargeted(c,true); }
+    });
+  }
+  var bySource={},pending=NEWS_FEEDS.length;
+  function settle(){
+    if(gen!==newsState.gen) return;
+    var ok=NEWS_FEEDS.filter(function(f){return bySource[f.name];}).map(function(f){return f.name;});
+    var collected=[];
+    ok.forEach(function(n){ collected=collected.concat(bySource[n]); });
+    if(collected.length){
+      newsState.items=dedupeSort(collected);
+      newsState.liveItems=true; newsState.snapshotUsed=false;
+      newsState.okSources=ok;
+      newsState.loadedAt=new Date();
+    }
+    renderNewsStatus(); renderNewsList(); renderDailyNews(); renderCrossNews();
+  }
+  NEWS_FEEDS.forEach(function(f,idx){
+    /* 錯開 180ms 起步，逐個來源顯示，不等全部完成 */
+    setTimeout(function(){
+      if(gen!==newsState.gen) return;
+      fetchSource(f).then(function(res){
+        if(gen!==newsState.gen) return;
+        bySource[f.name]=res.items;
+        newsState.sourceStatus[f.name]={state:"ok",channel:res.channel,count:res.items.length};
+      }).catch(function(e){
+        if(gen!==newsState.gen) return;
+        newsState.sourceStatus[f.name]={state:"fail",detail:e.detail||errText(e)};
+      }).then(function(){
+        if(gen!==newsState.gen) return;
+        pending--;
+        if(pending>0){ settle(); return; }
+        /* 全部來源試完 */
+        newsState.loading=false;
+        newsState.failSources=NEWS_FEEDS.filter(function(x){
+          return newsState.sourceStatus[x.name].state==="fail";
+        }).map(function(x){return x.name;});
+        if(!Object.keys(bySource).length&&!newsState.liveItems){
+          /* 一個即時來源都唔通、又無舊即時新聞：顯示內置快照並標明時間 */
+          newsState.items=dedupeSort(normalizeItems(NEWS_SNAPSHOT.items,"新聞快照"));
+          newsState.snapshotUsed=true;
+          newsState.okSources=[];
+        }
+        setNewsBtn(); settle();
+      });
+    },idx*180);
+  });
+}
+
+/* 按貨幣搜尋新聞（Bing News RSS，雙通道同一般新聞）。
+   成功結果快取 10 分鐘；失敗唔永久快取——20 秒後或撳「重新載入新聞」會再試。 */
+function loadTargeted(code,force){
+  if(!code||newsState.targetedLoading[code]) return;
+  var now=Date.now();
+  if(!force){
+    if(newsState.targeted[code]&&newsState.targetedAt[code]&&now-newsState.targetedAt[code]<600000) return;
+    if(newsState.targetedTry[code]&&now-newsState.targetedTry[code]<20000) return;
+  }
+  newsState.targetedLoading[code]=true;
+  newsState.targetedTry[code]=now;
+  var feedEn="https://www.bing.com/news/search?q="+encodeURIComponent(CUR_NEWS[code].q)+"&format=rss";
+  var feedZh="https://www.bing.com/news/search?q="+encodeURIComponent(CUR_NEWS[code].qz)+"&format=rss&setlang=zh-HK";
+  var opts={keepPublisher:true,limit:15};
+  Promise.allSettled([fetchFeed(feedEn,"Bing News",opts),fetchFeed(feedZh,"Bing News",opts)])
+  .then(function(results){
+    var ok=results.filter(function(r){return r.status==="fulfilled";});
+    if(!ok.length) throw (results[0]&&results[0].reason)||new Error("未能接通");
+    var all=[]; ok.forEach(function(r){ all=all.concat(r.value.items); });
+    /* 只保留近 21 日，舊聞不扮最新；日期由新至舊 */
+    var cutoff=Date.now()-21*86400000;
+    newsState.targeted[code]=dedupeSort(all).filter(function(x){ return x.date&&x.date.getTime()>=cutoff; });
+    newsState.targetedFail[code]=false;
+    newsState.targetedErr[code]="";
+    newsState.targetedAt[code]=Date.now();
+  }).catch(function(e){
+    if(!newsState.targeted[code]) newsState.targeted[code]=[];
+    newsState.targetedFail[code]=true;
+    newsState.targetedErr[code]=e.detail||errText(e);
+  }).then(function(){
+    newsState.targetedLoading[code]=false;
+    renderCrossNews();
+  });
+}
+function currencyNews(code){
+  var general=newsState.items.filter(function(x){ return x.tags.indexOf(code)>=0; });
+  var targeted=newsState.targeted[code]||[];
+  var out=dedupeSort(general.concat(targeted)).slice(0,4);
+  queueTranslations(out);
+  return out;
+}
+function fillCrossQuote(){
+  var hold=state.holding;
+  if(state.crossQuote===hold) state.crossQuote=(hold==="USD"?"EUR":"USD");
+  $("crossQuoteSel").innerHTML=CODES.filter(function(c){return c!==hold;}).map(function(c){
+    return '<option value="'+c+'"'+(c===state.crossQuote?" selected":"")+">"+c+" "+CUR[c].name+"</option>";
+  }).join("");
+}
+function renderCrossTalk(){
+  var hold=state.holding,quote=state.crossQuote;
+  if(!state.dates.length){ $("crossTalk").textContent="匯率載入後顯示溝通要點。"; return; }
+  var pr=conventionalPair(hold,quote), b=biasOf(pr[0],pr[1]), hb=biasOf(hold,quote);
+  var holdNews=currencyNews(hold),quoteNews=currencyNews(quote);
+  var lines=[];
+  lines.push("<strong>數據觀點：</strong>"+pr[0]+"/"+pr[1]+"（"+CUR[pr[0]].name+"兌"+CUR[pr[1]].name+"）現報 "+fmtRate(b.now,pr[0],pr[1])+
+    "，近一個月 "+fmtPct(b.m1)+"、近三個月 "+fmtPct(b.m3)+"，技術面"+CUR[pr[0]].name+b.label+
+    "，現價處近一年區間 "+b.rp1y.pos.toFixed(0)+"% 位置；以持有貨幣計，1 "+hold+" = "+fmtRate(hb.now,hold,quote)+" "+quote+
+    "，持有"+CUR[hold].name+"近一個月 "+fmtPct(hb.m1)+"。");
+  if(hb.m1>0.5) lines.push("<strong>相對強弱：</strong>近一個月"+CUR[hold].name+"兌"+CUR[quote].name+"升值，持有貨幣相對較強；如客戶考慮轉換為"+CUR[quote].name+"，匯率相對近期較有利，但升幅已累積，宜留意回吐。");
+  else if(hb.m1<-0.5) lines.push("<strong>相對強弱：</strong>近一個月"+CUR[hold].name+"兌"+CUR[quote].name+"貶值，現時轉換相對吃虧；可向客戶解釋等待或分段轉換的考慮。");
+  else lines.push("<strong>相對強弱：</strong>近一個月兩者大致持平，交叉盤方向主要取決於兩邊貨幣各自的新聞與央行取向（見下方標題）。");
+  if(hb.rp1y.pos>=75) lines.push("<strong>區間位置：</strong>以持有貨幣兌"+CUR[quote].name+"計，兌換價接近近一年高位區，相對吸引，同時要提醒客戶高位回落風險。");
+  else if(hb.rp1y.pos<=25) lines.push("<strong>區間位置：</strong>以持有貨幣兌"+CUR[quote].name+"計，兌換價處於近一年低位區，如非必要轉換，可留意反彈機會。");
+  function factLine(code,list){
+    if(list.length){
+      var it=list[0],tnote="";
+      if(transState.on&&needsTranslation(it.title)){
+        if(it.zh) tnote="（原文："+esc(it.title)+"）";
+        else if(it.zhFail) tnote="（未能翻譯，顯示原文）";
+        else tnote="（翻譯中…）";
+      }
+      return "<strong>新聞事實（"+code+"）：</strong>據 "+esc(it.source)+" 報道（"+esc(fmtNewsTime(it.date))+"）：「"+esc(displayTitle(it))+"」"+tnote+
+      (newsState.snapshotUsed?"（內置快照，"+esc(NEWS_SNAPSHOT.fetchedAt)+" 擷取，並非即時新聞）":"");
+    }
+    if(newsState.targetedLoading[code]||newsState.loading) return "<strong>新聞事實（"+code+"）：</strong>相關新聞載入中…";
+    return "<strong>新聞事實（"+code+"）：</strong>暫時未有近三週相關標題載入，溝通時不宜憑空歸因。";
+  }
+  lines.push(factLine(hold,holdNews));
+  lines.push(factLine(quote,quoteNews));
+  lines.push("<strong>風險提示：</strong>交叉盤同時受"+CUR[hold].name+"與"+CUR[quote].name+"兩邊消息影響，波幅可較直盤大；以上為數據與新聞整理，只供參考，並不構成投資建議或買賣要約，實際買賣報價以銀行為準。匯率可升可跌，過往表現不代表將來表現，作出任何投資決定前請自行評估風險，並考慮尋求專業意見。");
+  $("crossTalk").innerHTML="<ul>"+lines.map(function(t){return "<li>"+t+"</li>";}).join("")+"</ul>";
+}
+function renderCrossNews(){
+  var hold=state.holding,quote=state.crossQuote;
+  fillCrossQuote();
+  $("holdNewsTitle").textContent="持有貨幣："+hold+" "+CUR[hold].name;
+  $("quoteNewsTitle").textContent="對照貨幣："+quote+" "+CUR[quote].name;
+  loadTargeted(hold); loadTargeted(quote);
+  function box(code){
+    var items=currencyNews(code);
+    if(items.length) return miniNewsHtml(items,"");
+    if(newsState.targetedLoading[code]||newsState.loading) return '<p class="note" style="margin-top:6px">正在搜尋 '+code+' 相關新聞…</p>';
+    if(newsState.targetedFail[code]) return '<p class="note" style="margin-top:6px">'+code+
+      ' 新聞搜尋暫時未能接通（'+esc(newsState.targetedErr[code]||"原因未明")+'）。可按「外匯新聞」部分的「重新載入新聞」再試。</p>';
+    return '<p class="note" style="margin-top:6px">暫時未有近三週 '+code+'（'+CUR[code].name+'）相關標題。</p>';
+  }
+  $("holdNewsBox").innerHTML=box(hold);
+  $("quoteNewsBox").innerHTML=box(quote);
+  var q=encodeURIComponent(pairLabel(hold,quote)+" forex "+CUR_NEWS[hold].q.split(" ")[0]+" "+CUR_NEWS[quote].q.split(" ")[0]);
+  $("crossNewsNote").innerHTML="新聞來源：一般外匯新聞（英文財經、中文財經及各央行官方消息共 "+NEWS_FEEDS.length+" 個來源），加上 Bing News 中英文按貨幣搜尋（近三週，附來源與時間）；英文標題自動翻譯為繁體中文，原文保留於標題下方；點按標題閱讀原文。"+
+    ' <a class="extLink" href="https://news.google.com/search?q='+q+'&amp;hl=en-US&amp;gl=US&amp;ceid=US:en" target="_blank" rel="noopener noreferrer">在 Google News 搜尋 '+pairLabel(hold,quote)+" 新聞 ›</a>";
+  renderCrossTalk();
+}
+
+
+/* ---------- 標題翻譯（英文 → 繁體中文） ----------
+   實測 2026-12-14：Google 翻譯 client=at 端點及 clients5 端點可通（ACAO *，
+   回繁體，數字保留）；MyMemory 可通但免費額度按 IP 計、額滿回 429，只作第三後備；
+   LibreTranslate 公開實例（.com／.de／argosopentech／terraprint／vern）逾時或 502，
+   Lingva 403/503，SimplyTranslate 回空譯文，均不採用。
+   貨幣代號先以 X0X 形式保護，譯後還原，確保 USD/JPY、CPI 等不被改寫；
+   譯文再經金融術語對照（聯準會→聯儲局、通膨→通脹、升息→加息等）。
+   結果存本機快取，同一標題不重譯；新聞先顯示原文，譯文逐條換上。 */
+var transState={on:true,cache:{},queue:[],queued:{},pending:0,done:0,failed:0,total:0,running:false};
+try{ transState.cache=JSON.parse(localStorage.getItem("fx-guide-title-zh-v1")||"{}")||{}; }catch(e){}
+function saveTransCache(){
+  try{
+    var keys=Object.keys(transState.cache);
+    if(keys.length>400){ keys.slice(0,keys.length-400).forEach(function(k){delete transState.cache[k];}); }
+    localStorage.setItem("fx-guide-title-zh-v1",JSON.stringify(transState.cache));
+  }catch(e){}
+}
+function needsTranslation(title){
+  var latin=(String(title).match(/[A-Za-z]/g)||[]).length;
+  var cjk=(String(title).match(/[\u4e00-\u9fff]/g)||[]).length;
+  return latin>=8&&latin>cjk*2;
+}
+var GLOSSARY=[["聯準會","聯儲局"],["美聯儲","聯儲局"],["通膨","通脹"],["升息","加息"],["降息","減息"],
+  ["澳幣","澳元"],["日幣","日圓"],["日元","日圓"],["港幣","港元"],["英格蘭銀行","英倫銀行"],
+  ["日本銀行","日本央行"],["澳洲儲備銀行","澳洲央行"],["澳大利亞儲備銀行","澳洲央行"],
+  ["加拿大銀行","加拿大央行"],["瑞士國家銀行","瑞士央行"],["紐西蘭儲備銀行","紐西蘭央行"],
+  ["香港金融管理局","金管局"],["消費者物價指數","消費物價指數"]];
+function applyGlossary(t){
+  GLOSSARY.forEach(function(pair){ t=t.split(pair[0]).join(pair[1]); });
+  return t;
+}
+function translateTitle(title){
+  var codes=[],protectedTitle=String(title).replace(
+    /\b(USD|EUR|JPY|GBP|AUD|NZD|CAD|CHF|CNY|CNH|HKD|DXY|CPI|PPI|GDP|PMI|FOMC|ECB|BOJ|BoE|RBA|RBNZ|SNB|HKMA|PBOC|WTI)\b/g,
+    function(m){ codes.push(m); return "X"+(codes.length-1)+"X"; });
+  function finish(zh){
+    if(!zh||!/[\u4e00-\u9fff]/.test(zh)) throw new Error("譯文無中文");
+    zh=zh.replace(/X(\d+)X/g,function(m,i){ return codes[Number(i)]||m; });
+    return applyGlossary(zh.trim());
+  }
+  var q=encodeURIComponent(protectedTitle);
+  function viaGoogleAt(){
+    return fetchTextTimeout("https://translate.googleapis.com/translate_a/single?client=at&sl=en&tl=zh-TW&dt=t&q="+q,8000)
+    .then(function(t){ var j=JSON.parse(t);
+      return finish((j[0]||[]).map(function(seg){return seg[0]||"";}).join("")); });
+  }
+  function viaClients5(){
+    return fetchTextTimeout("https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=zh-TW&q="+q,8000)
+    .then(function(t){ var j=JSON.parse(t); return finish(Array.isArray(j)?j[0]:j); });
+  }
+  function viaMyMemory(){
+    return fetchTextTimeout("https://api.mymemory.translated.net/get?q="+q+"&langpair=en|zh-TW",8000)
+    .then(function(t){ var j=JSON.parse(t);
+      var zh=j&&j.responseData&&j.responseData.translatedText;
+      if(!zh||/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(zh)) throw new Error("MyMemory 額度已滿或拒絕");
+      return finish(zh); });
+  }
+  return viaGoogleAt().catch(function(){ return viaClients5(); })
+    .catch(function(){ return viaMyMemory(); });
+}
+function queueTranslations(items){
+  if(!transState.on) return;
+  (items||[]).forEach(function(x){
+    if(!x||x.zh||x.zhFail||!needsTranslation(x.title)) return;
+    if(transState.cache[x.title]){ x.zh=transState.cache[x.title]; return; }
+    if(transState.queued[x.title]){ transState.queued[x.title].push(x); return; }
+    transState.queued[x.title]=[x];
+    transState.queue.push(x.title);
+    transState.total++; transState.pending++;
+  });
+  runTransQueue();
+}
+function runTransQueue(){
+  if(transState.running||!transState.queue.length) return;
+  transState.running=true;
+  var title=transState.queue.shift();
+  translateTitle(title).then(function(zh){
+    transState.cache[title]=zh; saveTransCache();
+    (transState.queued[title]||[]).forEach(function(x){ x.zh=zh; });
+    transState.done++;
+  }).catch(function(){
+    (transState.queued[title]||[]).forEach(function(x){ x.zhFail=true; });
+    transState.failed++;
+  }).then(function(){
+    delete transState.queued[title];
+    transState.pending--;
+    transState.running=false;
+    renderNewsStatus(); renderNewsList(); renderDailyNews(); renderCrossNews(); renderCalendar();
+    setTimeout(runTransQueue,100);
+  });
+}
+$("transToggleBtn").addEventListener("click",function(){
+  transState.on=!transState.on;
+  this.textContent="中文標題："+(transState.on?"開":"關");
+  this.classList.toggle("on",transState.on);
+  this.setAttribute("aria-pressed",transState.on?"true":"false");
+  if(transState.on) queueTranslations(newsState.items);
+  renderNewsStatus(); renderNewsList(); renderDailyNews(); renderCrossNews(); renderCalendar();
+});
+
+/* ---------- Forex Factory 經濟日曆 ----------
+   日曆 XML（nfs.faireconomy.media）經 cors.dev 可通；新聞 RSS 被 Cloudflare 擋下。
+   時間為美國東部時間，換算為香港時間顯示。 */
+var calState={events:[],failed:"",loaded:false};
+var CAL_GLOSSARY=[["Non-Farm Employment Change","非農就業人數變化"],["Unemployment Rate","失業率"],
+  ["Retail Sales","零售銷售"],["Consumer Price Index","消費物價指數"],["CPI","消費物價指數 CPI"],
+  ["PPI","生產物價指數 PPI"],["GDP","國內生產總值 GDP"],["Trade Balance","貿易差額"],
+  ["Industrial Production","工業生產"],["Consumer Confidence","消費者信心"],["Durable Goods Orders","耐用品訂單"],
+  ["Housing Starts","新屋動工"],["Building Permits","建築許可"],["Unemployment Claims","首次申領失業救濟人數"],
+  ["Federal Funds Rate","聯邦基金利率"],["Official Cash Rate","官方現金利率"],["Cash Rate","現金利率"],
+  ["Interest Rate","利率"],["Monetary Policy Statement","貨幣政策聲明"],["Press Conference","記者會"],
+  ["Tankan","短觀調查"],["PMI","採購經理指數 PMI"],["m/m","按月"],["y/y","按年"],["q/q","按季"]];
+function calTitle(ev){
+  if(transState.on&&ev.zh) return ev.zh;
+  var t=ev.title;
+  CAL_GLOSSARY.forEach(function(pair){ t=t.split(pair[0]).join(pair[1]); });
+  return t;
+}
+function etToDate(y,mo,d,hh,mm){
+  var guess=Date.UTC(y,mo-1,d,hh,mm);
+  for(var i=0;i<2;i++){
+    var parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour12:false,
+      year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})
+      .formatToParts(new Date(guess));
+    var o={}; parts.forEach(function(pt){ o[pt.type]=Number(pt.value); });
+    if(o.hour===24)o.hour=0;
+    var asUTC=Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute);
+    guess+=Date.UTC(y,mo-1,d,hh,mm)-asUTC;
+  }
+  return new Date(guess);
+}
+function loadCalendar(){
+  var url="https://nfs.faireconomy.media/ff_calendar_thisweek.xml";
+  fetchTextTimeout("https://proxy.cors.dev/"+url,12000).then(function(t){
+    var doc=new DOMParser().parseFromString(t,"text/xml");
+    if(doc.querySelector("parsererror")) throw new Error("回應不是有效 XML");
+    var nodes=doc.querySelectorAll("event"),events=[];
+    for(var i=0;i<nodes.length;i++){
+      var el=nodes[i];
+      var impact=xmlChildText(el,["impact"]),country=xmlChildText(el,["country"]);
+      if(impact!=="High"&&impact!=="Medium") continue;
+      if(CODES.indexOf(country)<0) continue;
+      var dp=xmlChildText(el,["date"]).split("-"),tp=xmlChildText(el,["time"]);
+      var m=/^(\d{1,2}):(\d{2})(am|pm)$/i.exec(tp||"");
+      if(dp.length!==3||!m) continue;
+      var hh=Number(m[1])%12+(m[3].toLowerCase()==="pm"?12:0);
+      events.push({title:xmlChildText(el,["title"]),country:country,impact:impact,
+        date:etToDate(Number(dp[2]),Number(dp[0]),Number(dp[1]),hh,Number(m[2])),
+        forecast:xmlChildText(el,["forecast"]),previous:xmlChildText(el,["previous"]),
+        actual:xmlChildText(el,["actual"]),link:xmlChildText(el,["url"])});
+    }
+    var from=Date.now()-12*3600000;
+    calState.events=events.filter(function(e){return e.date.getTime()>=from;})
+      .sort(function(a,b){return a.date-b.date;}).slice(0,10);
+    calState.loaded=true; calState.failed="";
+    queueTranslations(calState.events);
+    renderCalendar();
+  }).catch(function(e){
+    calState.loaded=true; calState.failed=errText(e);
+    renderCalendar();
+  });
+}
+function renderCalendar(){
+  var box=$("calBox"); if(!box) return;
+  if(!calState.loaded){ box.textContent="正在載入經濟日曆…"; return; }
+  if(calState.failed){
+    box.innerHTML='<p class="note" style="margin-top:6px">經濟日曆暫時未能載入（'+esc(calState.failed)+
+      '）。可按「重新載入新聞」再試。</p>';
+    return;
+  }
+  if(!calState.events.length){
+    box.innerHTML='<p class="note" style="margin-top:6px">本週餘下時間暫無中／高影響數據公布。</p>';
+    return;
+  }
+  box.innerHTML=calState.events.map(function(ev){
+    var when=ev.date.toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",month:"2-digit",day:"2-digit",
+      weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false});
+    var meta=[];
+    if(ev.actual)meta.push("實際 "+ev.actual);
+    if(ev.forecast)meta.push("預測 "+ev.forecast);
+    if(ev.previous)meta.push("前值 "+ev.previous);
+    return '<a class="calRow" href="'+esc(ev.link||"https://www.forexfactory.com/calendar")+
+      '" target="_blank" rel="noopener noreferrer"><span class="calTime">'+esc(when)+'</span>'+
+      '<span>'+esc(calTitle(ev))+(meta.length?' <span class="calMeta">'+esc(meta.join(" · "))+"</span>":"")+"</span>"+
+      '<span><span class="tag">'+esc(ev.country)+'</span> <span class="badge '+
+      (ev.impact==="High"?"impactHigh":"impactMed")+'">'+(ev.impact==="High"?"高影響":"中影響")+"</span></span></a>";
+  }).join("");
+}
+
+/* ---------- 主題選擇器（與其他 Invtools 工具共用） ---------- */
+(function(){
+  var THEMES=[
+    {id:"system",label:"跟隨系統",desc:"跟隨電話／電腦深淺色設定",sw:["#f4f6f9","#0b1522","#d9b45c"]},
+    {id:"eva",label:"初號機",limited:true,desc:"深紫底、螢光綠重點、橙色點綴",sw:["#2b1650","#8cff00","#ff7b1c"]},
+    {id:"holiday",label:"節日限定（自動）",desc:"自動按最近節日切換配色",sw:["#123524","#c62828","#e3b341"]},
+    {id:"navy",label:"深藍金",desc:"深藍底金色點綴",sw:["#0b1522","#152238","#d9b45c"]},
+    {id:"grey",label:"深灰",desc:"中性深灰",sw:["#17181a","#222428","#c9a86a"]},
+    {id:"black",label:"純黑",desc:"OLED 純黑底",sw:["#000000","#17171a","#d9b45c"]},
+    {id:"light",label:"淺色",desc:"白底深藍字",sw:["#f4f6f9","#ffffff","#b98a2f"]}
+  ];
+  var KEY="eli-fenxiang-theme-v1", sheet=$("themeSheet");
+  function cur(){try{return localStorage.getItem(KEY)||"system";}catch(e){return "system";}}
+  function paint(id){
+    var t=id;
+    if(t==="green"||t==="burgundy")t="navy";
+    if(t==="holiday")t="hol-"+__holId();
+    if(t==="system")document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme",t);
+    try{
+      var bg=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+      var meta=document.querySelector('meta[name="theme-color"]');
+      if(meta&&bg)meta.setAttribute("content",bg);
+    }catch(e){}
+  }
+  function render(){
+    var c=cur();
+    $("themeOpts").innerHTML=THEMES.map(function(t){
+      return '<button type="button" class="th-opt'+(t.id===c?" on":"")+'" data-theme-id="'+t.id+'">'+
+        '<span class="sw">'+t.sw.map(function(s){return '<i style="background:'+s+'"></i>';}).join("")+"</span>"+
+        '<span><span class="lb">'+t.label+(t.limited?'<span class="limited">期間限定</span>':"")+'</span><br><span class="ds">'+t.desc+"</span></span>"+
+        (t.id===c?'<span class="tick">✓</span>':"")+"</button>";
+    }).join("");
+    Array.prototype.forEach.call($("themeOpts").querySelectorAll(".th-opt"),function(el){
+      el.addEventListener("click",function(){
+        var id=el.getAttribute("data-theme-id");
+        try{localStorage.setItem(KEY,id);}catch(e){}
+        paint(id); render();
+        setTimeout(function(){sheet.classList.remove("open");},180);
+      });
+    });
+  }
+  $("themeBtn").addEventListener("click",function(){ render(); sheet.classList.add("open"); });
+  sheet.addEventListener("click",function(ev){ if(ev.target===sheet) sheet.classList.remove("open"); });
+  paint(cur());
+})();
+
+loadData();
+loadNews();
+loadCalendar();
+</script>
+</body>
+</html>
