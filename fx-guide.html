@@ -190,11 +190,51 @@ button.chip:disabled{opacity:.65;cursor:wait}
 .crossNewsCol h3{margin:4px 0 2px;font-size:16px}
 .extLink{color:var(--gold2);font-size:14px}
 .limited{background:var(--accent);color:var(--on-accent);border-radius:6px;font-size:11.5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
-.srcPills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.srcPill{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12.5px;color:var(--muted)}
+.srcPills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button.srcPill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--muted);min-height:38px;display:inline-flex;align-items:center;cursor:pointer}
+button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color:var(--ink)}
 .srcPill.ok{color:var(--ok);border-color:var(--ok)}
 .srcPill.fail{color:var(--warn);border-color:var(--warn)}
-.origTitle{display:block;color:var(--faint);font-size:13px;margin-top:4px;line-height:1.4}
+.srcPill .srcInfo{color:var(--faint);margin-left:5px;font-size:11.5px}
+.origTitle{display:block;color:var(--faint);font-size:13px;font-weight:400;margin-top:4px;line-height:1.4}
+.newsItem .zhTitle{display:block;font-size:17px;line-height:1.45}
+.miniNews .zhTitle{display:block;font-size:15.5px;line-height:1.45}
+/* 新聞載入／翻譯進度 */
+.loadProg{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.progRow+.progRow{margin-top:12px}
+.progHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.progHead .progLabel{color:var(--ink);font-weight:700;font-size:14.5px}
+.progHead .progPct{color:var(--gold2);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.progHead .progPct.done{color:var(--ok)}
+.progTrack{height:10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:5px}
+.progFill{height:100%;border-radius:999px;background:var(--gold);transition:width .35s ease}
+.progFill.trans{background:var(--up)}
+.progDetail{color:var(--faint);font-size:12.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.progFill{transition:none}}
+/* 中文標題開關（置於新聞區上方，方便同事一眼見到） */
+.newsTopBar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 12px}
+#transToggleBtn{min-height:46px;padding:9px 20px;font-size:16px;font-weight:800;border:2px solid var(--gold)}
+#transToggleBtn.on{background:var(--gold);color:var(--on-gold)}
+#transToggleBtn:not(.on){background:var(--card);color:var(--gold2)}
+.newsTopBar .transHint{color:var(--muted);font-size:13.5px}
+/* 來源網站提示（桌面版滑鼠停留）與詳情彈窗（手機點按） */
+#srcTip{position:fixed;z-index:60;display:none;max-width:min(300px,86vw);background:var(--bg2);color:var(--ink);border:1px solid var(--gold);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.55;pointer-events:none;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#srcTip .tipName{font-weight:800;font-size:14px}
+#srcTip .tipUrl{color:var(--gold2);word-break:break-all}
+#srcTip .tipMeta{color:var(--muted)}
+#srcSheet{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.55);display:none}
+#srcSheet.open{display:block}
+.src-panel{position:absolute;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:640px){.src-panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);border-radius:20px;border:1px solid var(--line);padding:20px}}
+.src-panel h3{margin:0 0 10px;font-size:20px}
+.srcRows{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14.5px;margin:0}
+.srcRows dt{color:var(--muted);white-space:nowrap}
+.srcRows dd{margin:0;word-break:break-all}
+.srcRows dd a{color:var(--gold2)}
+.srcBtns{display:flex;gap:10px;margin-top:16px}
+.srcBtns a,.srcBtns button{flex:1;min-height:46px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;text-decoration:none}
+.srcBtns .openSite{background:var(--gold);color:var(--on-gold);border:1px solid var(--gold)}
+.srcBtns .closeSrc{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .transNote{color:var(--faint);font-size:12.5px}
 .calRow{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
 .calRow:first-of-type{border-top:none}
@@ -247,7 +287,11 @@ button.chip:disabled{opacity:.65;cursor:wait}
 
   <section id="news">
     <h2>外匯新聞<span class="en">FX NEWS</span></h2>
-    <p class="secNote">英文財經、中文財經及各央行官方消息共 20 個來源，附來源與香港時間，點按標題開啟原文。英文標題自動翻譯為繁體中文（原文保留於標題下方），可按貨幣篩選；交叉盤對照部分亦會按持有貨幣與對照貨幣顯示相關新聞。</p>
+    <p class="secNote">英文財經、中文財經及各央行官方消息共 20 個來源，附來源與香港時間，點按標題開啟原文，可按貨幣篩選；交叉盤對照部分亦會按持有貨幣與對照貨幣顯示相關新聞。下方來源標籤可點按查看網站資料，桌面版將滑鼠停留於標籤上亦可查看網站名稱與網址。</p>
+    <div class="newsTopBar">
+      <button class="chip on" id="transToggleBtn" type="button" aria-pressed="true">中文標題翻譯：開</button>
+      <span class="transHint">開啟後，英文標題自動翻譯為繁體中文並置於上方，英文原文以細字保留於下方。</span>
+    </div>
     <div class="chips" id="newsChips" role="group" aria-label="按貨幣篩選新聞"></div>
     <div class="newsStatus" id="newsStatus" aria-live="polite">正在載入新聞…</div>
     <div id="newsList"></div>
@@ -258,7 +302,6 @@ button.chip:disabled{opacity:.65;cursor:wait}
     </div>
     <div class="controls" style="margin-top:12px">
       <button class="chip" id="newsRefreshBtn" type="button">重新載入新聞</button>
-      <button class="chip on" id="transToggleBtn" type="button" aria-pressed="true">中文標題：開</button>
       <a class="extLink" href="https://news.google.com/search?q=forex%20currency%20central%20bank&amp;hl=en-US&amp;gl=US&amp;ceid=US:en" target="_blank" rel="noopener noreferrer">在 Google News 搜尋更多外匯新聞 ›</a>
     </div>
   </section>
@@ -337,6 +380,17 @@ button.chip:disabled{opacity:.65;cursor:wait}
 </div>
 
 <a class="homePill" href="index.html">‹ 首頁</a>
+
+<div id="srcTip" aria-hidden="true"></div>
+<div id="srcSheet" role="dialog" aria-modal="true" aria-labelledby="srcSheetTitle">
+  <div class="src-panel">
+    <div id="srcSheetBody"></div>
+    <div class="srcBtns">
+      <a class="openSite" id="srcOpenSite" href="#" target="_blank" rel="noopener noreferrer">開啟網站</a>
+      <button class="closeSrc" id="srcCloseBtn" type="button">關閉</button>
+    </div>
+  </div>
+</div>
 
 <div id="themeSheet" role="dialog" aria-modal="true" aria-label="主題配色">
   <div class="th-panel">
@@ -971,6 +1025,30 @@ var NEWS_FEEDS=[
   {name:"瑞士央行 SNB",url:"https://www.snb.ch/public/en/rss/news",tag:"CHF",limit:4},
   {name:"紐西蘭央行 RBNZ",url:"https://www.rbnz.govt.nz/feeds/news",tag:"NZD",limit:4}
 ];
+/* 每個來源對應的網站名稱與網址，供來源標籤提示及詳情彈窗顯示。 */
+var SOURCE_SITES={
+  "FXStreet":{site:"FXStreet",url:"https://www.fxstreet.com/"},
+  "InvestingLive":{site:"InvestingLive（ForexLive）",url:"https://www.forexlive.com/"},
+  "ActionForex":{site:"ActionForex",url:"https://www.actionforex.com/"},
+  "Investing.com":{site:"Investing.com",url:"https://www.investing.com/"},
+  "CNBC":{site:"CNBC",url:"https://www.cnbc.com/"},
+  "MarketWatch":{site:"MarketWatch",url:"https://www.marketwatch.com/"},
+  "Yahoo Finance":{site:"Yahoo Finance",url:"https://finance.yahoo.com/"},
+  "Bloomberg":{site:"Bloomberg",url:"https://www.bloomberg.com/"},
+  "鉅亨網外匯":{site:"鉅亨網",url:"https://news.cnyes.com/"},
+  "東方財富外匯":{site:"東方財富",url:"https://finance.eastmoney.com/"},
+  "華爾街見聞":{site:"華爾街見聞",url:"https://wallstreetcn.com/"},
+  "金管局 HKMA":{site:"香港金融管理局",url:"https://www.hkma.gov.hk/"},
+  "歐洲央行 ECB":{site:"European Central Bank",url:"https://www.ecb.europa.eu/"},
+  "聯儲局 Fed":{site:"Federal Reserve",url:"https://www.federalreserve.gov/"},
+  "英倫銀行 BoE":{site:"Bank of England",url:"https://www.bankofengland.co.uk/"},
+  "日本央行 BoJ":{site:"Bank of Japan",url:"https://www.boj.or.jp/"},
+  "澳洲央行 RBA":{site:"Reserve Bank of Australia",url:"https://www.rba.gov.au/"},
+  "加拿大央行 BoC":{site:"Bank of Canada",url:"https://www.bankofcanada.ca/"},
+  "瑞士央行 SNB":{site:"Swiss National Bank",url:"https://www.snb.ch/"},
+  "紐西蘭央行 RBNZ":{site:"Reserve Bank of New Zealand",url:"https://www.rbnz.govt.nz/"}
+};
+function feedSite(f){ return SOURCE_SITES[f.name]||{site:f.name,url:""}; }
 /* 實測未能加入（2026-12-14）：DailyFX、Forex Factory 新聞、香港經濟日報、明報財經
    被 Cloudflare 擋下（雙通道皆 403/422）；Reuters、AASTOCKS、信報、新浪財經外匯
    未有可用的公開 RSS（新浪只有一般財經 JSON 列表，無外匯專欄）。Forex Factory
@@ -1201,7 +1279,7 @@ function displayTitle(x){
 }
 function titleBlock(x){
   if(!transState.on||!needsTranslation(x.title)) return esc(x.title);
-  if(x.zh) return esc(x.zh)+'<span class="origTitle">原文：'+esc(x.title)+"</span>";
+  if(x.zh) return '<span class="zhTitle">'+esc(x.zh)+'</span><span class="origTitle" lang="en">原文：'+esc(x.title)+"</span>";
   if(x.zhFail) return esc(x.title)+'<span class="transNote">（未能翻譯，顯示原文）</span>';
   return esc(x.title)+'<span class="transNote">（翻譯中…）</span>';
 }
@@ -1262,25 +1340,57 @@ function renderDailyNews(){
 function newsClock(d){
   return d.toLocaleTimeString("zh-HK",{timeZone:"Asia/Hong_Kong",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
 }
+function sourceState(f){
+  var st=newsState.sourceStatus[f.name];
+  if(!st||st.state==="loading") return {key:"loading",label:"載入中…",count:0,detail:""};
+  if(st.state==="ok") return {key:"ok",label:"已載入",count:st.count||0,detail:st.channel||""};
+  return {key:"fail",label:"未能接通",count:0,detail:st.detail||"未能接通"};
+}
+function progressRow(label,done,total,detail,cls){
+  var pct=total?Math.min(100,Math.round(done/total*100)):0;
+  var finished=total>0&&done>=total;
+  return '<div class="progRow"><div class="progHead"><span class="progLabel">'+esc(label)+
+    '</span><span class="progPct'+(finished?" done":"")+'">'+pct+'%</span></div>'+
+    '<div class="progTrack" role="progressbar" aria-label="'+esc(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'" aria-valuetext="'+done+'／'+total+'，'+pct+'%">'+
+    '<div class="progFill '+(cls||"")+'" style="width:'+pct+'%"></div></div>'+
+    '<div class="progDetail">'+detail+'</div></div>';
+}
 function renderNewsStatus(){
-  var pills=NEWS_FEEDS.map(function(f){
-    var s=newsState.sourceStatus[f.name];
-    if(!s||s.state==="loading") return '<span class="srcPill">'+esc(f.name)+" 載入中…</span>";
-    if(s.state==="ok") return '<span class="srcPill ok" title="'+esc(s.channel)+'">✓ '+esc(f.name)+"（"+s.count+"）</span>";
-    return '<span class="srcPill fail" title="'+esc(s.detail||"未能接通")+'">✗ '+esc(f.name)+"</span>";
+  var totalSrc=NEWS_FEEDS.length,okN=0,failN=0,loadingN=0;
+  var pills=NEWS_FEEDS.map(function(f,idx){
+    var st=sourceState(f),site=feedSite(f);
+    if(st.key==="ok")okN++; else if(st.key==="fail")failN++; else loadingN++;
+    var mark=st.key==="ok"?"✓ ":st.key==="fail"?"✗ ":"";
+    var tail=st.key==="ok"?"（"+st.count+"）":st.key==="loading"?" 載入中…":"";
+    var aria=f.name+"，狀態："+st.label+"，已載入 "+st.count+" 則標題，網站："+site.site+" "+site.url+"。點按查看詳情。";
+    return '<button type="button" class="srcPill'+(st.key==="ok"?" ok":st.key==="fail"?" fail":"")+
+      '" data-src-idx="'+idx+'" aria-label="'+esc(aria)+'">'+mark+esc(f.name)+tail+
+      '<span class="srcInfo" aria-hidden="true">ⓘ</span></button>';
   }).join("");
+  var settled=okN+failN;
+  var srcDetail=loadingN?
+    "已完成 "+settled+"／"+totalSrc+" 個來源（成功 "+okN+"、失敗 "+failN+"、載入中 "+loadingN+"），哪個來源接通便先顯示哪個。":
+    "載入完成：共 "+totalSrc+" 個來源，成功 "+okN+" 個、失敗 "+failN+" 個。";
+  var transDone=transState.done+transState.failed;
+  var transDetail;
+  if(!transState.on) transDetail="中文標題翻譯已關閉；開啟上方「中文標題翻譯」開關即可翻譯。已處理 "+transDone+"／"+transState.total+" 則。";
+  else if(!transState.total) transDetail="等待英文標題載入後開始翻譯。";
+  else if(transState.pending) transDetail="已譯 "+transState.done+"／"+transState.total+" 則"+
+    (transState.failed?"，"+transState.failed+" 則未能翻譯（顯示原文）":"")+"，其餘 "+transState.pending+" 則翻譯中…";
+  else transDetail="翻譯完成：已譯 "+transState.done+"／"+transState.total+" 則"+
+    (transState.failed?"，"+transState.failed+" 則未能翻譯（顯示原文）":"")+"。";
+  var prog='<div class="loadProg">'+
+    progressRow("新聞來源載入進度",settled,totalSrc,esc(srcDetail),"")+
+    progressRow("標題翻譯進度",transDone,transState.total,esc(transDetail),"trans")+
+    "</div>";
   var failLines=NEWS_FEEDS.filter(function(f){
-    var s=newsState.sourceStatus[f.name]; return s&&s.state==="fail";
+    var st=newsState.sourceStatus[f.name]; return st&&st.state==="fail";
   }).map(function(f){
     return esc(f.name)+"：✗ "+esc(newsState.sourceStatus[f.name].detail||"未能接通");
   });
-  var transLine=transState.on&&transState.total?
-    '<span class="srcLine">標題翻譯：已譯 '+transState.done+"／"+transState.total+" 則"+
-    (transState.failed?"，"+transState.failed+" 則未能翻譯（顯示原文）":"")+
-    (transState.pending?"，其餘翻譯中…":"")+"</span>":"";
   var head;
   if(newsState.loading){
-    head="<b>正在載入新聞…</b>（"+newsClock(newsState.startedAt)+" 開始，逐個來源載入，哪個來源接通便先顯示哪個）";
+    head="<b>正在載入新聞…</b>（"+newsClock(newsState.startedAt)+" 開始，逐個來源載入）";
   }else if(newsState.liveItems){
     var newest=newsState.items.length?newsState.items[0].date:null;
     var stale=newest&&(Date.now()-newest.getTime()>48*3600000);
@@ -1296,9 +1406,85 @@ function renderNewsStatus(){
   }else{
     head="<b>未能載入即時新聞。</b>可按「重新載入新聞」再試，失敗原因如下：";
   }
-  $("newsStatus").innerHTML=head+'<span class="srcPills">'+pills+"</span>"+transLine+
+  hideSrcTip();
+  $("newsStatus").innerHTML=head+prog+'<span class="srcPills">'+pills+"</span>"+
     (failLines.length?'<span class="srcLine">'+failLines.join("<br>")+"</span>":"");
+  refreshSrcSheet();
 }
+/* 來源詳情：桌面版滑鼠停留顯示網站提示；點按（手機及桌面）彈出小視窗。 */
+var srcSheetState={idx:-1,sig:""};
+function srcSig(f){ var st=sourceState(f); return st.key+"|"+st.count+"|"+st.detail; }
+function fillSrcSheet(){
+  var f=NEWS_FEEDS[srcSheetState.idx]; if(!f) return;
+  var st=sourceState(f),site=feedSite(f);
+  srcSheetState.sig=srcSig(f);
+  var statusText=st.key==="ok"?"已載入":st.key==="fail"?"未能接通":"載入中…";
+  var extra=st.key==="ok"&&st.detail?"（"+st.detail+"）":
+    st.key==="fail"&&st.detail?"（"+st.detail+"）":"";
+  $("srcSheetBody").innerHTML='<h3 id="srcSheetTitle">'+esc(f.name)+"</h3>"+
+    '<dl class="srcRows">'+
+    "<dt>網站</dt><dd>"+esc(site.site)+"</dd>"+
+    '<dt>網址</dt><dd><a href="'+esc(site.url)+'" target="_blank" rel="noopener noreferrer">'+esc(site.url)+"</a></dd>"+
+    "<dt>狀態</dt><dd>"+esc(statusText+extra)+"</dd>"+
+    "<dt>已載入標題</dt><dd>"+st.count+" 則</dd></dl>";
+  var open=$("srcOpenSite"); open.href=site.url;
+  open.textContent="開啟網站";
+}
+function refreshSrcSheet(){
+  if(srcSheetState.idx<0||!$("srcSheet").classList.contains("open")) return;
+  var f=NEWS_FEEDS[srcSheetState.idx];
+  if(f&&srcSig(f)!==srcSheetState.sig) fillSrcSheet();
+}
+function openSrcSheet(idx){
+  srcSheetState.idx=idx; fillSrcSheet();
+  $("srcSheet").classList.add("open"); hideSrcTip();
+  $("srcCloseBtn").focus();
+}
+function closeSrcSheet(){
+  var idx=srcSheetState.idx;
+  $("srcSheet").classList.remove("open"); srcSheetState.idx=-1; srcSheetState.sig="";
+  var pill=$("newsStatus").querySelector('[data-src-idx="'+idx+'"]');
+  if(pill) pill.focus();
+}
+function hideSrcTip(){ var t=$("srcTip"); if(t)t.style.display="none"; }
+function showSrcTip(pill){
+  if(!window.matchMedia||!window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  var f=NEWS_FEEDS[Number(pill.getAttribute("data-src-idx"))]; if(!f) return;
+  var st=sourceState(f),site=feedSite(f),tip=$("srcTip");
+  tip.innerHTML='<div class="tipName">'+esc(f.name)+'</div><div>'+esc(site.site)+
+    '</div><div class="tipUrl">'+esc(site.url)+'</div><div class="tipMeta">狀態：'+
+    esc(st.label)+" · 已載入 "+st.count+" 則標題<br>點按查看詳情</div>";
+  tip.style.display="block"; tip.style.visibility="hidden";
+  var r=pill.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  var left=Math.max(8,Math.min(r.left+r.width/2-w/2,window.innerWidth-w-8));
+  var top=r.top-h-8; if(top<8) top=r.bottom+8;
+  tip.style.left=left+"px"; tip.style.top=top+"px"; tip.style.visibility="visible";
+}
+(function(){
+  var box=$("newsStatus");
+  box.addEventListener("click",function(ev){
+    var pill=ev.target.closest?ev.target.closest(".srcPill"):null;
+    if(pill) openSrcSheet(Number(pill.getAttribute("data-src-idx")));
+  });
+  box.addEventListener("mouseover",function(ev){
+    var pill=ev.target.closest?ev.target.closest(".srcPill"):null;
+    if(pill) showSrcTip(pill);
+  });
+  box.addEventListener("mouseout",function(ev){
+    var pill=ev.target.closest?ev.target.closest(".srcPill"):null;
+    if(pill&&!pill.contains(ev.relatedTarget)) hideSrcTip();
+  });
+  box.addEventListener("focusin",function(ev){
+    if(ev.target.classList&&ev.target.classList.contains("srcPill")) showSrcTip(ev.target);
+  });
+  box.addEventListener("focusout",hideSrcTip);
+  window.addEventListener("scroll",hideSrcTip,true);
+  $("srcCloseBtn").addEventListener("click",closeSrcSheet);
+  $("srcSheet").addEventListener("click",function(ev){ if(ev.target===this) closeSrcSheet(); });
+  document.addEventListener("keydown",function(ev){
+    if(ev.key==="Escape"&&$("srcSheet").classList.contains("open")) closeSrcSheet();
+  });
+})();
 function setNewsBtn(){
   var b=$("newsRefreshBtn");
   b.disabled=!!newsState.loading;
@@ -1533,14 +1719,20 @@ function translateTitle(title){
 }
 function queueTranslations(items){
   if(!transState.on) return;
+  var changed=false;
   (items||[]).forEach(function(x){
     if(!x||x.zh||x.zhFail||!needsTranslation(x.title)) return;
-    if(transState.cache[x.title]){ x.zh=transState.cache[x.title]; return; }
+    if(transState.cache[x.title]){
+      x.zh=transState.cache[x.title];
+      if(!x.zhCounted){ x.zhCounted=true; transState.total++; transState.done++; changed=true; }
+      return;
+    }
     if(transState.queued[x.title]){ transState.queued[x.title].push(x); return; }
     transState.queued[x.title]=[x];
     transState.queue.push(x.title);
-    transState.total++; transState.pending++;
+    transState.total++; transState.pending++; changed=true;
   });
+  if(changed) renderNewsStatus();
   runTransQueue();
 }
 function runTransQueue(){
@@ -1564,7 +1756,7 @@ function runTransQueue(){
 }
 $("transToggleBtn").addEventListener("click",function(){
   transState.on=!transState.on;
-  this.textContent="中文標題："+(transState.on?"開":"關");
+  this.textContent="中文標題翻譯："+(transState.on?"開":"關");
   this.classList.toggle("on",transState.on);
   this.setAttribute("aria-pressed",transState.on?"true":"false");
   if(transState.on) queueTranslations(newsState.items);
