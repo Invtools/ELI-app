@@ -348,6 +348,13 @@ table.cc tr.money td:not(.lab){font-size:17px;color:var(--gold2)}
 table.cc.ind td{font-size:13px}
 table.cc.ind td.lab{font-size:12.5px}
 .toggles input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;accent-color:var(--gold)}
+.basket-add{margin-top:12px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.basket-add-head{display:flex;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;font-weight:800;font-size:14px}
+.basket-add-head .count{color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.basket-add form{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.basket-add input{flex:1;min-width:160px;margin-top:0;font-size:17px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.basket-add .go-btn{flex:0 1 auto}
+.basket-add .lookupmsg{margin-bottom:0}
 .basket-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .bchip{background:var(--bg2);border:1px solid var(--gold);color:var(--ink);border-radius:999px;padding:7px 8px 7px 14px;font-weight:700;font-size:13px;display:inline-flex;gap:8px;align-items:center}
 .bchip button{background:none;border:0;color:var(--faint);font-size:16px;min-height:28px;min-width:28px;padding:0}
@@ -531,7 +538,16 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
   <section class="panel" id="basketPanel">
     <h2>自選 Basket 組合檢查（進階 · worst-of）</h2>
-    <p class="sub">如希望自行組合或修改上方的建議，可使用此處：在建議推薦點擊「載入自選檢查」，或在候選卡點擊「加入自選 Basket」，選擇 2–4 隻股票組成一籃。FCN 多數採用 worst-of：一隻股票拖累，全籃均受影響，因此亦須查看相關性及最弱的一隻。</p>
+    <p class="sub">如希望自行組合或修改上方的建議，可使用此處：在下方直接輸入港股代號或美股 ticker 加入 Basket，或在建議推薦點擊「載入自選檢查」，或在候選卡點擊「加入自選 Basket」，選擇 2–4 隻股票組成一籃。直接輸入的股票如尚未在候選池，查得數據後會直接加入 Basket，並同時加入候選池、標示「自行加入」。FCN 多數採用 worst-of：一隻股票拖累，全籃均受影響，因此亦須查看相關性及最弱的一隻。</p>
+    <div class="basket-add">
+      <div class="basket-add-head"><span>自行輸入股票加入 Basket</span><span class="count" id="basketAddCount"></span></div>
+      <form id="basketAddForm">
+        <input id="basketAddCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"
+          placeholder="輸入代號，例如 0700 / NVDA" aria-label="股票代號（港股或美股），輸入後點擊按鈕加入 Basket">
+        <button class="go-btn" id="basketAddBtn" type="submit">加入 Basket →</button>
+      </form>
+      <p class="lookupmsg" id="basketAddMsg" aria-live="polite">純數字會自動視為港股（700 會自動轉為 0700），英文代號會自動視為美股；Basket 最多 4 隻，加入後即時重算平均波幅、相關性及最弱一環。</p>
+    </div>
     <div id="basketOut"></div>
   </section>
 
@@ -1409,8 +1425,10 @@ function corr(a,b){
 }
 function renderBasket(){
   var el=document.getElementById("basketOut");
+  var countEl=document.getElementById("basketAddCount");
+  if(countEl)countEl.textContent="目前 "+basket.length+"／4 隻";
   if(!basket.length){
-    el.innerHTML='<div class="empty">尚未選擇自選 Basket。可使用上方建議推薦一鍵載入，或在候選卡點擊「加入自選 Basket」自行組成 2–4 隻，此處會即時檢查相關性及最弱一環。</div>';
+    el.innerHTML='<div class="empty">尚未選擇自選 Basket。可在上方直接輸入代號加入、使用上方建議推薦一鍵載入，或在候選卡點擊「加入自選 Basket」自行組成 2–4 隻，此處會即時檢查相關性及最弱一環。</div>';
     return;
   }
   var items=basket.map(poolFind).filter(Boolean);
@@ -1418,7 +1436,7 @@ function renderBasket(){
     return '<span class="bchip">'+esc(s.name)+' '+esc(s.code)+(s.custom?'（自行加入）':"")+'<button type="button" data-unbasket="'+esc(s.code)+'" aria-label="移除 '+esc(s.name)+'">×</button></span>';
   }).join("")+'</div>';
   if(items.length<2){
-    el.innerHTML=chips+'<p class="note">請再加入至少一隻，才可計算相關性及 worst-of 風險。</p>';return;
+    el.innerHTML=chips+'<p class="note">請再加入至少一隻（可在上方直接輸入代號），才可計算相關性及 worst-of 風險。</p>';return;
   }
   var pairs=[],i,j;
   for(i=0;i<items.length;i++)for(j=i+1;j<items.length;j++)pairs.push({a:items[i],b:items[j],c:corr(items[i],items[j])});
@@ -1442,6 +1460,84 @@ function renderBasket(){
     '<div class="stat"><div class="k">最弱一環</div><div class="v">'+esc(weakest.s.name)+' '+weakest.score+'分</div></div></div>'+
     '<ul class="tech">'+lines.map(function(t){return "<li>"+t+"</li>";}).join("")+'</ul>'+
     '<p class="note">配對相關性：'+pairs.map(function(p){return esc(p.a.name)+"×"+esc(p.b.name)+" "+fmt(p.c,2);}).join("；")+'。實際票息及能否以整籃形式出價，以發行商定價為準。</p>';
+}
+/* 在 Basket 檢查位置直接輸入代號加入：已在候選池的即時加入；
+   未在候選池的沿用即時查詢同一查股渠道，查得後直接加入籃
+   （同時加入候選池並標示「自行加入」），無需先經候選卡。 */
+var basketAddLoading=false;
+function setBasketAddMsg(text,kind){
+  var el=document.getElementById("basketAddMsg");
+  if(!el)return;
+  el.className="lookupmsg"+(kind?" "+kind:"");
+  el.innerHTML=text;
+}
+function updateBasketAddBtn(){
+  var input=document.getElementById("basketAddCode"),btn=document.getElementById("basketAddBtn");
+  if(!input||!btn||basketAddLoading)return;
+  var val=input.value.trim().toUpperCase();
+  btn.classList.toggle("ready",val.length>0);
+  btn.textContent=val?"加入 Basket："+val+" →":"加入 Basket →";
+}
+function basketRecalcNote(){
+  return basket.length>=2?"下方平均波幅、相關性及最弱一環已即時重算。":"請再加入至少一隻，才可計算相關性及最弱一環。";
+}
+function addToBasketByCode(){
+  if(basketAddLoading)return;
+  var input=document.getElementById("basketAddCode"),btn=document.getElementById("basketAddBtn");
+  var raw=input.value,norm=normalizeCode(raw);
+  if(!norm){
+    setBasketAddMsg("代號格式不正確：「"+esc(raw.trim()||"（空白）")+"」。港股請輸入純數字（例如 0700、700、9988），美股請輸入英文代號（例如 NVDA、BRK.B）。您輸入的內容已保留，修改後再點擊「加入 Basket」。","err");
+    input.focus();return;
+  }
+  var known=poolFind(norm.code);
+  if(basket.indexOf(norm.code)>=0){
+    setBasketAddMsg((known?esc(known.name)+"（"+esc(norm.code)+"）":esc(norm.code))+"已經在 Basket 之中，無需重複加入。目前 Basket 共 "+basket.length+"／4 隻；如需更換成員，請先點擊成員旁的 × 移除。","err");
+    input.focus();return;
+  }
+  if(basket.length>=4){
+    var members=basket.map(poolFind).filter(Boolean).map(function(s){return esc(s.name)+" "+esc(s.code);}).join("、");
+    setBasketAddMsg("Basket 已滿 4 隻"+(members?"（"+members+"）":"")+"，未能加入 "+esc(norm.code)+"。請先點擊成員旁的 × 移除一隻，再加入；您輸入的代號已保留，無需重新輸入。","err");
+    input.focus();return;
+  }
+  if(known){
+    basket.push(known.code);
+    input.value="";
+    renderAll();updateBasketAddBtn();
+    setBasketAddMsg("已加入 "+esc(known.name)+"（"+esc(known.code)+"）至 Basket"+(known.custom?"，標示「自行加入」":"")+"，目前共 "+basket.length+"／4 隻。"+basketRecalcNote()+"已自動儲存於本機裝置。","ok");
+    return;
+  }
+  basketAddLoading=true;userQueryActive=true;
+  btn.disabled=true;btn.classList.remove("ready");
+  btn.innerHTML='<span class="spinner" aria-hidden="true"></span>查詢並加入中，請稍等…';
+  if(typeof dataState!=="undefined"&&dataState.updating)
+    setBasketAddMsg('<span class="spinner" aria-hidden="true"></span>每日數據更新進行中，查詢 '+esc(norm.code)+' 已排隊，更新完成後會自動查詢並加入 Basket，無需重新輸入，請稍候…');
+  else
+    setBasketAddMsg('<span class="spinner" aria-hidden="true"></span>正在查詢 '+esc(norm.code)+'（'+(norm.market==="HK"?"港股":"美股")+'）的公開日線數據，查得後會直接加入 Basket，無需再次點擊；如來源暫時沒有回應，程式會自動重試。');
+  waitForDataUpdate().then(function(){
+    return fetchStock(norm,{retry:true});
+  }).then(function(s){
+    var pooled=ensureInPool(s);
+    if(basket.indexOf(pooled.code)>=0){
+      renderAll();
+      setBasketAddMsg("已查得 "+esc(pooled.name)+"（"+esc(pooled.code)+"），但此股票已經在 Basket 之中，無需重複加入。目前 Basket 共 "+basket.length+"／4 隻。","err");
+      return;
+    }
+    if(basket.length>=4){
+      renderAll();
+      setBasketAddMsg("已查得 "+esc(pooled.name)+"（"+esc(pooled.code)+"）並加入候選池、標示「自行加入」，但 Basket 已滿 4 隻，未能加入籃中。請先移除一隻成員，再輸入代號加入。","err");
+      return;
+    }
+    basket.push(pooled.code);
+    input.value="";
+    renderAll();
+    setBasketAddMsg("已查得並加入 "+esc(pooled.name)+"（"+esc(pooled.code)+"）至 Basket，數據截至 "+esc(pooled.asOf)+" 收市；同時加入候選池並標示「自行加入」，如評級達標會納入建議推薦。目前共 "+basket.length+"／4 隻。"+basketRecalcNote()+"已自動儲存於本機裝置。","ok");
+  }).catch(function(err){
+    setBasketAddMsg(esc(err&&err.message?err.message:"查詢失敗，請再試一次。")+" 您輸入的「"+esc(raw.trim())+"」已保留，修改或稍候再點擊「加入 Basket」即可重試。","err");
+    input.focus();
+  }).then(function(){
+    basketAddLoading=false;userQueryActive=false;
+    btn.disabled=false;updateBasketAddBtn();
+  });
 }
 
 /* ---- 圖表 ---- */
@@ -3663,6 +3759,11 @@ document.getElementById("lookupForm").addEventListener("submit",function(e){
 });
 document.getElementById("lookupCode").addEventListener("input",updateLookupBtn);
 updateLookupBtn();
+document.getElementById("basketAddForm").addEventListener("submit",function(e){
+  e.preventDefault();addToBasketByCode();
+});
+document.getElementById("basketAddCode").addEventListener("input",updateBasketAddBtn);
+updateBasketAddBtn();
 function alertMsg(t){document.getElementById("ioMsg").textContent=t;}
 ["eliInitial","eliKo","eliStrike","eliKi"].forEach(function(id){
   document.getElementById(id).addEventListener("input",function(){
