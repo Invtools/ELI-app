@@ -86,6 +86,14 @@ h1 span{color:var(--gold-ink)}
 .rule{width:56px;height:2px;background:var(--gold);margin:22px auto 0;border-radius:2px}
 .tagline{text-align:center;margin-top:16px;font-size:15px;color:var(--dim);line-height:1.7}
 #themeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:20;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
+#logBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:118px;z-index:20;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
+#logSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+#logSheet.open{display:flex}
+@media(min-width:700px){#logSheet{align-items:center;padding:24px}}
+.logItem{padding:12px 2px;border-bottom:1px solid var(--border);text-align:left}
+.logItem:last-child{border-bottom:none}
+.logDate{font-size:13px;color:var(--gold-ink);font-weight:800;letter-spacing:1px}
+.logText{font-size:15px;color:var(--text);line-height:1.65;margin-top:4px}
 .btns{margin-top:34px;display:flex;flex-direction:column;gap:16px}
 .card{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:22px;transition:border-color .15s,transform .15s}
 a.card:hover{border-color:var(--gold)}
@@ -122,6 +130,7 @@ a.card:active{transform:scale(.985)}
 </style>
 </head>
 <body>
+<button id="logBtn" type="button">更新紀錄</button>
 <button id="themeBtn" type="button">主題配色</button>
 <div class="wrap">
 <div class="brand">
@@ -169,6 +178,12 @@ a.card:active{transform:scale(.985)}
 <input id="rsFile" type="file" accept=".json,application/json" style="display:none" />
 </div>
 <div class="foot">保障客戶私隱：所有資料只儲存於你自己的電話／電腦，不會上傳至任何伺服器。<br/>更換裝置前，請先匯出備份，再於新裝置匯入。<br/><b>by Norris</b></div>
+<div id="logSheet"><div class="panel"><h2>更新紀錄</h2><div id="logList">
+<div class="logItem"><div class="logDate">2026-12-14</div><div class="logText">首頁新增「FX 記錄（待更新中）」及「FX 指南（待更新中）」卡，預告即將推出；備份說明更新為涵蓋全部工具。</div></div>
+<div class="logItem"><div class="logDate">2026-12-13</div><div class="logText">選股指南新增五個主題策略（同板塊、傳統股、收息股、熱門活躍股、科技主題股），合共十個策略；加入第三數據渠道後備；正式版自動保留自加股票、自選及設定。</div></div>
+<div class="logItem"><div class="logDate">2026-12-13</div><div class="logText">Invtools 首頁上線：ELI 記錄及 ELI 選股指南兩大工具，主題配色同步，一鍵全備份及還原。</div></div>
+<div class="logItem"><div class="logDate">2026-12-12</div><div class="logText">ELI 記錄：密碼加密及 Face ID 解鎖、上載 Termsheet 自動生成、提醒分類更新、七款主題配色。</div></div>
+</div></div></div>
 <div id="sheet"><div class="panel"><h2>主題配色</h2><div id="opts"></div></div></div>
 <script>
 var THEMES=[
@@ -199,6 +214,8 @@ function render(){
     box.appendChild(b);
   });
 }
+document.getElementById("logBtn").onclick=function(){document.getElementById("logSheet").classList.add("open")};
+document.getElementById("logSheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 document.getElementById("themeBtn").onclick=function(){render();document.getElementById("sheet").classList.add("open")};
 document.getElementById("sheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 render();
