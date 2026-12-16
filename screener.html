@@ -105,25 +105,29 @@ h1{font-size:26px;margin:0;letter-spacing:.02em}
 h1 .tag{font-size:12px;color:var(--on-accent);background:var(--accent);border-radius:999px;padding:3px 10px;vertical-align:4px;margin-left:8px;font-weight:700}
 /* 快速前往：標題下方一排 shortcut，吸頂顯示，捲到任何位置都可跳轉 */
 .shortcutbar{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:60;
-  display:grid;grid-template-columns:1fr 1fr .82fr 1.18fr 1.22fr;gap:8px;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;
   background:color-mix(in srgb,var(--card) 92%,transparent);
   border:1px solid var(--line);border-radius:22px;padding:6px;margin:14px 0 2px;
   box-shadow:0 10px 28px rgba(0,0,0,.28);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .shortcut{min-width:0;min-height:46px;border:1px solid transparent;background:var(--bg2);
-  color:var(--ink);border-radius:999px;padding:9px 8px;font-weight:800;font-size:15px;line-height:1.3}
+  color:var(--ink);border-radius:999px;padding:9px 6px;font-weight:800;font-size:14px;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shortcut:hover{border-color:var(--gold);color:var(--gold2)}
 .shortcut.current{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
 .shortcut:focus-visible{outline:3px solid color-mix(in srgb,var(--gold) 55%,transparent);outline-offset:2px}
+@media(max-width:900px){
+  .shortcutbar{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .shortcut{font-size:15px}
+}
 @media(max-width:640px){
-  .shortcutbar{grid-template-columns:.95fr .95fr .72fr 1.14fr 1.34fr;gap:4px;padding:5px}
-  .shortcut{font-size:12px;padding:9px 2px;white-space:nowrap;letter-spacing:-.01em}
+  .shortcutbar{gap:6px;padding:6px}
+  .shortcut{font-size:13px;padding:8px 6px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
 }
-@media(max-width:380px){
-  .shortcut{font-size:11.5px}
+section[id]{scroll-margin-top:calc(78px + env(safe-area-inset-top,0px))}
+@media(max-width:900px){
+  section[id]{scroll-margin-top:calc(128px + env(safe-area-inset-top,0px))}
 }
-/* 跳轉時預留吸頂 shortcut 欄及頂部安全距離，避免標題被遮住 */
-section[id]{scroll-margin-top:calc(92px + env(safe-area-inset-top,0px))}
 .snapshot{color:var(--muted);font-size:13px;line-height:1.65;margin:8px 0 0}
 .snapshot b{color:var(--gold2)}
 .databar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:14px 0 2px}
