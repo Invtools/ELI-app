@@ -88,61 +88,93 @@ summary{cursor:pointer;color:var(--gold-ink);font-weight:700;font-size:14px}
 .dates span{font-size:12.5px;border:1px solid var(--border);border-radius:8px;padding:4px 7px;color:var(--dim)}
 .dates span.next{color:var(--text);border-color:var(--gold);font-weight:800;background:color-mix(in srgb, var(--gold) 16%, transparent)}
 .homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:800;border-radius:999px;padding:10px 26px;bottom:calc(14px + env(safe-area-inset-bottom))}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:12px;font-weight:700;color:var(--dim)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:4px;vertical-align:-1px}
+.spark{width:100%;height:132px;display:block;margin-top:2px}
+.scroll{overflow-x:auto;margin-top:4px}
+table.p{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12.5px}
+table.p th,table.p td{padding:5px 3px;text-align:right}
+table.p th:first-child,table.p td:first-child{text-align:left;font-weight:700}
+table.p th{color:var(--dim);font-size:11px;font-weight:800}
+table.p .sub{display:block;font-weight:700;margin-top:1px}
+.bp{display:block;font-size:10px;font-weight:800}
+.bp.up{color:var(--up)}
+.bp.dn{color:var(--down)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>央行利率<span>POLICY RATES</span></h1>
-<p class="note">政策利率來自各央行。隱含路徑用隔夜指數掉期（OIS）收市，即市場對未來一段時間平均隔夜利率的定價，不是逐次議息後的單一利率，亦不是預測。1 週期限沒有同一套公開收市，所以留空。數字為 2026-12-14 至 2026-12-15 的收市快照，不是即時報價。</p>
+<p class="note">同一條隔夜指數掉期路徑，疊住四個日子：現時、約一週前、約一個月前、約三個月前。用來睇同事關心的路徑點樣移動，不是未來 1 週或 3 個月的遠期利率，亦不是預測。數字為收市快照，不是即時報價。</p>
 <div class="chips" id="sorts">
 <button type="button" class="on" data-sort="date">按議息日</button>
-<button type="button" data-sort="m3">按 3 個月方向</button>
+<button type="button" data-sort="q">按三個月變化</button>
 </div>
 <div class="chart">
-<h2>3 個月 OIS 相對現時隔夜利率（點子）</h2>
+<h2>5 年掉期相對三個月前（點子）</h2>
 <div id="chart"></div>
-<p class="note">正數代表市場定價未來 3 個月的平均隔夜利率高於今日隔夜利率。澳洲沒有同一日的短端 OIS，故不入圖。</p>
+<p class="note">正數代表今日 5 年掉期高過約三個月前。澳洲沒有四個日期的同一套路徑，故不入圖。</p>
 </div>
 <div id="list"></div>
 <div class="card">
 <div class="name">未列入短端路徑</div>
-<p class="meta">澳洲只列現金利率及議息日。紐西蘭央行下次議息為 2027-02-10（其後 03-17、05-05、06-16、08-04、09-15、10-27、12-08）。港元基本利率跟隨美元。人民幣 LPR 不是隔夜政策利率。瑞士央行未有同一日的短端 OIS 收市。</p>
+<p class="meta">澳洲未有四個日期可對照的公開路徑。紐西蘭央行下次議息為 2027-02-10（其後 03-17、05-05、06-16、08-04、09-15、10-27、12-08）。港元基本利率跟隨美元。人民幣 LPR 不是隔夜政策利率。瑞士未列入。</p>
 </div>
-<p class="note">只供溝通參考，並不構成投資建議或買賣要約。正式利率及議息時間以央行為準。掉期價可升可跌。英鎊曲線來源：<a class="ext" href="https://www.bankofengland.co.uk/statistics/yield-curves" target="_blank" rel="noopener noreferrer">英倫銀行收益率曲線</a>（Bloomberg 報價、央行計算）。美元隔夜利率：<a class="ext" href="https://www.newyorkfed.org/markets/reference-rates/sofr" target="_blank" rel="noopener noreferrer">紐約聯儲 SOFR</a>。歐元隔夜利率：<a class="ext" href="https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_short-term_rate/html/index.en.html" target="_blank" rel="noopener noreferrer">歐洲央行 €STR</a>。加元政策利率：<a class="ext" href="https://www.bankofcanada.ca/rates/interest-rates/" target="_blank" rel="noopener noreferrer">加拿大央行</a>。其餘 OIS 為交易商及交易所報價的公開收市彙編。</p>
+<p class="note">只供溝通參考，並不構成投資建議或買賣要約。正式利率及議息時間以央行為準。英鎊曲線：<a class="ext" href="https://www.bankofengland.co.uk/statistics/yield-curves" target="_blank" rel="noopener noreferrer">英倫銀行</a>。其餘貨幣的四條路徑：<a class="ext" href="https://www.checkmyswap.com/" target="_blank" rel="noopener noreferrer">DTCC／Eurex 掉期成交公開彙編</a>，2026-12-16 讀取。水平可與彭博中間價有差，四個日期用同一來源，方便比較移動。</p>
 </div>
 <a class="homePill" href="index.html">‹ 首頁</a>
 <script>
+var PATHS = {"GBP": {"now": {"1M": 4.1501, "3M": 4.2244, "1Y": 4.4837, "2Y": 4.5377, "5Y": 4.3999}, "w": {"1M": 4.1255, "3M": 4.2295, "1Y": 4.575, "2Y": 4.6868, "5Y": 4.5646}, "m": {"1M": 3.9936, "3M": 4.1244, "1Y": 4.5549, "2Y": 4.7549, "5Y": 4.7369}, "q": {"1M": 3.7855, "3M": 3.8937, "1Y": 4.3952, "2Y": 4.6457, "5Y": 4.7078}}, "USD": {"now": {"1Y": 4.6315, "2Y": 4.5415, "5Y": 4.3795, "10Y": 4.444}, "w": {"1Y": 4.6755, "2Y": 4.673, "5Y": 4.5616, "10Y": 4.6048}, "m": {"1Y": 4.6353, "2Y": 4.7325, "5Y": 4.6968, "10Y": 4.7662}, "q": {"1Y": 4.4065, "2Y": 4.5418, "5Y": 4.5556, "10Y": 4.6081}}, "EUR": {"now": {"1Y": 2.8768, "2Y": 2.8523, "5Y": 2.8355, "10Y": 2.9535}, "w": {"1Y": 2.8875, "2Y": 2.923, "5Y": 2.9109, "10Y": 3.028}, "m": {"1Y": 2.9442, "2Y": 3.0724, "5Y": 3.1119, "10Y": 3.2117}, "q": {"1Y": 2.9883, "2Y": 3.1368, "5Y": 3.163, "10Y": 3.2798}}, "JPY": {"now": {"1Y": 1.7016, "2Y": 1.7827, "5Y": 2.0047, "10Y": 2.4518}, "w": {"1Y": 1.6838, "2Y": 1.8088, "5Y": 2.0938, "10Y": 2.5813}, "m": {"1Y": 1.6573, "2Y": 1.8619, "5Y": 2.2412, "10Y": 2.7614}, "q": {"1Y": 1.5835, "2Y": 1.8745, "5Y": 2.333, "10Y": 2.8956}}, "CAD": {"now": {"2Y": 3.0182, "5Y": 3.086, "10Y": 3.31}, "w": {"2Y": 3.2381, "5Y": 3.2955, "10Y": 3.4925}, "m": {"2Y": 3.2537, "5Y": 3.412, "10Y": 3.6235}, "q": {"2Y": 3.0451, "5Y": 3.4943, "10Y": 3.7188}}};
+var SNAPS=[
+ {id:"now",name:"現時",color:"var(--gold)"},
+ {id:"w",name:"一週前",color:"#3b82f6"},
+ {id:"m",name:"一個月前",color:"#a78bfa"},
+ {id:"q",name:"三個月前",color:"#64748b"}
+];
+var TENOR_LABEL={
+ "1M":"1個月","3M":"3個月","1Y":"1年","2Y":"2年","5Y":"5年","10Y":"10年"
+};
 var BANKS=[
  {id:"BOE",name:"英倫銀行",code:"BoE",ccy:"GBP",rate:"4.00%",note:"Bank Rate",
   at:"2026-12-17T12:00:00Z",clock:"英國時間 12:00，香港 20:00",
   dates:["2026-12-17","2027-02-04","2027-03-18","2027-04-29","2027-06-17","2027-07-29","2027-09-16","2027-11-04","2027-12-16"],
-  now:3.9862,nowLbl:"SONIA 12月15日",m1:4.1501,m3:4.2244,
-  src:"1 個月、3 個月為英倫銀行 OIS 即期曲線 12月14日。現時為 SONIA。"},
+  tenors:["1M","3M","1Y","2Y","5Y"],
+  asof:{now:"12月14日",w:"12月8日",m:"11月13日",q:"9月15日"},
+  src:"英倫銀行 OIS 即期曲線（Bloomberg 報價，由央行計算）。現時用 12月14日，因為 12月15日的曲線尚未刊出。"},
  {id:"ECB",name:"歐洲央行",code:"ECB",ccy:"EUR",rate:"2.50%",note:"存款機制利率",
   at:"2026-12-17T12:15:00Z",clock:"歐洲中部時間 13:15，香港 20:15",
   dates:["2026-12-17","2027-02-04","2027-03-18","2027-04-29","2027-06-10","2027-07-22","2027-09-09","2027-10-28","2027-12-16"],
-  now:2.443,nowLbl:"€STR 12月15日",m1:2.65,m3:2.70,
-  src:"現時為歐洲央行 €STR。1 個月、3 個月為 €STR OIS 收市 12月15日。"},
+  tenors:["1Y","2Y","5Y","10Y"], curve:"EUR",
+  asof:{now:"12月15日",w:"12月8日",m:"11月13日",q:"9月15日"},
+  src:"€STR OIS，四個日期都來自 DTCC 掉期成交公開彙編。"},
  {id:"BOJ",name:"日本央行",code:"BoJ",ccy:"JPY",rate:"1.25%",note:"政策利率",
   at:"2026-12-18T03:00:00Z",clock:"倒數至日本時間正午，香港 11:00。正式時間以當日公布為準",
   dates:["2026-12-18","2027-01-22","2027-03-18","2027-04-28","2027-06-11","2027-07-22","2027-09-22","2027-10-29","2027-12-17"],
-  now:1.228,nowLbl:"TONA 12月15日",m1:1.44,m3:1.48,
-  src:"現時為 TONA。1 個月、3 個月為 TONA OIS 收市 12月15日。決定日為 12月18日。"},
+  tenors:["1Y","2Y","5Y","10Y"], curve:"JPY",
+  asof:{now:"12月15日",w:"12月8日",m:"11月13日",q:"9月15日"},
+  src:"TONA OIS，四個日期都來自 DTCC 或 Eurex 的掉期成交公開彙編。決定日為 12月18日。"},
  {id:"FED",name:"聯儲局",code:"Fed",ccy:"USD",rate:"4.00\u20134.25%",note:"聯邦基金目標區間",
   at:"2027-01-27T19:00:00Z",clock:"美國東岸時間 14:00，香港時間 1月28日 03:00",
   dates:["2027-01-27","2027-03-17","2027-04-28","2027-06-09","2027-07-28","2027-09-15","2027-11-17"],
-  now:4.14,nowLbl:"SOFR 12月14日",m1:4.19,m3:4.31,
-  src:"現時為紐約聯儲 SOFR 12月14日。1 個月、3 個月為 SOFR OIS 收市 12月15日。"},
+  tenors:["1Y","2Y","5Y","10Y"], curve:"USD",
+  asof:{now:"12月15日",w:"12月8日",m:"11月13日",q:"9月15日"},
+  src:"SOFR OIS，四個日期都來自 DTCC 掉期成交公開彙編。1 年水平或與彭博中間價有差，移動方向仍可對照。"},
  {id:"BOC",name:"加拿大央行",code:"BoC",ccy:"CAD",rate:"2.75%",note:"隔夜目標利率",
   at:"2027-01-27T14:45:00Z",clock:"加拿大東岸時間 09:45，香港 22:45",
   dates:["2027-01-27","2027-03-03","2027-04-28","2027-06-02","2027-07-21","2027-09-08","2027-10-27","2027-12-08"],
-  now:2.75,nowLbl:"CORRA 12月15日",m1:2.76,m3:2.80,
-  src:"政策利率為加拿大央行 12月14日的 2.75%。1 個月、3 個月為 CORRA OIS 收市 12月15日。"},
+  tenors:["2Y","5Y","10Y"], curve:"CAD",
+  asof:{now:"12月15日",w:"12月8日",m:"11月13日",q:"9月15日"},
+  src:"CORRA OIS。舊日期沒有完整的 1 年成交，所以路徑由 2 年開始。四個日期同一來源。"},
  {id:"RBA",name:"澳洲央行",code:"RBA",ccy:"AUD",rate:"4.85%",note:"現金利率目標",
   at:"2027-02-09T03:30:00Z",clock:"悉尼時間 14:30，香港 11:30",
   dates:["2027-02-09","2027-03-23","2027-05-04","2027-06-22","2027-08-10","2027-09-28","2027-11-02","2027-12-14"],
-  src:"未有同一日的公開 AONIA OIS 短端，所以不顯示 1 個月及 3 個月。決定日為會議次日。"}
+  src:"未有四個日期的同一套公開 OIS 路徑，所以只列現金利率及議息日。"}
 ];
+BANKS.forEach(function(b){
+  if(b.curve) b.path=PATHS[b.curve];
+  if(b.id==="BOE") b.path=PATHS.GBP;
+});
 var sortKey="date";
 function $(id){return document.getElementById(id);}
 function esc(s){
@@ -166,19 +198,7 @@ function fmtDate(iso){
   var p=day.split("-");
   return Number(p[1])+"月"+Number(p[2])+"日";
 }
-function pct(x){return (Math.round(x*100)/100).toFixed(2)+"%";}
-function bps(x,base){
-  var v=(x-base)*100;
-  var sign=v>0?"+":"";
-  return sign+v.toFixed(1)+" 點";
-}
-function bpsClass(x,base){
-  var v=x-base;
-  if(v>0.0005) return "up";
-  if(v<-0.0005) return "dn";
-  return "";
-}
-function dayKey(at){return hkDay(new Date(at));}
+function pct(x){return x==null?"—":(Math.round(x*100)/100).toFixed(2);}
 function remain(at){
   var ms=new Date(at).getTime()-Date.now();
   if(ms<=0) return {done:true, hot:false, text:"已到公布時間"};
@@ -193,15 +213,87 @@ function remain(at){
   parts.push(String(s).padStart(2,"0")+"秒");
   return {done:false, hot:ms<48*3600*1000, text:parts.join(" ")};
 }
-function delta(b){
-  if(b.m3==null||b.now==null) return null;
-  return (b.m3-b.now)*100;
+function dayKey(at){return hkDay(new Date(at));}
+function y5shift(b){
+  if(!b.path||!b.path.now||b.path.now["5Y"]==null||!b.path.q||b.path.q["5Y"]==null) return null;
+  return (b.path.now["5Y"]-b.path.q["5Y"])*100;
+}
+function cmpPhrase(now, old){
+  var v=(now-old)*100;
+  var n=Math.abs(v).toFixed(1);
+  return (v>=0?"高 ":"低 ")+n+" 點";
+}
+function blurb(b){
+  var front=b.tenors[0];
+  var now=b.path.now[front], q=b.path.q[front], w=b.path.w[front];
+  var label=TENOR_LABEL[front];
+  var bits=[];
+  if(q!=null) bits.push("較三個月前"+cmpPhrase(now,q));
+  if(w!=null) bits.push("較一週前"+cmpPhrase(now,w));
+  return label+"掉期"+bits.join("，")+"。";
+}
+function spark(b){
+  var vals=[];
+  b.tenors.forEach(function(t){
+    SNAPS.forEach(function(s){
+      var v=b.path[s.id][t];
+      if(v!=null) vals.push(v);
+    });
+  });
+  var min=Math.min.apply(null,vals), max=Math.max.apply(null,vals);
+  if(max-min<0.08){min-=0.04; max+=0.04;}
+  var pad=(max-min)*0.16; min-=pad; max+=pad;
+  var W=320,H=128,L=8,R=8,T=10,B=22,n=b.tenors.length;
+  function x(i){return L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1));}
+  function y(v){return T+(max-v)/(max-min)*(H-T-B);}
+  var lines=SNAPS.map(function(s){
+    var d="", started=false;
+    b.tenors.forEach(function(t,i){
+      var v=b.path[s.id][t];
+      if(v==null){started=false; return;}
+      d+=(started?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)+" ";
+      started=true;
+    });
+    var width=s.id==="now"?2.8:1.7;
+    return '<path d="'+d.trim()+'" fill="none" stroke="'+s.color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round"/>';
+  }).join("");
+  var labels=b.tenors.map(function(t,i){
+    return '<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.62">'+esc(TENOR_LABEL[t])+'</text>';
+  }).join("");
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="利率路徑對照">'+lines+labels+'</svg>';
+}
+function bpSpan(now, old){
+  if(now==null||old==null) return "";
+  var v=(now-old)*100;
+  var cls=v>0.05?"up":(v<-0.05?"dn":"");
+  var sign=v>0?"+":"";
+  return '<span class="bp '+cls+'">'+sign+v.toFixed(1)+'</span>';
+}
+function table(b){
+  var head="<tr><th>期限</th>"+SNAPS.map(function(s){
+    return "<th>"+esc(s.name)+'<span class="sub">'+esc(b.asof[s.id])+"</span></th>";
+  }).join("")+"</tr>";
+  var body=b.tenors.map(function(t){
+    var now=b.path.now[t];
+    var cells=SNAPS.map(function(s){
+      var v=b.path[s.id][t];
+      var extra=s.id==="now"?"":bpSpan(now,v);
+      return "<td>"+pct(v)+extra+"</td>";
+    }).join("");
+    return "<tr><td>"+esc(TENOR_LABEL[t])+"</td>"+cells+"</tr>";
+  }).join("");
+  return '<div class="scroll"><table class="p">'+head+body+"</table></div>";
+}
+function legend(){
+  return '<div class="legend">'+SNAPS.map(function(s){
+    return '<span><i style="background:'+s.color+'"></i>'+esc(s.name)+"</span>";
+  }).join("")+"</div>";
 }
 function renderChart(rows){
-  var use=rows.filter(function(b){return delta(b)!=null;});
-  var max=Math.max.apply(null, use.map(function(b){return Math.abs(delta(b));}).concat([10]));
+  var use=rows.filter(function(b){return y5shift(b)!=null;});
+  var max=Math.max.apply(null, use.map(function(b){return Math.abs(y5shift(b));}).concat([10]));
   $("chart").innerHTML=use.map(function(b){
-    var v=delta(b);
+    var v=y5shift(b);
     var w=Math.abs(v)/max*50;
     var up=v>=0;
     var style=up?("left:50%;width:"+w+"%"):("right:50%;width:"+w+"%");
@@ -210,38 +302,27 @@ function renderChart(rows){
     return '<div class="barRow"><span>'+esc(b.code)+'</span><span class="bar"><i style="'+style+';background:'+col+'"></i></span><b>'+txt+'</b></div>';
   }).join("");
 }
-function cell(k,v,sub,cls){
-  return '<div class="'+(cls||"")+'"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="b">'+sub+'</div></div>';
-}
 function renderList(rows){
   $("list").innerHTML=rows.map(function(b){
     var left=remain(b.at);
     var dates=b.dates.map(function(d){
       var on=d===dayKey(b.at);
-      return '<span'+(on?' class="next"':'')+'>'+fmtDate(d)+(on?" · 下次":"")+'</span>';
+      return '<span'+(on?' class="next"':'')+'>'+fmtDate(d)+(on?" · 下次":"")+"</span>";
     }).join("");
-    var path;
-    if(b.m1==null){
-      path='<p class="meta">隱含路徑：未列。'+esc(b.src)+'</p>';
-    }else{
-      path='<div class="path">'+
-        cell("現時",pct(b.now),esc(b.nowLbl))+
-        cell("1週","未列","無公開收市","na")+
-        cell("1個月",pct(b.m1),bps(b.m1,b.now),bpsClass(b.m1,b.now))+
-        cell("3個月",pct(b.m3),bps(b.m3,b.now),bpsClass(b.m3,b.now))+
-        '</div><p class="meta">'+esc(b.src)+' 點子相對現時隔夜利率。1 週留空。</p>';
-    }
-    return '<article class="card"><div class="top"><div><div class="name">'+esc(b.name)+' <b>'+esc(b.code)+'</b></div><div class="en">'+esc(b.ccy+" · "+b.note)+'</div></div><div class="rate">'+esc(b.rate)+'</div></div>'+
+    var path=b.path
+      ? (legend()+spark(b)+table(b)+'<p class="meta">表內細字是今日減去該日的點子。'+esc(blurb(b))+" "+esc(b.src)+"</p>")
+      : ('<p class="meta">'+esc(b.src)+"</p>");
+    return '<article class="card"><div class="top"><div><div class="name">'+esc(b.name)+" <b>"+esc(b.code)+'</b></div><div class="en">'+esc(b.ccy+" · "+b.note)+'</div></div><div class="rate">'+esc(b.rate)+'</div></div>'+
       '<div class="when"><div><div class="k">下次議息</div><div class="d">'+fmtDate(b.at)+'</div><div class="sub">'+esc(b.clock)+'</div></div>'+
-      '<div class="count'+(left.hot?" hot":"")+'" data-at="'+esc(b.at)+'"><div class="k">倒數</div><div class="t">'+esc(left.text)+'</div></div></div>'+
+      '<div class="count'+(left.hot?" hot":"")+'" data-at="'+esc(b.at)+'"><div class="k">倒數</div><div class="t">'+esc(left.text)+"</div></div></div>"+
       path+
-      '<details><summary>議息日程</summary><div class="dates">'+dates+'</div></details></article>';
+      '<details><summary>議息日程</summary><div class="dates">'+dates+"</div></details></article>";
   }).join("");
 }
 function paint(){
   var rows=BANKS.slice().sort(function(a,b){
-    if(sortKey==="m3"){
-      var da=delta(a), db=delta(b);
+    if(sortKey==="q"){
+      var da=y5shift(a), db=y5shift(b);
       if(da==null&&db==null) return a.at<b.at?-1:1;
       if(da==null) return 1;
       if(db==null) return -1;
@@ -250,7 +331,7 @@ function paint(){
     return a.at<b.at?-1:(a.at>b.at?1:0);
   });
   var chartRows=BANKS.slice().sort(function(a,b){
-    var da=delta(a), db=delta(b);
+    var da=y5shift(a), db=y5shift(b);
     if(da==null) return 1;
     if(db==null) return -1;
     return db-da;
@@ -259,10 +340,9 @@ function paint(){
   renderList(rows);
 }
 function tick(){
-  var nodes=document.querySelectorAll(".count");
-  Array.prototype.forEach.call(nodes,function(el){
+  Array.prototype.forEach.call(document.querySelectorAll(".count"),function(el){
     var left=remain(el.getAttribute("data-at"));
-    el.classList.toggle("hot",left.hot);
+    el.classList.toggle("hot", left.hot);
     var t=el.querySelector(".t");
     if(t) t.textContent=left.text;
   });
@@ -275,6 +355,7 @@ document.getElementById("sorts").addEventListener("click",function(e){
 });
 paint();
 setInterval(tick,1000);
+
 </script>
 </body>
 </html>
