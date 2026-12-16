@@ -203,7 +203,12 @@ details.method div{color:var(--muted);font-size:13px;line-height:1.75;margin-top
 .trenddates{display:flex;justify-content:space-between;gap:8px;color:var(--faint);font-size:11px;font-variant-numeric:tabular-nums;margin-top:3px}
 .trendstats{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:11.5px;line-height:1.55;margin-top:5px;font-variant-numeric:tabular-nums}
 .trendstats b{color:var(--ink)}
-.lookup{border-color:var(--gold)}
+.elig form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.elig input{flex:1;min-width:180px;margin-top:0;font-size:17px;font-weight:700}
+.elig .primary{margin-top:0;min-height:46px;padding:10px 22px}
+.elig-row{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.elig-yes{color:var(--ok);font-weight:800}
+.elig-no{color:var(--warn);font-weight:800}
 .lookup form{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .lookup input{flex:1;min-width:180px;margin-top:0;font-size:17px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
 .lookup .primary{margin-top:0;min-height:46px;padding:10px 26px}
@@ -431,6 +436,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </div>
   </div>
   <nav class="shortcutbar" aria-label="快速前往">
+    <button type="button" class="shortcut" data-shortcut="eligiblePanel">名單查詢</button>
     <button type="button" class="shortcut" data-shortcut="suggestPanel">建議推薦</button>
     <button type="button" class="shortcut" data-shortcut="lookupPanel">即時查股</button>
     <button type="button" class="shortcut" data-shortcut="screener">候選池</button>
@@ -451,6 +457,16 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
   <button type="button" class="terms-cta" id="openTermsBtn">輸入 Issuer Terms／製作客戶圖 ›
     <small>取得 issuer 報價後輸入條款，即可生成 FCN／PBE 客戶圖，可下載圖片或截圖經 WhatsApp 發送給客戶</small>
   </button>
+
+  <section class="panel elig" id="eligiblePanel">
+    <h2>Eligible list 查詢</h2>
+    <p class="sub">輸入代號或名稱，查看是否在發行商 eligible list（458 隻：美股 206、港股 252）。<b>在名單上</b>是可作 underlying 的股票。<b>不在名單上</b>的，選股建議仍然可以出現。</p>
+    <form id="eligibleForm">
+      <input id="eligibleQ" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="例如 0700 / NVDA / 騰訊 / Apple" aria-label="查詢股票是否在 eligible list">
+      <button class="primary" type="submit">查詢</button>
+    </form>
+    <div id="eligibleOut" aria-live="polite"></div>
+  </section>
 
   <section class="panel suggest" id="suggestPanel">
     <h2>建議：單頭／Basket（程式自動組合）</h2>
@@ -3644,7 +3660,7 @@ if("IntersectionObserver" in window){
   var shortcutObserver=new IntersectionObserver(function(entries){
     entries.forEach(function(en){if(en.isIntersecting)setCurrentShortcut(en.target.id);});
   },{rootMargin:"-25% 0px -65% 0px"});
-  ["suggestPanel","lookupPanel","screener","basketPanel"].forEach(function(id){
+  ["eligiblePanel","suggestPanel","lookupPanel","screener","basketPanel"].forEach(function(id){
     var el=document.getElementById(id);
     if(el)shortcutObserver.observe(el);
   });
@@ -3796,6 +3812,67 @@ document.getElementById("alertForm").addEventListener("submit",function(e){
   document.getElementById("alertPrice").value="";
   renderAlerts();scheduleSave();
 });
+var ELIGIBLE=[["AAPL","U","蘋果公司","Apple Inc"],["ABBV","U","艾伯維公司","AbbVie Inc"],["ABNB","U","愛彼迎公司","Airbnb Inc"],["ABT","U","亞培","Abbott Laboratories"],["ACN","U","埃森哲有限公司","Accenture PLC"],["ADBE","U","奧多比系統公司","Adobe Inc"],["ADI","U","亞德諾公司","Analog Devices Inc"],["ADP","U","自動資料處理公司","Automatic Data Processing Inc"],["AEM","U","阿格尼科鷹礦業有限公司","Agnico Eagle Mines Ltd"],["AEP","U","美國電力公司","American Electric Power Co Inc"],["AMAT","U","應用材料","Applied Materials Inc"],["AMD","U","超微半導體公司","Advanced Micro Devices Inc"],["AMGN","U","安進公司","Amgen Inc"],["AMT","U","美國電塔","American Tower Corp"],["AMZN","U","亞馬遜公司","Amazon.com Inc"],["ANET","U","Arista網路公司","Arista Networks Inc"],["ARGX","U","Argenx公司","Argenx SE"],["ARM","U","安謀控股公開有限公司","ARM Holdings PLC"],["ASML","U","艾司摩爾控股公司","ASML Holding NV"],["ASX","U","日月光投資控股股份有限公司","ASE Technology Holding Co Ltd"],["AVGO","U","博通公司","Broadcom Inc"],["AXP","U","美國運通","American Express Co"],["AZN","U","阿斯特捷利康公開有限公司","AstraZeneca PLC"],["B","U","巴里克礦業公司","Barrick Mining Corp"],["BA","U","波音公司","Boeing Co/The"],["BABA","U","阿里巴巴集團控股有限公司","Alibaba Group Holding Ltd"],["BAC","U","美國銀行","Bank of America Corp"],["BAM","U","博楓資產管理有限公司","Brookfield Asset Management Ltd"],["BBVA","U","畢爾巴鄂比斯開銀行","Banco Bilbao Vizcaya Argentaria SA"],["BCS","U","巴克萊集團","Barclays PLC"],["BHP","U","必和必拓集團有限公司","BHP Group Ltd"],["BKNG","U","繽客控股公司","Booking Holdings Inc"],["BKR","U","貝克休斯公司","Baker Hughes Co"],["BLK","U","貝萊德公司","Blackrock Inc"],["BMO","U","滿地可銀行","Bank of Montreal"],["BMY","U","必治妥施貴寶公司","Bristol-Myers Squibb Co"],["BN","U","布魯克菲爾德公司","Brookfield Corp"],["BNS","U","加拿大豐業銀行","Bank of Nova Scotia/The"],["BNY","U","紐約梅隆銀行","Bank of New York Mellon Corp/The"],["BP","U","BP公開有限公司","BP PLC"],["BRK.B","U","波克夏海瑟威公司","Berkshire Hathaway Inc"],["BTI","U","英美菸草公開有限公司","British American Tobacco PLC"],["BUD","U","百威英博","Anheuser-Busch InBev SA/NV"],["C","U","花旗集團公司","Citigroup Inc"],["CAT","U","卡特彼勒公司","Caterpillar Inc"],["CDNS","U","Cadence設計系統公司","Cadence Design Systems Inc"],["CEG","U","星座能源公司","Constellation Energy Corp"],["CM","U","加拿大帝國商業銀行","Canadian Imperial Bank of Commerce"],["CMCSA","U","康卡斯特公司","Comcast Corp"],["CNI","U","加拿大國家鐵路公司","Canadian National Railway Co"],["CNQ","U","Canadian Natural Resources L","Canadian Natural Resources Ltd"],["COF","U","第一資本金融公司","Capital One Financial Corp"],["COP","U","康菲石油","ConocoPhillips"],["COST","U","好市多公司","Costco Wholesale Corp"],["CP","U","加拿大太平洋堪薩斯城有限公司","Canadian Pacific Kansas City Ltd"],["CRM","U","賽富時公司","Salesforce Inc"],["CRWD","U","Crowdstrike控股公司","Crowdstrike Holdings Inc"],["CSCO","U","思科","Cisco Systems Inc"],["CSX","U","CSX Corp","CSX Corp"],["CTAS","U","信達思公司","Cintas Corp"],["CVE","U","西諾沃斯能源公司","Cenovus Energy Inc"],["CVS","U","CVS保健公司","CVS Health Corp"],["CVX","U","雪佛龍公司","Chevron Corp"],["D","U","道明尼能源公司","Dominion Energy Inc"],["DAL","U","達美航空","Delta Air Lines Inc"],["DASH","U","DoorDash公司","DoorDash Inc"],["DB","U","德意志銀行","Deutsche Bank AG"],["DDOG","U","數據狗公司","Datadog Inc"],["DE","U","迪爾","Deere & Co"],["DELL","U","戴爾科技公司","Dell Technologies Inc"],["DHR","U","丹納赫集團","Danaher Corp"],["DIA","U","SPDR道瓊工業平均ETF信託","State Street SPDR Dow Jones Industrial Average ETF Trust"],["DIS","U","華特迪士尼公司","Walt Disney Co/The"],["DUK","U","杜克能源公司","Duke Energy Corp"],["EMR","U","艾默生電氣","Emerson Electric Co"],["ENB","U","恩橋公司","Enbridge Inc"],["EQNR","U","挪威國家石油公司","Equinor ASA"],["FANG","U","響尾蛇能源公司","Diamondback Energy Inc"],["FAST","U","快扣有限公司","Fastenal Co"],["FDX","U","聯邦快遞公司","FedEx Corp"],["FNV","U","弗蘭克-內華達公司","Franco-Nevada Corp"],["FTNT","U","防特網公司","Fortinet Inc"],["GD","U","通用動力公司","General Dynamics Corp"],["GE","U","奇異公司","General Electric Co"],["GEV","U","奇異維諾瓦公司","GE Vernova Inc"],["GILD","U","吉利德科學公司","Gilead Sciences Inc"],["GM","U","通用汽車公司","General Motors Co"],["GOOGL","U","Alphabet公司","Alphabet Inc"],["GS","U","高盛集團","Goldman Sachs Group Inc/The"],["GSK","U","葛蘭素史克公開有限公司","GSK PLC"],["HD","U","家得寶公司","Home Depot Inc/The"],["HON","U","漢威聯合國際公司","Honeywell International Inc"],["HSBC","U","匯豐控股有限公司","HSBC Holdings PLC"],["IBM","U","國際商業機器公司","International Business Machines Corp"],["IEF","U","iShares安碩7-10年公債ETF","iShares 7-10 Year Treasury Bond ETF"],["IEI","U","iShares安碩3-7年公債ETF","iShares 3-7 Year Treasury Bond ETF"],["IMO","U","Imperial Oil Ltd","Imperial Oil Ltd"],["ING","U","荷蘭國際集團","ING Groep NV"],["INTU","U","直覺公司","Intuit Inc"],["ISRG","U","直覺外科公司","Intuitive Surgical Inc"],["JNJ","U","嬌生公司","Johnson & Johnson"],["JPM","U","摩根大通銀行","JPMorgan Chase & Co"],["KLAC","U","科磊公司","KLA Corp"],["KO","U","可口可樂公司","Coca-Cola Co/The"],["LIN","U","林德公開有限公司","Linde PLC"],["LLY","U","禮來公司","Eli Lilly & Co"],["LMT","U","洛克希德馬丁","Lockheed Martin Corp"],["LOW","U","羅威公司","Lowe's Cos Inc"],["LRCX","U","科林研發股份有限公司","Lam Research Corp"],["LYG","U","勞埃德銀行集團","Lloyds Banking Group PLC"],["MA","U","萬事達卡","Mastercard Inc"],["MAR","U","萬豪國際集團(馬里蘭)","Marriott International Inc/MD"],["MCD","U","麥當勞公司","McDonald's Corp"],["MDLZ","U","億滋國際","Mondelez International Inc"],["MDT","U","美敦力公司","Medtronic PLC"],["MELI","U","美卡多公司","MercadoLibre Inc"],["META","U","Meta平台公司","Meta Platforms Inc"],["MFC","U","宏利金融","Manulife Financial Corp"],["MFG","U","瑞穗金融集團","Mizuho Financial Group Inc"],["MMM","U","3M","3M Co"],["MNST","U","怪獸飲料公司","Monster Beverage Corp"],["MO","U","高特利集團","Altria Group Inc"],["MPWR","U","芯源系統有限公司","Monolithic Power Systems Inc"],["MRK","U","默克藥廠","Merck & Co Inc"],["MS","U","摩根士丹利","Morgan Stanley"],["MSFT","U","微軟公司","Microsoft Corp"],["MT","U","安賽樂米塔爾","ArcelorMittal SA"],["MUFG","U","三菱UFJ金融集團公司","Mitsubishi UFJ Financial Group Inc"],["NEE","U","新紀元能源公司","NextEra Energy Inc"],["NFLX","U","網飛公司","Netflix Inc"],["NGG","U","國家電網公開有限公司","National Grid PLC"],["NKE","U","耐吉公司","NIKE Inc"],["NOK","U","諾基亞","Nokia Oyj"],["NOW","U","ServiceNow公司","ServiceNow Inc"],["NSC","U","諾福克南方公司","Norfolk Southern Corp"],["NTES","U","網易股份有限公司","NetEase Inc"],["NVDA","U","輝達公司","NVIDIA Corp"],["NVO","U","諾和諾德公司","Novo Nordisk A/S"],["NVS","U","諾華公司","Novartis AG"],["NWG","U","國民西敏集團公開有限公司","NatWest Group PLC"],["NXPI","U","恩智浦半導體股份有限公司","NXP Semiconductors NV"],["OEF","U","iShares安碩標普100 ETF","iShares S&P 100 ETF"],["ORCL","U","甲骨文公司","Oracle Corp"],["ORLY","U","奧賴利汽車公司","O'Reilly Automotive Inc"],["PANW","U","Palo Alto Networks Inc","Palo Alto Networks Inc"],["PCAR","U","帕卡公司","PACCAR Inc"],["PDD","U","拼多多控股公司","PDD Holdings Inc"],["PEP","U","百事可樂公司","PepsiCo Inc"],["PFE","U","輝瑞大藥廠股份有限公司","Pfizer Inc"],["PG","U","寶僑公司","Procter & Gamble Co/The"],["PLTR","U","帕蘭提爾科技公司","Palantir Technologies Inc"],["PM","U","菲利浦莫里斯國際公司","Philip Morris International Inc"],["QCOM","U","高通公司","QUALCOMM Inc"],["QQQ","U","景順QQQ ETF","Invesco QQQ Trust Series 1"],["RELX","U","勵訊公開有限公司","RELX PLC"],["RIO","U","力拓公開有限公司","Rio Tinto PLC"],["ROST","U","羅斯百貨公司","Ross Stores Inc"],["RTX","U","雷神科技公司","RTX Corp"],["RY","U","加拿大皇家銀行","Royal Bank of Canada"],["SAN","U","西班牙國際銀行","Banco Santander SA"],["SAP","U","思愛普","SAP SE"],["SBUX","U","星巴克","Starbucks Corp"],["SCHW","U","嘉信理財公司","Charles Schwab Corp/The"],["SHEL","U","殼牌公開有限公司","Shell PLC"],["SHOP","U","Shopify公司","Shopify Inc"],["SHW","U","薛文威廉公司","Sherwin-Williams Co/The"],["SHY","U","iShares安碩1-3年公債ETF","iShares 1-3 Year Treasury Bond ETF"],["SMFG","U","三井住友金融集團公司","Sumitomo Mitsui Financial Group Inc"],["SNPS","U","新思科技公司","Synopsys Inc"],["SNY","U","賽諾菲有限責任公司(法國)","Sanofi SA"],["SO","U","南方公司","Southern Co/The"],["SONY","U","索尼","Sony Group Corp"],["SPY","U","State Street SPDR標普500指數","State Street SPDR S&P 500 ETF Trust"],["SRE","U","桑普拉","Sempra"],["STX","U","希捷科技控股公開有限公司","Seagate Technology Holdings PLC"],["SU","U","森科能源公司","Suncor Energy Inc"],["T","U","AT&T公司","AT&T Inc"],["TAK","U","武田藥品有限公司","Takeda Pharmaceutical Co Ltd"],["TD","U","多倫多道明銀行","Toronto-Dominion Bank/The"],["TLH","U","iShares安碩10-20年期美國公債","iShares 10-20 Year Treasury Bond ETF"],["TLT","U","iShares安碩20年以上公債ETF","iShares 20+ Year Treasury Bond ETF"],["TM","U","豐田汽車公司","Toyota Motor Corp"],["TMO","U","賽默飛世爾科技有限公司","Thermo Fisher Scientific Inc"],["TMUS","U","T-Mobile美國公司","T-Mobile US Inc"],["TRP","U","TC能源公司","TC Energy Corp"],["TRV","U","旅行者保險公司","Travelers Cos Inc/The"],["TSLA","U","特斯拉公司","Tesla Inc"],["TSM","U","台灣積體電路製造股份有限公司","Taiwan Semiconductor Manufacturing Co Ltd"],["TTE","U","道達爾能源公司","TotalEnergies SE"],["TXN","U","德州儀器公司","Texas Instruments Inc"],["UBER","U","優步科技公司","Uber Technologies Inc"],["UBS","U","瑞銀集團公司","UBS Group AG"],["UL","U","聯合利華公開有限公司","Unilever PLC"],["UMC","U","聯華電子股份有限公司","United Microelectronics Corp"],["UNH","U","聯合健康集團公司","UnitedHealth Group Inc"],["UNP","U","聯合太平洋公司","Union Pacific Corp"],["UPS","U","聯合包裹服務公司","United Parcel Service Inc"],["USB","U","美國合眾銀行","US Bancorp"],["V","U","威士卡","Visa Inc"],["VOO","U","先鋒標普500ETF","Vanguard S&P 500 ETF"],["VRTX","U","福泰製藥公司","Vertex Pharmaceuticals Inc"],["VST","U","維斯達能源公司","Vistra Corp"],["VZ","U","威瑞森電信公司","Verizon Communications Inc"],["WFC","U","富國銀行","Wells Fargo & Co"],["WMT","U","沃爾瑪公司","Walmart Inc"],["XOM","U","埃克森美孚控股公司","ExxonMobil Holdings Corp"],["0001","H","長和","CKH HOLDINGS"],["0002","H","中電控股","CLP HOLDINGS"],["0003","H","香港中華煤氣","HK & CHINA GAS"],["0004","H","九龍倉集團","WHARF HOLDINGS"],["0005","H","匯豐控股","HSBC HOLDINGS"],["0006","H","電能實業","POWER ASSETS"],["0012","H","恒基地產","HENDERSON LAND"],["0016","H","新鴻基地產","SHK PPT"],["0020","H","商湯－Ｗ","SENSETIME-W"],["0027","H","銀河娛樂","GALAXY ENT"],["0038","H","第一拖拉機股份","FIRST TRACTOR"],["0066","H","港鐵公司","MTR CORPORATION"],["0083","H","信和置業","SINO LAND"],["0101","H","恒隆地產","HANG LUNG PPT"],["0107","H","四川成渝高速公路","SICHUAN EXPRESS"],["0135","H","昆侖能源","KUNLUN ENERGY"],["0151","H","中國旺旺","WANT WANT CHINA"],["0168","H","青島啤酒股份","TSINGTAO BREW"],["0175","H","吉利汽車","GEELY AUTO"],["0177","H","江蘇寧滬高速公路","JIANGSU EXPRESS"],["0187","H","京城機電股份","JINGCHENG MAC"],["0241","H","阿里健康","ALI HEALTH"],["0267","H","中信股份","CITIC"],["0285","H","比亞迪電子","BYD ELECTRONIC"],["0288","H","萬洲國際","WH GROUP"],["0291","H","華潤啤酒","CHINA RES BEER"],["0293","H","國泰航空","CATHAY PAC AIR"],["0300","H","美的集團","MIDEA GROUP"],["0316","H","東方海外國際","OOIL"],["0317","H","中船防務","COMEC"],["0322","H","康師傅控股","TINGYI"],["0323","H","馬鞍山鋼鐵股份","MAANSHAN IRON"],["0338","H","上海石油化工股份","SHANGHAI PECHEM"],["0347","H","鞍鋼股份","ANGANG STEEL"],["0358","H","江西銅業股份","JIANGXI COPPER"],["0386","H","中國石油化工股份","SINOPEC CORP"],["0388","H","香港交易所","HKEX"],["0390","H","中國中鐵","CHINA RAILWAY"],["0470","H","先導智能","WUXI LEAD"],["0501","H","豪威集團","OMNIVISION"],["0553","H","南京熊貓電子股份","NANJING PANDA"],["0564","H","中創智領","ZCZL"],["0598","H","中國外運","SINOTRANS"],["0638","H","廣和通","FIBOCOM"],["0669","H","創科實業","TECHTRONIC IND"],["0670","H","中國東方航空股份","CHINA EAST AIR"],["0688","H","中國海外發展","CHINA OVERSEAS"],["0699","H","均勝電子","JOYSON ELEC"],["0700","H","騰訊控股","TENCENT"],["0728","H","中國電信","CHINA TELECOM"],["0753","H","中國國航","AIR CHINA"],["0762","H","中國聯通","CHINA UNICOM"],["0763","H","中興通訊","ZTE"],["0823","H","領展房產基金","LINK REIT"],["0836","H","華潤電力","CHINA RES POWER"],["0857","H","中國石油股份","PETROCHINA"],["0868","H","信義玻璃","XINYI GLASS"],["0874","H","白雲山","BAIYUNSHAN PH"],["0883","H","中國海洋石油","CNOOC"],["0895","H","東江環保","DONGJIANG ENV"],["0902","H","華能國際電力股份","HUANENG POWER"],["0914","H","海螺水泥","CONCH CEMENT"],["0916","H","龍源電力","CHINA LONGYUAN"],["0921","H","海信家電","HISENSE HA"],["0939","H","建設銀行","CCB"],["0941","H","中國移動","CHINA MOBILE"],["0956","H","新天綠色能源","CHINA SUNTIEN"],["0968","H","信義光能","XINYI SOLAR"],["0981","H","中芯國際","SMIC"],["0991","H","大唐發電","DATANG POWER"],["0992","H","聯想集團","LENOVO GROUP"],["0995","H","安徽皖通高速公路","ANHUIEXPRESSWAY"],["0998","H","中信銀行","CITIC BANK"],["1024","H","快手－Ｗ","KUAISHOU-W"],["1033","H","中石化油服","SINOPEC SSC"],["1038","H","長江基建集團","CKI HOLDINGS"],["1044","H","恒安國際","HENGAN INT'L"],["1055","H","中國南方航空股份","CHINA SOUTH AIR"],["1057","H","浙江世寶","ZHEJIANG SHIBAO"],["1071","H","華電國際電力股份","HUADIAN POWER"],["1072","H","東方電氣","DONGFANG ELEC"],["1088","H","中國神華","CHINA SHENHUA"],["1093","H","石藥集團","CSPC PHARMA"],["1099","H","國藥控股","SINOPHARM"],["1108","H","凱盛新能","TRIUMPH NEW EN"],["1109","H","華潤置地","CHINA RES LAND"],["1113","H","長實集團","CK ASSET"],["1138","H","中遠海能","COSCO SHIP ENGY"],["1157","H","中聯重科","ZOOMLION"],["1171","H","兗礦能源","YANKUANG ENERGY"],["1177","H","中國生物製藥","SBP GROUP"],["1179","H","華住集團－Ｓ","HWORLD-S"],["1186","H","中國鐵建","CHINA RAIL CONS"],["1187","H","可孚醫療","COFOE MEDICAL"],["1208","H","五礦資源","MMG"],["1209","H","華潤萬象生活","CHINA RES MIXC"],["1211","H","比亞迪股份","BYD COMPANY"],["1276","H","恒瑞醫藥","HENGRUI PHARMA"],["1288","H","農業銀行","ABC"],["1299","H","友邦保險","AIA"],["1304","H","FORTIOR","FORTIOR"],["1308","H","海豐國際","SITC"],["1336","H","新華保險","NCI"],["1339","H","中國人民保險集團","PICC GROUP"],["1375","H","中州證券","CC SECURITIES"],["1378","H","中國宏橋","CHINAHONGQIAO"],["1385","H","上海復旦","SHANGHAI FUDAN"],["1398","H","工商銀行","ICBC"],["1513","H","麗珠醫藥","LIVZON PHARMA"],["1519","H","極兔速遞－Ｗ","J&T EXPRESS-W"],["1618","H","中國中冶","MCC"],["1658","H","郵儲銀行","PSBC"],["1698","H","騰訊音樂－ＳＷ","TME-SW"],["1766","H","中國中車","CRRC"],["1772","H","贛鋒鋰業","GANFENGLITHIUM"],["1776","H","廣發証券","GF SEC"],["1787","H","山東黃金","SD GOLD"],["1800","H","中國交通建設","CHINA COMM CONS"],["1801","H","信達生物","INNOVENT BIO"],["1810","H","小米集團－Ｗ","XIAOMI-W"],["1816","H","中廣核電力","CGN POWER"],["1818","H","招金礦業","ZHAOJIN MINING"],["1876","H","百威亞太","BUD APAC"],["1877","H","君實生物","JUNSHI BIO"],["1880","H","中國中免","CTG DUTY-FREE"],["1898","H","中煤能源","CHINA COAL"],["1913","H","普拉達","PRADA"],["1919","H","中遠海控","COSCO SHIP HOLD"],["1928","H","金沙中國有限公司","SANDS CHINA LTD"],["1929","H","周大福","CHOW TAI FOOK"],["1972","H","太古地產","SWIREPROPERTIES"],["1997","H","九龍倉置業","WHARF REIC"],["2015","H","理想汽車－Ｗ","LI AUTO-W"],["2016","H","浙商銀行","CZBANK"],["2020","H","安踏體育","ANTA SPORTS"],["2039","H","中集集團","CIMC"],["2050","H","三花智控","SANHUA"],["2057","H","中通快遞－Ｗ","ZTO EXPRESS-W"],["2068","H","中鋁國際","CHALIECO"],["2097","H","蜜雪集團","MIXUE GROUP"],["2208","H","金風科技","GOLDWIND"],["2218","H","安德利果汁","ANDRE JUICE"],["2238","H","廣汽集團","GAC GROUP"],["2268","H","藥明合聯","WUXI XDC"],["2269","H","藥明生物","WUXI BIO"],["2313","H","申洲國際","SHENZHOU INTL"],["2318","H","中國平安","PING AN"],["2319","H","蒙牛乳業","MENGNIU DAIRY"],["2328","H","中國財險","PICC P&C"],["2331","H","李寧","LI NING"],["2333","H","長城汽車","GWMOTOR"],["2338","H","濰柴動力","WEICHAI POWER"],["2359","H","藥明康德","WUXI APPTEC"],["2378","H","保誠","PRU"],["2382","H","舜宇光學科技","SUNNY OPTICAL"],["2388","H","中銀香港","BOC HONG KONG"],["2402","H","億華通","SINOHYTEC"],["2423","H","貝殼－Ｗ","BEKE-W"],["2475","H","立訊精密","LUXSHARE ICT"],["2493","H","邁威生物－Ｂ","MABWELL-B"],["2579","H","中偉新材","CNGR"],["2600","H","中國鋁業","CHALCO"],["2601","H","中國太保","CPIC"],["2603","H","吉宏股份","JIHONG CO"],["2607","H","上海醫藥","SH PHARMA"],["2611","H","國泰海通","GTHT"],["2618","H","京東物流","JD LOGISTICS"],["2628","H","中國人壽","CHINA LIFE"],["2638","H","港燈－ＳＳ","HKELECTRIC-SS"],["2648","H","安井食品","ANJOY FOOD"],["2688","H","新奧能源","ENN ENERGY"],["2691","H","南華期貨股份","NANHUA FUTURES"],["2701","H","國民技術","NSING TECH"],["2714","H","牧原股份","MUYUAN"],["2727","H","上海電氣","SH ELECTRIC"],["2800","H","盈富基金","TRACKER FUND"],["2822","H","南方Ａ５０","CSOP A50 ETF"],["2823","H","安碩Ａ５０","ISHARES A50"],["2828","H","恒生中國企業","HSCEI ETF"],["2840","H","ＳＰＤＲ金","SPDR GOLD TRT"],["2866","H","中遠海發","COSCO SHIP DEV"],["2883","H","中海油田服務","CHINA OILFIELD"],["2888","H","渣打集團","STANCHART"],["2899","H","紫金礦業","ZIJIN MINING"],["3033","H","南方恒生科技","CSOP HS TECH"],["3067","H","安碩恒生科技","ISHARESHSTECH"],["3188","H","華夏滬深三百","CAM CSI300"],["3268","H","美格智能","MEIG"],["3288","H","海天味業","HAITIAN FLAV"],["3328","H","交通銀行","BANKCOMM"],["3347","H","泰格醫藥","TIGERMED"],["3606","H","福耀玻璃","FUYAO GLASS"],["3618","H","重慶農村商業銀行","CQRC BANK"],["3678","H","弘業期貨","HOLLY FUTURES"],["3690","H","美團－Ｗ","MEITUAN-W"],["3692","H","翰森製藥","HANSOH PHARMA"],["3750","H","寧德時代","CATL"],["3759","H","康龍化成","PHARMARON"],["3808","H","中國重汽","SINOTRUK"],["3898","H","時代電氣","TIMES ELECTRIC"],["3908","H","中金公司","CICC"],["3958","H","東方證券","DFZQ"],["3968","H","招商銀行","CM BANK"],["3988","H","中國銀行","BANK OF CHINA"],["3993","H","洛陽鉬業","CMOC"],["3996","H","中國能源建設","CH ENERGY ENG"],["6030","H","中信証券","CITIC SEC"],["6031","H","三一重工","SANY HEAVY IND"],["6066","H","中信建投証券","CSC"],["6099","H","招商證券","CMSC"],["6127","H","昭衍新藥","JOINN"],["6160","H","百濟神州","BEONE MEDICINES"],["6178","H","光大證券","EB SECURITIES"],["6181","H","老鋪黃金","LAOPU GOLD"],["6185","H","康希諾生物","CANSINOBIO"],["6198","H","青島港","QINGDAO PORT"],["6613","H","藍思科技","LENS"],["6618","H","京東健康","JD HEALTH"],["6655","H","華新建材","HX BLDG MAT"],["6680","H","金力永磁","JLMAG"],["6690","H","海爾智家","HAIER SMARTHOME"],["6806","H","申萬宏源","SWHY"],["6818","H","中國光大銀行","CEB BANK"],["6821","H","凱萊英","ASYMCHEM"],["6823","H","香港電訊－ＳＳ","HKT-SS"],["6862","H","海底撈","HAIDILAO"],["6865","H","福萊特玻璃","FLAT GLASS"],["6881","H","中國銀河","CGS"],["6886","H","HTSC","HTSC"],["6936","H","順豐控股","SF HOLDING"],["6969","H","思摩爾國際","SMOORE INTL"],["9611","H","龍旗科技","LONGCHEER"],["9618","H","京東集團－ＳＷ","JD-SW"],["9626","H","嗶哩嗶哩－Ｗ","BILIBILI-W"],["9633","H","農夫山泉","NONGFU SPRING"],["9660","H","地平線機器人－Ｗ","HORIZONROBOT-W"],["9696","H","天齊鋰業","TIANQI LITHIUM"],["9866","H","蔚來－ＳＷ","NIO-SW"],["9868","H","小鵬集團－Ｗ","XPENG-W"],["9888","H","百度集團－ＳＷ","BIDU-SW"],["9901","H","新東方－Ｓ","NEW ORIENTAL-S"],["9926","H","康方生物","AKESO"],["9927","H","賽力斯","SERES"],["9961","H","攜程集團－Ｓ","TRIP.COM-S"],["9973","H","奇瑞汽車","CHERY AUTO"],["9980","H","東鵬飲料","EASTROC"],["9981","H","沃爾核材","WOER"],["9987","H","百勝中國","YUM CHINA"],["9988","H","阿里巴巴－Ｗ","BABA-W"],["9992","H","泡泡瑪特","POP MART"],["9995","H","榮昌生物","REMEGEN"],["9999","H","網易","NTES"]];
+
+var ELIGIBLE_BY={};
+ELIGIBLE.forEach(function(r){ELIGIBLE_BY[r[1]+":"+r[0]]=r;});
+function parseEligibleQuery(raw){
+  var v=String(raw||"").trim();
+  if(!v)return null;
+  var hint=null;
+  if(/(\.HK|\bHK\b)/i.test(v))hint="H";
+  if(/(\.US|\bUS\b)/i.test(v))hint="U";
+  var core=v.replace(/equity/ig,"").replace(/(\.HK|\.US|\bHK\b|\bUS\b)/ig,"").trim();
+  if(/[\u3400-\u9fff]/.test(core))return {kind:"name",text:v.toLowerCase()};
+  var compact=core.toUpperCase().replace(/[\s\-]/g,"").replace(/\//g,".");
+  if(/^\d+$/.test(compact)){
+    var n=String(parseInt(compact,10));
+    while(n.length<4)n="0"+n;
+    return {kind:"code",market:hint||"H",code:n};
+  }
+  if(/^[A-Z][A-Z0-9.]{0,9}$/.test(compact)&&compact.indexOf(" ") < 0&&core.indexOf(" ")<0)
+    return {kind:"code",market:hint||"U",code:compact};
+  return {kind:"name",text:v.toLowerCase()};
+}
+function eligibleNameHits(text){
+  var hits=[];
+  ELIGIBLE.forEach(function(r){
+    if(hits.length>=12)return;
+    var blob=(r[2]+" "+r[3]+" "+r[0]).toLowerCase();
+    if(blob.indexOf(text)>=0)hits.push(r);
+  });
+  return hits;
+}
+function eligibleCard(r){
+  return '<div class="elig-row"><div class="elig-yes">在 eligible list</div>'+
+    '<div style="font-weight:800;font-size:18px;margin-top:4px">'+esc(r[2])+'</div>'+
+    '<div class="cd">'+esc(r[0])+' · '+esc(r[3])+' · '+(r[1]==="H"?"港股":"美股")+'</div></div>';
+}
+function renderEligible(){
+  var box=document.getElementById("eligibleOut");
+  var raw=document.getElementById("eligibleQ").value;
+  var q=parseEligibleQuery(raw);
+  if(!q){box.innerHTML='<p class="note">輸入代號或名稱，例如 0700、NVDA、騰訊、Apple。</p>';return;}
+  if(q.kind==="code"){
+    var hit=ELIGIBLE_BY[q.market+":"+q.code];
+    if(!hit&&!q.market){}
+    if(hit){box.innerHTML=eligibleCard(hit);return;}
+    var named=eligibleNameHits(String(raw||"").trim().toLowerCase());
+    if(named.length){box.innerHTML=named.map(eligibleCard).join("");return;}
+    box.innerHTML='<div class="elig-row"><div class="elig-no">不在 eligible list</div>'+
+      '<div style="font-weight:800;font-size:18px;margin-top:4px">'+esc(q.code)+'</div>'+
+      '<div class="cd">'+(q.market==="H"?"港股":"美股")+'</div>'+
+      '<p class="note">這隻不在發行商名單。選股建議仍然可以出現。</p></div>';
+    return;
+  }
+  var hits=eligibleNameHits(q.text);
+  if(!hits.length){
+    box.innerHTML='<div class="elig-row"><div class="elig-no">找不到</div>'+
+      '<p class="note">沒有名稱包含「'+esc(raw.trim())+'」。可改用代號再查。不在名單的股票，選股建議仍然可以出現。</p></div>';
+    return;
+  }
+  box.innerHTML=hits.map(eligibleCard).join("")+(hits.length>=12?'<p class="note">只顯示首 12 個，請輸入更完整的名稱或代號。</p>':"");
+}
 document.getElementById("lookupForm").addEventListener("submit",function(e){
   e.preventDefault();
   if(lookupLoading)return;
@@ -3943,7 +4020,10 @@ window.addEventListener("resize",function(){
   fitEliInputs();
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(function(){renderDetail();renderPreview();},200);
-});fitEliInputs();
+});document.getElementById("eligibleForm").addEventListener("submit",function(e){e.preventDefault();renderEligible();});
+document.getElementById("eligibleQ").addEventListener("input",renderEligible);
+renderEligible();
+fitEliInputs();
 initDailyUpdate();
 </script>
 
