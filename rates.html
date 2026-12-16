@@ -128,11 +128,21 @@ function esc(s){
 }
 function fmtDate(iso){
   var p=iso.split("-");
-  return p[1]+"月"+Number(p[2])+"日";
+  return Number(p[1])+"月"+Number(p[2])+"日";
+}
+function hkDay(d){
+  try{
+    return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hong_Kong",year:"numeric",month:"2-digit",day:"2-digit"}).format(d||new Date());
+  }catch(e){
+    var n=d||new Date();
+    function z(x){return (x<10?"0":"")+x;}
+    return n.getFullYear()+"-"+z(n.getMonth()+1)+"-"+z(n.getDate());
+  }
 }
 function when(iso){
-  var t=new Date(iso+"T00:00:00+08:00"), now=new Date();
-  var d=Math.round((t-now)/86400000);
+  var today=hkDay();
+  var a=iso.split("-").map(Number), b=today.split("-").map(Number);
+  var d=Math.round((Date.UTC(a[0],a[1]-1,a[2])-Date.UTC(b[0],b[1]-1,b[2]))/86400000);
   if(d<0) return "已過";
   if(d===0) return "今日";
   if(d===1) return "明日";
