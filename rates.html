@@ -68,6 +68,8 @@ table.scan td:first-child{text-align:left}
 table.scan td:first-child b{display:block;font-size:15px;line-height:1.2}
 table.scan td:first-child span{display:block;margin-top:2px;color:var(--dim);font-size:11px;font-weight:700}
 table.scan td.now{font-weight:800;font-size:13px;text-align:right;padding-right:8px}
+table.scan td.up{color:var(--up);font-weight:800}
+table.scan td.dn{color:var(--down);font-weight:800}
 table.scan td.span{text-align:left;color:var(--dim);font-size:12.5px;font-weight:700;padding-left:8px}
 table.scan td.na{color:var(--dim);font-weight:800}
 .tag{display:inline-block;min-width:22px;border-radius:6px;padding:1px 5px;font-size:13px;font-weight:800;margin-right:3px}
@@ -121,15 +123,11 @@ table.p .sub{display:block;font-weight:700;margin-top:1px}
 <body>
 <div class="wrap">
 <h1>央行利率<span>POLICY RATES</span></h1>
-<p class="note">同一條隔夜指數掉期路徑，疊住四個日子：現時、約一週前、約一個月前、約三個月前。用來睇同事關心的路徑點樣移動，不是未來 1 週或 3 個月的遠期利率，亦不是預測。數字為收市快照，不是即時報價。</p>
-<div class="chips" id="sorts">
-<button type="button" class="on" data-sort="date">按議息日</button>
-<button type="button" data-sort="q">按一年方向</button>
-</div>
+<p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期是隔夜掉期的水平，不是該次會議的投票結果。沒有短端報價就留空。</p>
 <div class="chart">
 <h2>主流貨幣</h2>
 <div id="chart"></div>
-<p class="note">「加」是高過現時政策利率 10 點或以上，「減」是低 10 點或以上，其餘是「平」。數字是點子，不是該次會議的概率。下面五張路徑圖只得美元、歐元、英鎊、日圓、加元：日期都是 12月15日、12月8日、11月13日、9月15日，期限都是 2 年、5 年、10 年，左邊是利率。澳元、紐元、瑞郎、人民幣、港元沒有這四日的同一套曲線，所以沒有圖。</p>
+<p class="note">今年底指 2026 年 12 月 31 日。英鎊、歐元、日圓的下次會議就在本週，所以兩格相同。美元、加元下次會議在 1 月，今年底用 1 個月掉期。澳元、紐元、瑞郎今年內沒有會議，今年底仍是現價。數字為 12月15日前後的收市快照。</p>
 </div>
 <div id="list"></div>
 <p class="note">只供溝通參考，並不構成投資建議或買賣要約。正式利率及議息時間以央行為準。英鎊曲線：<a class="ext" href="https://www.bankofengland.co.uk/statistics/yield-curves" target="_blank" rel="noopener noreferrer">英倫銀行</a>。其餘有路徑的貨幣：<a class="ext" href="https://www.checkmyswap.com/" target="_blank" rel="noopener noreferrer">DTCC／Eurex 掉期成交公開彙編</a>，短端方向用 12月15日同業中間價。港元基本利率見<a class="ext" href="https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261210-3/" target="_blank" rel="noopener noreferrer">金管局 12月10日新聞稿</a>。</p>
@@ -151,44 +149,46 @@ var BANKS=[
   at:"2026-12-17T12:00:00Z",clock:"英國時間 12:00，香港 20:00",
   dates:["2026-12-17","2027-02-04","2027-03-18","2027-04-29","2027-06-17","2027-07-29","2027-09-16","2027-11-04","2027-12-16"],
   tenors:["2Y","5Y","10Y"], curve:"GBP",
-  fwd:{next:15.0,m6:34.0,y1:48.4},
+  fwd:{next:4.15,year:4.15,base:4},
   src:"圖與其他四種貨幣同一來源、同一四日、同一期限。上方下次、半年、一年仍用英倫銀行 12月14日短端曲線。"},
  {id:"ECB",name:"歐洲央行",code:"ECB",ccy:"EUR",ccyName:"歐元",rate:"2.50%",note:"存款機制利率",
   at:"2026-12-17T12:15:00Z",clock:"歐洲中部時間 13:15，香港 20:15",
   dates:["2026-12-17","2027-02-04","2027-03-18","2027-04-29","2027-06-10","2027-07-22","2027-09-09","2027-10-28","2027-12-16"],
   tenors:["2Y","5Y","10Y"], curve:"EUR",
-  fwd:{next:15.0,m6:30.0,y1:39.0},
+  fwd:{next:2.65,year:2.65,base:2.5},
   src:"€STR OIS，四個日期都來自 DTCC 掉期成交公開彙編。"},
  {id:"BOJ",name:"日本央行",code:"BoJ",ccy:"JPY",ccyName:"日圓",rate:"1.25%",note:"政策利率",
   at:"2026-12-18T03:00:00Z",clock:"倒數至日本時間正午，香港 11:00。正式時間以當日公布為準",
   dates:["2026-12-18","2027-01-22","2027-03-18","2027-04-28","2027-06-11","2027-07-22","2027-09-22","2027-10-29","2027-12-17"],
   tenors:["2Y","5Y","10Y"], curve:"JPY",
-  fwd:{next:19.0,m6:33.0,y1:45.0},
+  fwd:{next:1.44,year:1.44,base:1.25},
   src:"TONA OIS，四個日期都來自 DTCC 或 Eurex 的掉期成交公開彙編。決定日為 12月18日。"},
  {id:"FED",name:"聯儲局",code:"Fed",ccy:"USD",ccyName:"美元",rate:"4.00\u20134.25%",note:"聯邦基金目標區間",
   at:"2027-01-27T19:00:00Z",clock:"美國東岸時間 14:00，香港時間 1月28日 03:00",
   dates:["2027-01-27","2027-03-17","2027-04-28","2027-06-09","2027-07-28","2027-09-15","2027-11-17"],
   tenors:["2Y","5Y","10Y"], curve:"USD",
-  fwd:{next:18.5,m6:null,y1:35.5},
+  fwd:{next:4.31,year:4.19,base:4.125},
   src:"SOFR OIS，四個日期都來自 DTCC 掉期成交公開彙編。1 年水平或與彭博中間價有差，移動方向仍可對照。"},
  {id:"BOC",name:"加拿大央行",code:"BoC",ccy:"CAD",ccyName:"加元",rate:"2.75%",note:"隔夜目標利率",
   at:"2027-01-27T14:45:00Z",clock:"加拿大東岸時間 09:45，香港 22:45",
   dates:["2027-01-27","2027-03-03","2027-04-28","2027-06-02","2027-07-21","2027-09-08","2027-10-27","2027-12-08"],
   tenors:["2Y","5Y","10Y"], curve:"CAD",
-  fwd:{next:5.0,m6:null,y1:22.0},
+  fwd:{next:2.80,year:2.76,base:2.75},
   src:"CORRA OIS。舊日期沒有完整的 1 年成交，所以路徑由 2 年開始。四個日期同一來源。"},
  {id:"RBA",name:"澳洲央行",code:"RBA",ccy:"AUD",ccyName:"澳元",rate:"4.85%",note:"現金利率目標",
   at:"2027-02-09T03:30:00Z",clock:"悉尼時間 14:30，香港 11:30",
   dates:["2027-02-09","2027-03-23","2027-05-04","2027-06-22","2027-08-10","2027-09-28","2027-11-02","2027-12-14"],
+  fwd:{next:null,year:4.85,base:4.85},
   src:"未有與其他貨幣同一套公開短端，所以表上不列方向，只列現金利率及議息日。"},
  {id:"RBNZ",name:"紐西蘭央行",code:"RBNZ",ccy:"NZD",ccyName:"紐元",rate:"3.00%",note:"官方現金利率",
   at:"2027-02-10T01:00:00Z",clock:"惠靈頓時間 14:00，香港 09:00",
   dates:["2027-02-10","2027-03-17","2027-05-05","2027-06-16","2027-08-04","2027-09-15","2027-10-27","2027-12-08"],
+  fwd:{next:null,year:3,base:3},
   src:"2026-12-09 加 25 點子至 3.00%。未有同一套公開短端，所以不列方向。"},
  {id:"SNB",name:"瑞士央行",code:"SNB",ccy:"CHF",ccyName:"瑞郎",rate:"0.00%",note:"政策利率",
   at:"2027-03-18T08:30:00Z",clock:"蘇黎世時間 09:30，香港 16:30",
   dates:["2027-03-18","2027-06-24","2027-09-23","2027-12-16"],
-  fwd:{next:null,m6:null,y1:11.0},
+  fwd:{next:null,year:0,base:0},
   src:"2026-12-10 維持 0.00%。一年 SARON 掉期 0.11%（12月15日）減政策利率為 +11 點。同一頁沒有下次及 6 個月報價。"},
  {id:"PBOC",name:"人民銀行",code:"PBOC",ccy:"CNY",ccyName:"人民幣",rate:"3.00%",note:"1 年期 LPR",
   at:"2026-12-21T01:15:00Z",clock:"北京時間 09:15，香港 09:15。20 日是星期日，順延",
@@ -332,15 +332,14 @@ function legend(){
   }).join("")+"</div>";
 }
 var SHOW=["USD","EUR","GBP","AUD","NZD","JPY","CHF","CAD","CNY","HKD"];
-function tone(v){
-  if(v>=10) return {w:"加",cls:"up"};
-  if(v<=-10) return {w:"減",cls:"dn"};
-  return {w:"平",cls:"flat"};
-}
-function tag(v){
-  var t=tone(v);
-  var txt=(v>0?"+":"")+v.toFixed(1);
-  return '<span class="tag '+t.cls+'">'+t.w+'</span><span class="n">'+txt+'</span>';
+function cellRate(v, base){
+  if(v==null) return '<td class="na">—</td>';
+  var cls="";
+  if(base!=null){
+    if(v>base+0.045) cls="up";
+    else if(v<base-0.045) cls="dn";
+  }
+  return '<td class="'+cls+'">'+v.toFixed(2)+"%</td>";
 }
 function renderChart(){
   var by={};
@@ -350,16 +349,13 @@ function renderChart(){
     if(!b) return "";
     var when=b.noMeet?"無獨立議息":fmtDate(b.at);
     var cells;
-    if(b.follow) cells='<td class="span" colspan="3">'+esc(b.follow)+"</td>";
-    else if(b.lpr) cells='<td class="span" colspan="3">貸款報價，不是隔夜利率</td>';
-    else if(!b.fwd) cells='<td class="span" colspan="3">未有同一套短端</td>';
-    else cells=["next","m6","y1"].map(function(k){
-      var v=b.fwd[k];
-      return v==null?'<td class="na">—</td>':"<td>"+tag(v)+"</td>";
-    }).join("");
+    if(b.follow) cells='<td class="span" colspan="2">'+esc(b.follow)+"</td>";
+    else if(b.lpr) cells='<td class="na">—</td><td class="na">—</td>';
+    else if(!b.fwd) cells='<td class="na">—</td><td class="na">—</td>';
+    else cells=cellRate(b.fwd.next,b.fwd.base)+cellRate(b.fwd.year,b.fwd.base);
     return "<tr><td><b>"+esc(b.ccyName)+"</b><span>"+esc(b.ccy+" · "+when)+"</span></td><td class=\"now\">"+esc(b.rate)+"</td>"+cells+"</tr>";
   }).join("");
-  $("chart").innerHTML='<table class="scan"><thead><tr><th>貨幣</th><th>現時</th><th>下次</th><th>半年</th><th>一年</th></tr></thead><tbody>'+body+"</tbody></table>";
+  $("chart").innerHTML='<table class="scan"><thead><tr><th>貨幣</th><th>現在</th><th>下次預期</th><th>今年底</th></tr></thead><tbody>'+body+"</tbody></table>";
 }
 function renderList(rows){
   $("list").innerHTML=rows.map(function(b){
@@ -367,12 +363,9 @@ function renderList(rows){
       var on=!b.noMeet&&d===dayKey(b.at);
       return '<span'+(on?' class="next"':'')+'>'+fmtDate(d)+(on?" · 下次":"")+"</span>";
     }).join("");
-    var path=b.path
-      ? (legend()+spark(b)+table(b)+'<p class="meta">表內細字是畫面上兩個利率相減，單位是點子。'+esc(blurb(b))+" "+esc(b.src)+"</p>")
-      : ('<p class="meta">'+esc(b.src)+"</p>");
     var when=b.noMeet?"":'<div class="when"><div><div class="k">'+(b.lpr?"下次報價":"下次議息")+'</div><div class="d">'+fmtDate(b.at)+'</div><div class="sub">'+esc(b.clock)+'</div></div><div class="count'+(remain(b.at).hot?" hot":"")+'" data-at="'+esc(b.at)+'"><div class="k">倒數</div><div class="t">'+esc(remain(b.at).text)+"</div></div></div>";
     var cal=dates?'<details><summary>'+(b.lpr?"報價日":"議息日程")+'</summary><div class="dates">'+dates+"</div></details>":"";
-    return '<article class="card"><div class="top"><div><div class="name">'+esc(b.name)+" <b>"+esc(b.code)+'</b></div><div class="en">'+esc(b.ccy+" · "+b.note)+'</div></div><div class="rate">'+esc(b.rate)+'</div></div>'+when+path+cal+"</article>";
+    return '<article class="card"><div class="top"><div><div class="name">'+esc(b.name)+" <b>"+esc(b.code)+'</b></div><div class="en">'+esc(b.ccy+" · "+b.note)+'</div></div><div class="rate">'+esc(b.rate)+'</div></div>'+when+cal+"</article>";
   }).join("");
 }
 function byDate(a,b){
@@ -382,16 +375,7 @@ function byDate(a,b){
   return a.at<b.at?-1:(a.at>b.at?1:0);
 }
 function paint(){
-  var rows=BANKS.slice().sort(function(a,b){
-    if(sortKey==="q"){
-      var da=y1shift(a), db=y1shift(b);
-      if(da==null&&db==null) return byDate(a,b);
-      if(da==null) return 1;
-      if(db==null) return -1;
-      return db-da;
-    }
-    return byDate(a,b);
-  });
+  var rows=BANKS.slice().sort(byDate);
   renderChart();
   renderList(rows);
 }
@@ -403,12 +387,6 @@ function tick(){
     if(t) t.textContent=left.text;
   });
 }
-document.getElementById("sorts").addEventListener("click",function(e){
-  var btn=e.target.closest("button"); if(!btn) return;
-  sortKey=btn.getAttribute("data-sort");
-  Array.prototype.forEach.call(document.querySelectorAll("#sorts button"),function(el){el.classList.toggle("on",el===btn);});
-  paint();
-});
 paint();
 setInterval(tick,1000);
 
