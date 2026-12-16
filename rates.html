@@ -118,7 +118,14 @@ var BANKS=[
 ];
 var sortKey="date";
 function $(id){return document.getElementById(id);}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&","<":"<",">":">",'"':"""}[c];});}
+function esc(s){
+  return String(s).replace(/[&<>"]/g,function(c){
+    if(c==="&") return "&"+"amp;";
+    if(c==="<") return "&"+"lt;";
+    if(c===">") return "&"+"gt;";
+    return "&"+"quot;";
+  });
+}
 function fmtDate(iso){
   var p=iso.split("-");
   return p[1]+"月"+Number(p[2])+"日";
