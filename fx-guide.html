@@ -1351,10 +1351,10 @@ function titleBlock(x){
 
 /* 新聞看好／看淡：只睇標題（及未能從標題判斷時先用譯文），
    按升跌用詞、貨幣對方向、央行加息／減息自動分類，不是機構觀點。 */
-var BULL_WORD = /升值|走強|走高|上漲|反彈|看漲|看好|偏強|強勢|多頭|突破|飆升|攀升|創新高|上揚|回升|rises?|rose|gains?|gained|surges?|surged|rall(?:y|ies|ied)|strengthens?|strengthened|bullish|soars?|soared|rebounds?|rebounded|advances?|advanced|climbs?|climbed|higher|upside|outperforms?/i;
-var BEAR_WORD = /貶值|走弱|走低|下跌|下挫|看跌|看淡|偏弱|弱勢|空頭|跌破|創新低|承壓|下滑|回落|falls?|fell|drops?|dropped|declines?|declined|weakens?|weakened|bearish|slides?|slid|tumbles?|tumbled|slumps?|slumped|lower|downside|underperforms?|sell-?off/i;
-var HAWK_WORD = /加息|升息|hawkish|rate hike|hikes rates|raises rates|tighten/i;
-var DOVE_WORD = /減息|降息|dovish|rate cut|cuts rates|easing|放寬/i;
+var BULL_WORD = /升值|走強|走强|走高|上漲|上涨|反彈|反弹|看漲|看涨|看好|偏強|偏强|強勢|强势|多頭|多头|突破|飆升|飙升|攀升|創新高|创新高|上揚|上扬|回升|rises?|rose|gains?|gained|surges?|surged|rall(?:y|ies|ied)|strengthens?|strengthened|bullish|soars?|soared|rebounds?|rebounded|advances?|advanced|climbs?|climbed|higher|upside|outperforms?/i;
+var BEAR_WORD = /貶值|贬值|走弱|走低|下跌|下挫|看跌|看淡|偏弱|弱勢|弱势|跌破|創新低|创新低|承壓|承压|下滑|回落|falls?|fell|drops?|dropped|declines?|declined|weakens?|weakened|bearish|slides?|slid|tumbles?|tumbled|slumps?|slumped|lower|downside|underperforms?|sell-?off/i;
+var HAWK_WORD = /加息|升息|hawkish|rate hike|hikes rates|raises rates|\bhikes?\b|tighten/i;
+var DOVE_WORD = /減息|减息|降息|dovish|rate cut|cuts rates|easing|放寬|放宽/i;
 var CB_WORD = {
   USD:/Federal Reserve|\bFed\b|FOMC|Powell|聯儲局|聯準會|美聯儲/i,
   EUR:/ECB|European Central Bank|Lagarde|歐洲央行/i,
@@ -1416,9 +1416,9 @@ function absorbStance(scores, blob){
       if(HAWK_WORD.test(sent)) scores[c]+=2;
       if(DOVE_WORD.test(sent)) scores[c]-=2;
     });
-    if(/削減空頭|削减空头|減少空頭|cut(?:ting|s)? short|cover(?:ing|ed)? shorts/i.test(sent))
+    if(/削[減减][^。！？!?]{0,12}空[頭头]|減少空[頭头]|cut(?:ting|s)?\s+short|cover(?:ing|ed)?\s+shorts/i.test(sent))
       mentioned.forEach(function(c){ scores[c]+=1; });
-    if(/增加空頭|增持空头|build(?:ing|s)? short/i.test(sent))
+    if(/增[加持][^。！？!?]{0,8}空[頭头]|build(?:ing|s)?\s+short/i.test(sent))
       mentioned.forEach(function(c){ scores[c]-=1; });
   });
 }
