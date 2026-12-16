@@ -633,20 +633,6 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </div>
   </div>
 
-  <section class="panel">
-    <h2>ELI 距離預覽</h2>
-    <p class="sub">可手動輸入 Initial Spot 及百分比試算距離。現價採用上方所選股票的最新收市價。</p>
-    <form id="eliForm">
-      <div class="row" id="eliInputs" style="grid-template-columns:repeat(4,1fr)">
-        <label>Initial Spot<input id="eliInitial" type="number" step="any" min="0"></label>
-        <label>KO %<input id="eliKo" type="number" step="any" value="105"></label>
-        <label>Strike %<input id="eliStrike" type="number" step="any" value="85"></label>
-        <label>KI %（如沒有請留空）<input id="eliKi" type="number" step="any" placeholder="例如 70"></label>
-      </div>
-    </form>
-    <div class="eli-grid" id="eliOut"></div>
-  </section>
-
   <div class="layout" style="margin-top:16px">
     <section class="panel" style="margin-top:0">
       <h2>自行加入的股票</h2>
@@ -1800,9 +1786,6 @@ function renderDetail(){
   document.querySelectorAll("[data-range]").forEach(function(b){
     b.addEventListener("click",function(){chartRange=+b.dataset.range;renderDetail();scheduleSave();});
   });
-  var init=document.getElementById("eliInitial");
-  if(!init.dataset.touched)init.value=s.price;
-  renderEli();
 }
 
 /* ---- 即時查看新股票／自行加入的股票 ---- */
@@ -1918,7 +1901,6 @@ function addPreviewTo(target){
     if(idx>=0)basket.splice(idx,1);else basket.push(s.code);
   }
   selectedCode=s.code;
-  document.getElementById("eliInitial").dataset.touched="";
   renderAll();
   setLookupMsg(esc(s.name)+"（"+esc(s.code)+"）已"+(target==="pool"?"加入候選池，標示「自行加入」":target==="watch"?(stocks.some(function(x){return x.code===s.code;})?"加入自選，標示「自行加入」":"移出自選"):(basket.indexOf(s.code)>=0?"加入 Basket，標示「自行加入」":"移出 Basket"))+"。已自動儲存於本機裝置，重新整理或重新開啟後仍會保留。","ok");
 }
@@ -3420,12 +3402,8 @@ function collectTermsState(){
     })};
 }
 function collectPrefs(){
-  function val(id){var el=document.getElementById(id);return el?el.value:"";}
-  var init=document.getElementById("eliInitial");
   return{poolMode:poolMode,poolFilter:poolFilter,poolSort:poolSort,filter:filter,
-    sorted:sorted,selectedCode:selectedCode,chartRange:chartRange,previewRange:previewRange,
-    eli:{initial:val("eliInitial"),ko:val("eliKo"),strike:val("eliStrike"),ki:val("eliKi"),
-      touched:init&&init.dataset.touched?"1":""}};
+    sorted:sorted,selectedCode:selectedCode,chartRange:chartRange,previewRange:previewRange};
 }
 function collectState(){
   var customs=[],seen={};
@@ -3580,13 +3558,6 @@ function applyRestoredUI(){
     document.getElementById("slotCode"+i).value=pendingSlotCodeInputs[i]||"";
     updateSlotBtn(i);
   }
-  if(pendingEli){
-    if(pendingEli.initial!=null)document.getElementById("eliInitial").value=pendingEli.initial;
-    if(pendingEli.ko!=null)document.getElementById("eliKo").value=pendingEli.ko;
-    if(pendingEli.strike!=null)document.getElementById("eliStrike").value=pendingEli.strike;
-    if(pendingEli.ki!=null)document.getElementById("eliKi").value=pendingEli.ki;
-    document.getElementById("eliInitial").dataset.touched=pendingEli.touched||"";
-  }
   renderTermsPreview();
 }
 function applyImportedExtras(d){
@@ -3630,26 +3601,6 @@ function renderAlerts(){
   el.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",function(){alerts.splice(+b.dataset.del,1);renderAlerts();scheduleSave();});});
 }
 
-/* ---- ELI 距離 ---- */
-function renderEli(){
-  var s=find(selectedCode);if(!s)return;
-  var initial=parseFloat(document.getElementById("eliInitial").value);
-  var ko=parseFloat(document.getElementById("eliKo").value);
-  var strike=parseFloat(document.getElementById("eliStrike").value);
-  var ki=parseFloat(document.getElementById("eliKi").value);
-  var out=document.getElementById("eliOut");
-  if(!initial||initial<=0){out.innerHTML='<p class="note">輸入 Initial Spot 便會即時計算距離。</p>';return;}
-  function level(label,pct,klass,hitText,waitText){
-    if(!pct||pct<=0)return '<div class="level '+klass+'"><div class="k">'+label+'</div><div class="v">—</div><div class="d">未設定</div></div>';
-    var lv=initial*pct/100,dist=(lv-s.price)/s.price*100;
-    var hit=label==="KO"?s.price>=lv:s.price<=lv;
-    return '<div class="level '+klass+'"><div class="k">'+label+'（'+pct+'%）</div><div class="v">'+fmt(lv,4)+'</div>'+
-      '<div class="d">現價 '+fmt(s.price)+'，距離 '+sign(dist)+'%<br><b>'+(hit?hitText:waitText)+'</b></div></div>';
-  }
-  out.innerHTML=level("KO",ko,"ko","已到達／升穿 KO 水平","尚未到達 KO")+
-    level("Strike",strike,"strike","已跌至／跌穿 Strike","仍高於 Strike")+
-    level("KI",ki,"ki","已跌至／跌穿 KI 水平","仍高於 KI");
-}
 function renderAll(){renderSuggest();renderPool();renderBasket();renderTermsPreview();renderIndices();renderWatchlist();renderDetail();renderAlertOptions();renderAlerts();renderCustomList();renderPreview();renderFooter();scheduleSave();}
 
 /* ---- 快速前往 shortcut：點擊平滑跳轉，捲動時標示目前所在部分 ---- */
@@ -3741,7 +3692,6 @@ document.addEventListener("click",function(e){
   var chartBtn=e.target.closest("[data-chart]");
   if(chartBtn){
     selectedCode=chartBtn.dataset.chart;
-    document.getElementById("eliInitial").dataset.touched="";
     renderAll();
     document.getElementById("detail").scrollIntoView({behavior:"smooth",block:"start"});
     return;
@@ -3764,7 +3714,7 @@ document.addEventListener("click",function(e){
   var un=e.target.closest("[data-unbasket]");
   if(un){basket=basket.filter(function(c){return c!==un.dataset.unbasket;});renderAll();return;}
   var b=e.target.closest("[data-code]");
-  if(b){selectedCode=b.dataset.code;document.getElementById("eliInitial").dataset.touched="";renderAll();}
+  if(b){selectedCode=b.dataset.code;renderAll();}
 });
 document.querySelectorAll("[data-mode]").forEach(function(b){
   b.addEventListener("click",function(){
@@ -3928,12 +3878,6 @@ document.getElementById("basketAddForm").addEventListener("submit",function(e){
 document.getElementById("basketAddCode").addEventListener("input",updateBasketAddBtn);
 updateBasketAddBtn();
 function alertMsg(t){document.getElementById("ioMsg").textContent=t;}
-["eliInitial","eliKo","eliStrike","eliKi"].forEach(function(id){
-  document.getElementById(id).addEventListener("input",function(){
-    if(id==="eliInitial")this.dataset.touched="1";
-    renderEli();scheduleSave();
-  });
-});
 function exportData(){
   return JSON.stringify({app:"eli-watchlist",version:5,exportedAt:new Date().toISOString(),
     stocks:stocks.map(function(s){return{code:s.code,name:s.name,market:s.market,currency:s.currency,custom:!!s.custom,asOf:s.asOf||SNAPSHOT_DATE};}),
@@ -4009,25 +3953,19 @@ document.getElementById("importBtn").addEventListener("click",function(){
     setColorMode(d.colorMode==="red-up"?"red-up":"green-up");
     if(previewStock&&previewStock.custom&&!poolFind(previewStock.code))previewStock=null;
     selectedCode=stocks.length?stocks[0].code:"9988";
-    document.getElementById("eliInitial").dataset.touched="";
     renderAll();
     saveStateNow();
     alertMsg("匯入成功："+stocks.length+" 隻自選股、"+revived+" 隻自行加入的股票、"+alerts.length+" 個提示、Basket "+basket.length+" 隻。"+
       (skipped||skippedCustom?"（"+(skipped+skippedCustom)+" 項沒有完整數據，已跳過，未有加入空白卡。）":""));
   }catch(e){alertMsg("匯入失敗：請貼上先前由此處匯出的 JSON，現有清單未有改變。");}
 });
-function fitEliInputs(){
-  document.getElementById("eliInputs").style.gridTemplateColumns=window.innerWidth<640?"1fr 1fr":"repeat(4,1fr)";
-}
 var resizeTimer=null;
 window.addEventListener("resize",function(){
-  fitEliInputs();
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(function(){renderDetail();renderPreview();},200);
 });document.getElementById("eligibleForm").addEventListener("submit",function(e){e.preventDefault();renderEligible();});
 document.getElementById("eligibleQ").addEventListener("input",renderEligible);
 renderEligible();
-fitEliInputs();
 initDailyUpdate();
 </script>
 
