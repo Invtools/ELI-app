@@ -365,7 +365,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
 
   <section id="cross">
     <h2>交叉盤對照<span class="en">CROSS RATES</span></h2>
-    <p class="secNote">輸入客戶持有貨幣。直盤揀近一週升勢高過持有貨幣的一方；外幣掛鉤以到期接相對弱勢貨幣為方向。下方格仔再對照交叉匯率與近期強弱。格仔標題按市場慣例 pairing 報價，格內另列持有貨幣兌該貨幣的兌換價。選擇會保留於本機。</p>
+    <p class="secNote">輸入客戶持有貨幣。直盤揀預期未來一週至一個月強過持有貨幣的一方，不是過去一週已經升咗幾多。外幣掛鉤到期接到較弱的一方；客人想保留本金，就要掛鉤預期比本金更強的貨幣。下方格仔再對照交叉匯率與近期強弱。格仔標題按市場慣例 pairing 報價，格內另列持有貨幣兌該貨幣的兌換價。選擇會保留於本機。</p>
     <div class="controls">
       <label for="holdSel">持有貨幣</label><select id="holdSel"></select>
     </div>
@@ -925,7 +925,7 @@ function renderCross(){
     "兌<strong>"+CUR[worst.code].name+"（"+pairLabel(hold,worst.code)+"）</strong>最弱（持有"+CUR[hold].name+" "+fmtPct(worst.holdM1)+
     "，兌換價區間位置 "+worst.holdPos.toFixed(0)+"%），現時轉換相對吃虧，可考慮等待或分段處理。</p>";
   $("crossVerdict").innerHTML=html;
-  renderHoldAdvice(rows);
+  renderHoldAdvice();
 
   $("crossList").innerHTML=rows.map(function(r){
     var barColor=r.m1>=0?"var(--up)":"var(--down)";
@@ -957,48 +957,85 @@ function renderCross(){
 }
 
 
-function renderHoldAdvice(rows){
+function ccyTrend(code){
+  /* 趨勢預期：均線排列，刻意唔用過去一週升幅。超買減預期、超賣加預期。美元為基準，港元跟聯繫匯率視作與美元同向。 */
+  if(code==="USD"||code==="HKD") return 0;
+  var b=biasOf(code,"USD"), score=0;
+  if(b.ma20&&b.now>b.ma20) score++; else if(b.ma20) score--;
+  if(b.ma50&&b.now>b.ma50) score++; else if(b.ma50) score--;
+  if(b.ma20&&b.ma50&&b.ma20>b.ma50) score++; else if(b.ma20&&b.ma50) score--;
+  if(b.rsi!=null&&b.rsi>=70) score--;
+  if(b.rsi!=null&&b.rsi<=30) score++;
+  return score;
+}
+function ccyNewsLean(code){
+  var bull=0, bear=0, items=newsState.items||[];
+  items.forEach(function(x){
+    if(!x.tags||x.tags.indexOf(code)<0) return;
+    stancesOf(x).forEach(function(st){
+      if(st.code!==code) return;
+      if(st.side==="bull") bull++;
+      else if(st.side==="bear") bear++;
+    });
+  });
+  var n=bull+bear;
+  if(!n) return {lean:0,bull:0,bear:0,n:0};
+  var lean=Math.max(-2, Math.min(2, (bull-bear)/n*2));
+  return {lean:lean,bull:bull,bear:bear,n:n};
+}
+function ccyExpect(code){
+  var news=ccyNewsLean(code);
+  return {tech:ccyTrend(code), news:news, score:ccyTrend(code)+news.lean};
+}
+function expectWhy(code, rel){
+  var e=ccyExpect(code), bits=[];
+  if(e.tech>=1) bits.push("技術趨勢偏強");
+  else if(e.tech<=-1) bits.push("技術趨勢偏弱");
+  else bits.push("技術趨勢中性");
+  if(e.news.n) bits.push("新聞看好 "+e.news.bull+"、看淡 "+e.news.bear);
+  else bits.push("暫無該貨幣新聞方向");
+  return bits.join("，");
+}
+function renderHoldAdvice(){
   var hold=state.holding, box=$("holdAdvice");
   if(!box) return;
   if(!state.dates.length){ box.textContent="匯率載入後顯示建議。"; return; }
   var peg=hold==="USD"?"HKD":(hold==="HKD"?"USD":"");
-  var list=(rows||[]).filter(function(r){ return r.code!==peg; }).map(function(r){
-    var hb=biasOf(hold, r.code);
-    return {code:r.code, w:hb.w1, d:hb.d1, m:hb.m1};
-  }).filter(function(r){ return r.w!=null && r.m!=null; });
-  function hi(v){
-    if(v==null||!isFinite(v)) return "—";
-    return Math.abs(v).toFixed(2)+"%";
-  }
+  var base=ccyExpect(hold);
+  var list=CODES.filter(function(c){ return c!==hold && c!==peg; }).map(function(c){
+    var e=ccyExpect(c);
+    return {code:c, rel:e.score-base.score, tech:e.tech, news:e.news};
+  }).sort(function(a,b){ return b.rel-a.rel; });
+  var newsReady=(newsState.items&&newsState.items.length)||newsState.snapshotUsed;
   var lines=[];
   lines.push("<p><strong>直盤買賣</strong></p>");
-  lines.push("<p>準則：揀短期（近一週）升勢高過本幣"+CUR[hold].name+"的貨幣，即沽出本幣、買入該貨幣。</p>");
-  if(peg) lines.push("<p>"+CUR[hold].name+"與"+CUR[peg].name+"為聯繫匯率，短期升勢近乎一致，不列入直盤選擇。</p>");
-  var up=list.filter(function(r){ return r.w<-0.15; }).sort(function(a,b){ return a.w-b.w; });
+  lines.push("<p>準則：揀<b>預期未來一週至一個月</b>強過本幣"+CUR[hold].name+"的貨幣，即沽出本幣、買入該貨幣。預期睇技術趨勢會否延續，以及新聞看好或看淡，<b>不是</b>過去一週邊隻已經升得多。</p>");
+  if(peg) lines.push("<p>"+CUR[hold].name+"與"+CUR[peg].name+"為聯繫匯率，不列入方向選擇。</p>");
+  if(!newsReady) lines.push("<p>新聞尚未載入，暫時只按技術趨勢預期，新聞到齊後會再更新。</p>");
+  var up=list.filter(function(r){ return r.rel>=1; });
   if(!up.length){
-    lines.push("<p>近一週未有貨幣升勢明顯高過"+CUR[hold].name+"。直盤未見較本幣更強的替代，可繼續持有或只做小額。</p>");
+    lines.push("<p>未來一週至一個月，未見預期明顯強過"+CUR[hold].name+"的貨幣。直盤可繼續持有，或只做小額。</p>");
   } else {
     var bits=up.slice(0,2).map(function(r){
-      return "<b>"+CUR[r.code].name+"（"+r.code+"）</b>高 "+hi(-r.w)+"（單日 "+fmtPct(-r.d)+"）";
+      return "<b>"+CUR[r.code].name+"（"+r.code+"）</b>（"+expectWhy(r.code)+"）";
     });
-    lines.push("<p>近一週升勢高過"+CUR[hold].name+"："+bits.join("、")+"。直盤可考慮<b>沽出"+CUR[hold].name+"、買入"+CUR[up[0].code].name+"</b>"+
+    lines.push("<p>預期強過"+CUR[hold].name+"："+bits.join("、")+"。直盤可考慮<b>沽出"+CUR[hold].name+"、買入"+CUR[up[0].code].name+"</b>"+
       (up[1]?"，次選"+CUR[up[1].code].name:"")+"。</p>");
   }
   lines.push("<p><strong>外幣掛鉤</strong></p>");
-  lines.push("<p>準則：到期接弱勢貨幣。以"+CUR[hold].name+"做本金，掛鉤目前相對較弱、客戶願意在到期接到的貨幣。</p>");
-  var weak=list.slice().sort(function(a,b){ return b.m-a.m; });
-  var weakReal=weak.filter(function(r){ return r.m>0.3; });
-  var pick=weakReal.length?weakReal:weak;
-  if(!pick.length){
-    lines.push("<p>暫時未能比較邊隻貨幣較弱。</p>");
+  lines.push("<p>準則：到期接到較弱的一方。客人<b>想保留本金</b>，就要掛鉤預期比本金更強的貨幣，令本金成為弱的一邊，到期仍然接到本金。</p>");
+  if(up.length){
+    var s0=up[0], s1=up[1];
+    lines.push("<p>想保留"+CUR[hold].name+"本金：掛鉤<b>"+CUR[s0.code].name+"（"+s0.code+"）</b>，"+expectWhy(s0.code)+"。"+
+      (s1?" 次選掛鉤"+CUR[s1.code].name+"。":"")+"</p>");
   } else {
-    var w0=pick[0], w1=pick[1];
-    var soft=w0.m<=0.3?" 相對弱勢不明顯，仍以目前較弱的一方作參考。":"";
-    lines.push("<p>相對"+CUR[hold].name+"較弱、到期可準備接的是<b>"+CUR[w0.code].name+"（"+w0.code+"）</b>：本幣近月兌它 "+fmtPct(w0.m)+"，近一週 "+fmtPct(w0.w)+"。可考慮以<b>"+CUR[hold].name+"作本金、掛鉤"+CUR[w0.code].name+"</b>，到期若到兌換價，接到的是"+CUR[w0.code].name+"。"+
-      (w1?" 次選接"+CUR[w1.code].name+"（近月本幣兌它 "+fmtPct(w1.m)+"）。":"")+soft+"</p>");
-    if(w0.w<-0.15) lines.push("<p>注意："+CUR[w0.code].name+"近月雖較弱，但近一週升勢已高過本幣，未必再適合當作到期要接的弱勢貨幣。</p>");
+    lines.push("<p>想保留本金的話，暫時未有預期明顯強過"+CUR[hold].name+"的貨幣可掛。</p>");
   }
-  lines.push('<p class="note">直盤看近一週升勢是否高過本幣；外幣掛鉤看相對本幣較弱、到期可能接到的貨幣。只供溝通參考，並不構成投資建議或買賣要約。外幣掛鉤存款可能在到期時被兌換為掛鉤貨幣；利息、兌換價及條款以銀行產品說明書為準。匯率可升可跌。</p>');
+  var down=list.filter(function(r){ return r.rel<=-1; }).sort(function(a,b){ return a.rel-b.rel; });
+  if(down.length){
+    lines.push("<p>若客人接受到期<b>換走本金、去接弱勢貨幣</b>，先掛鉤預期比本金弱的<b>"+CUR[down[0].code].name+"（"+down[0].code+"）</b>（"+expectWhy(down[0].code)+"）</p>");
+  }
+  lines.push('<p class="note">直盤同外幣掛鉤都用同一個預期：未來約一週至一個月，邊隻會強過本幣。想留本金就掛更強的一方；願意換幣才掛更弱的一方。只供溝通參考，並不構成投資建議或買賣要約。利息、兌換價及條款以銀行產品說明書為準。匯率可升可跌。</p>');
   box.innerHTML=lines.join("");
 }
 
@@ -1878,6 +1915,7 @@ function renderCrossNews(){
   $("crossNewsNote").innerHTML="新聞來源：一般外匯新聞（英文財經、中文財經及各央行官方消息共 "+NEWS_FEEDS.length+" 個來源），加上 Bing News 中英文按貨幣搜尋（近三週，附來源與時間）；英文標題自動翻譯為繁體中文，原文保留於標題下方；點按標題閱讀原文。"+
     ' <a class="extLink" href="https://news.google.com/search?q='+q+'&amp;hl=en-US&amp;gl=US&amp;ceid=US:en" target="_blank" rel="noopener noreferrer">在 Google News 搜尋 '+pairLabel(hold,quote)+" 新聞 ›</a>";
   renderCrossTalk();
+  renderHoldAdvice();
 }
 
 
