@@ -497,6 +497,40 @@
         background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
         padding: 10px 12px; font-size: 13.5px; margin-top: 12px;
       }
+
+      /* ---------- early call / maturity popup ---------- */
+      body.notice-open { overflow: hidden; }
+      body.locked #noticeWrap { display: none !important; }
+      #noticeWrap {
+        position: fixed; inset: 0; z-index: 100000;
+        background: rgba(4, 12, 24, .62);
+        display: none; align-items: flex-end; justify-content: center;
+        overscroll-behavior: contain;
+      }
+      #noticeWrap.on { display: flex; }
+      #noticeBox {
+        background: var(--surface); color: var(--text); width: 100%; max-width: 640px;
+        max-height: 88vh; max-height: 88dvh; overflow-y: auto;
+        -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+        touch-action: pan-y;
+        border-radius: 16px 16px 0 0; padding: 18px 16px;
+        padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+        border-top: 3px solid var(--gold);
+        box-shadow: 0 -8px 32px rgba(0,0,0,.28);
+      }
+      @media (min-width: 640px) {
+        #noticeWrap { align-items: center; }
+        #noticeBox { border-radius: 16px; }
+      }
+      .notice-kicker {
+        color: var(--gold-ink); font-weight: 800; letter-spacing: .08em;
+        font-size: 12px; margin: 0;
+      }
+      #noticeBox h2 { margin: 4px 0 6px; font-size: 22px; }
+      .notice-sub { margin: 0 0 12px; }
+      .notice-row { border: 1px solid var(--border); border-radius: 10px; padding: 8px 8px 8px 4px; margin-top: 8px; }
+      .notice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .notice-actions .btn { flex: 1 1 140px; }
       body.modal-open { overflow: hidden; }
       .modal-wrap {
         position: fixed; inset: 0; background: rgba(4, 12, 24, .55); z-index: 60;
@@ -612,7 +646,7 @@
 
       <section class="panel" aria-label="提醒">
         <h2>提醒 / 需要跟進</h2>
-        <p class="small dim" style="margin:-4px 0 10px">跟進完成後勾選「已跟進」（可在此逐項勾選，或在下方 ELI 卡片頂部一次勾選全部），該項目會從清單及上方計數中消失，移至下方「已跟進」區；同一產品其後出現新類別提醒，仍會顯示。</p>
+        <p class="small dim" style="margin:-4px 0 10px">跟進完成後勾選「已跟進」（可在此逐項勾選，或在下方 ELI 卡片頂部一次勾選全部），該項目會從清單及上方計數中消失，移至下方「已跟進」區；同一產品其後出現新類別提醒，仍會顯示。解鎖後，如有 ELI（FCN）或 PBE 提早贖回、30 日內到期、已到期或已接貨，會自動彈出提醒；該項勾選「已跟進」後不會再彈。鎖屏通知不會顯示客戶名稱。</p>
         <div class="tiles" id="tiles"></div>
         <div class="banner" id="alertBanner">
           <span id="alertBannerText"></span>
@@ -727,6 +761,10 @@
     </div>
 
     <!-- generic modal -->
+    <div class="modal-wrap" id="noticeWrap" aria-hidden="true">
+      <div class="modal" id="noticeBox" role="dialog" aria-modal="true" aria-labelledby="noticeTitle"></div>
+    </div>
+
     <div class="modal-wrap" id="modalWrap">
       <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
     </div>
@@ -1967,6 +2005,157 @@ function splitAlerts(alerts) {
   return { open: open, done: done };
 }
 
+
+/* ================= early call / maturity popup ================= */
+/* 解鎖或收市價更新之後，未跟進嘅 Early Call／到期先彈一次。
+   今次開 app 已彈過嘅唔重複彈；勾「已跟進」之後唔再入清單。
+   鎖屏通知只講筆數，唔出客戶名。 */
+var popupSeen = {};
+var popupQueued = false;
+var popupTimer = null;
+var POPUP_TYPES = { earlyCall: 1, expiring: 1, expired: 1, delivered: 1 };
+
+function eventPopupCandidates() {
+  if (!vault.unlocked || document.body.classList.contains("locked")) return [];
+  var today = todayISO();
+  var split = splitAlerts(buildAlerts(trades, today));
+  return split.open.filter(function (a) {
+    if (!POPUP_TYPES[a.type]) return false;
+    var t = trades.find(function (x) { return x.id === a.id; });
+    return !!(t && (t.product === "FCN" || t.product === "PBE"));
+  }).sort(function (a, b) {
+    return ALERT_ORDER.indexOf(a.type) - ALERT_ORDER.indexOf(b.type);
+  });
+}
+function noticeUiBusy() {
+  var form = document.getElementById("formOverlay");
+  var modal = document.getElementById("modalWrap");
+  var theme = document.getElementById("themePicker");
+  return (form && form.classList.contains("on")) ||
+    (modal && modal.classList.contains("on")) ||
+    (theme && theme.classList.contains("on"));
+}
+function closeEventPopup(silent) {
+  var n = document.getElementById("noticeWrap");
+  if (n) {
+    n.classList.remove("on");
+    n.setAttribute("aria-hidden", "true");
+  }
+  document.body.classList.remove("notice-open");
+  clearTimeout(popupTimer);
+  if (silent) {
+    popupQueued = false;
+    popupSeen = {};
+    return;
+  }
+  if (popupQueued) {
+    popupQueued = false;
+    popupTimer = setTimeout(showEventPopup, 280);
+  }
+}
+function noticePermLabel() {
+  if (!window.Notification) return "此瀏覽器不支援鎖屏通知";
+  if (Notification.permission === "granted") return "鎖屏通知已開啟";
+  if (Notification.permission === "denied") return "通知已被封鎖";
+  return "允許鎖屏通知";
+}
+function popupItemHtml(a) {
+  var t = trades.find(function (x) { return x.id === a.id; });
+  var prod = t && t.product === "PBE" ? "PBE" : "ELI · " + (t && t.product ? t.product : "FCN");
+  var who = t ? esc(t.clientName) + " · " + esc(t.issuer) + " " + esc(prod) +
+    (t.issuerCode ? " · " + esc(t.issuerCode) : "") : "";
+  var codes = t ? t.basket.map(function (u) { return u.code; }).filter(Boolean).join(" / ") : "";
+  return '<div class="alert-item alert-row notice-row">' +
+    '<label class="follow-check"><input type="checkbox" class="follow-box" data-id="' + a.id +
+      '" data-type="' + a.type + '" aria-label="標記已跟進：' + esc(who + " " + a.label) +
+      '" /><span>已跟進</span></label>' +
+    '<button type="button" data-action="notice-goto" data-id="' + a.id + '">' +
+    '<span class="badge ' + a.cls + '">' + a.label + "</span> " +
+    "<b>" + who + "</b>" +
+    (codes ? '<br><span class="dim">' + esc(codes) + "</span>" : "") +
+    "<br><span class='dim alert-msg'>" + esc(a.message) + "</span></button></div>";
+}
+function openEventPopup(items) {
+  var nCall = items.filter(function (a) { return a.type === "earlyCall"; }).length;
+  var nMat = items.length - nCall;
+  var bits = [];
+  if (nCall) bits.push(nCall + " 項提早贖回");
+  if (nMat) bits.push(nMat + " 項到期");
+  var stand = "";
+  try { stand = isStandaloneApp() ? "" : "如要在鎖定畫面收到通知，請先將 ELI 記錄加入主畫面，再用該圖示開啟。"; } catch (e) { stand = ""; }
+  document.getElementById("noticeBox").innerHTML =
+    '<p class="notice-kicker">ELI / PBE</p>' +
+    '<h2 id="noticeTitle">需要跟進</h2>' +
+    '<p class="small dim notice-sub">有 ' + bits.join("、") +
+    '。以下為尚未勾選「已跟進」的項目。通知只在本機彈出，不會上傳；鎖屏通知只顯示筆數，不會顯示客戶名稱。' +
+    (stand ? "<br>" + stand : "") + "</p>" +
+    items.map(popupItemHtml).join("") +
+    '<div class="notice-actions">' +
+    '<button type="button" class="btn primary" data-action="notice-list">查看提醒清單</button>' +
+    '<button type="button" class="btn" id="noticePermBtn" data-action="notice-enable">' + noticePermLabel() + "</button>" +
+    '<button type="button" class="btn goldbtn" data-action="notice-dismiss">知道了，稍後跟進</button>' +
+    "</div>";
+  var wrap = document.getElementById("noticeWrap");
+  wrap.classList.add("on");
+  wrap.setAttribute("aria-hidden", "false");
+  document.body.classList.add("notice-open");
+  fireSystemNotice(items);
+}
+function fireSystemNotice(items) {
+  if (!window.Notification || Notification.permission !== "granted" || !items.length) return;
+  var nCall = items.filter(function (a) { return a.type === "earlyCall"; }).length;
+  var nMat = items.length - nCall;
+  var parts = [];
+  if (nCall) parts.push(nCall + " 項 Early Call");
+  if (nMat) parts.push(nMat + " 項到期");
+  try {
+    var N = new Notification("ELI 記錄需要跟進", {
+      body: parts.join("、") + "。開啟 App 查看（通知不會顯示客戶名稱）。",
+      tag: "eli-event-popup",
+      renotify: true
+    });
+    N.onclick = function () { try { window.focus(); } catch (e) {} };
+  } catch (e) {}
+}
+function scheduleEventPopup() {
+  clearTimeout(popupTimer);
+  popupTimer = setTimeout(showEventPopup, 450);
+}
+function showEventPopup() {
+  if (!vault.unlocked || document.body.classList.contains("locked")) return;
+  var fresh = eventPopupCandidates().filter(function (a) { return !popupSeen[a.id + "|" + a.type]; });
+  if (!fresh.length) return;
+  var wrap = document.getElementById("noticeWrap");
+  if ((wrap && wrap.classList.contains("on")) || noticeUiBusy()) {
+    popupQueued = true;
+    return;
+  }
+  fresh.forEach(function (a) { popupSeen[a.id + "|" + a.type] = 1; });
+  openEventPopup(fresh);
+}
+function enableEventNotices() {
+  if (!window.Notification) {
+    toast("此瀏覽器不支援鎖屏通知。開啟 App 時仍會彈出提醒。", true);
+    return;
+  }
+  if (Notification.permission === "denied") {
+    toast("通知已被封鎖。請到系統或瀏覽器設定允許此網站通知。", true);
+    return;
+  }
+  if (Notification.permission === "granted") {
+    toast("鎖屏通知已開啟。客戶名稱不會顯示在通知上。");
+    return;
+  }
+  Notification.requestPermission().then(function (perm) {
+    var btn = document.getElementById("noticePermBtn");
+    if (btn) btn.textContent = noticePermLabel();
+    if (perm === "granted") {
+      toast("已允許鎖屏通知。客戶名稱不會顯示在通知上。");
+      fireSystemNotice(eventPopupCandidates());
+    } else toast("未允許鎖屏通知。開啟 App 時仍會彈出提醒。", true);
+  }).catch(function () { toast("未能開啟通知。", true); });
+}
+
 /* ================= UI state ================= */
 var ui = { q: "", lifecycle: "all", alertFilter: null, showDone: false };
 var editingId = null;
@@ -2010,6 +2199,7 @@ function render() {
   renderCcy(today);
   ensureDeliveryFx(today);
   renderList(today);
+  scheduleEventPopup();
 }
 /* 頂部總數（跟舊版）：左邊進行中筆數，右邊總筆數同按貨幣分嘅金額總數；
    金額只計未完結（未到期／未結算）嘅記錄，待補金額唔計入總數。 */
@@ -5074,6 +5264,7 @@ function lockApp() {
     vault.mode = "unlock"; vault.hiddenAt = 0;
     try { closeModal(); } catch (e) {}
     try { closeForm(); } catch (e) {}
+    try { closeEventPopup(true); } catch (e) {}
     var raw = null;
     try { raw = readRawStorage(); } catch (e) {}
     try { vault.pendingEnvelope = raw ? JSON.parse(raw) : null; } catch (e) { vault.pendingEnvelope = null; }
@@ -5592,6 +5783,7 @@ function closeThemePicker() {
 /* ================= events ================= */
 document.addEventListener("click", function (e) {
   var el = e.target.closest("[data-action]");
+  if (e.target.id === "noticeWrap") { closeEventPopup(); return; }
   if (e.target.id === "modalWrap") { closeModal(); return; }
   if (e.target.id === "themePicker") { closeThemePicker(); return; }
   if (!el) return;
@@ -5603,7 +5795,15 @@ document.addEventListener("click", function (e) {
   } else if (a === "clear-alert-filter") { ui.alertFilter = null; render(); }
   else if (a === "toggle-done") { ui.showDone = !ui.showDone; render(); }
   else if (a === "chip") { ui.lifecycle = el.getAttribute("data-stage"); render(); }
-  else if (a === "goto-trade") {
+  else if (a === "notice-dismiss") closeEventPopup();
+  else if (a === "notice-list") {
+    closeEventPopup();
+    var alertSec = document.querySelector('section[aria-label="提醒"]');
+    if (alertSec) alertSec.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  else if (a === "notice-enable") enableEventNotices();
+  else if (a === "notice-goto" || a === "goto-trade") {
+    if (a === "notice-goto") closeEventPopup();
     closeModal();
     var card = document.getElementById("card-" + el.getAttribute("data-id"));
     if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
