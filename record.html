@@ -2115,7 +2115,7 @@ function fireSystemNotice(items) {
   if (nMat) parts.push(nMat + " 項到期");
   try {
     var N = new Notification("ELI 記錄需要跟進", {
-      body: parts.join("、") + "。開啟 App 查看（通知不會顯示客戶名稱）。",
+      body: parts.join("、") + "。開啟 App 查看。",
       tag: "eli-event-popup",
       renotify: true
     });
