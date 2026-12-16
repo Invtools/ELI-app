@@ -990,11 +990,31 @@ function ccyExpect(code){
   var news=ccyNewsLean(code);
   return {tech:ccyTrend(code), news:news, score:ccyTrend(code)+news.lean};
 }
-function analystCue(r){
-  var tech=r.tech>=1?"技術趨勢偏強":(r.tech<=-1?"技術趨勢偏弱":"技術未有單邊");
-  if(!r.news.n) return tech+"，新聞方向暫時不足";
+function pairFacts(base, quote){
+  var b=biasOf(base, quote), pair=base+"/"+quote, bits=[];
+  if(b.ma20&&b.ma50){
+    var a20=b.now>b.ma20, a50=b.now>b.ma50;
+    if(a20&&a50) bits.push(pair+" 現價站上 20 日及 50 日均線");
+    else if(!a20&&!a50) bits.push(pair+" 現價在 20 日及 50 日均線之下");
+    else bits.push(pair+" 現價在 20 日均線"+(a20?"之上":"之下")+"、50 日均線"+(a50?"之上":"之下"));
+  } else if(b.ma20) bits.push(pair+" 現價在 20 日均線"+(b.now>b.ma20?"之上":"之下"));
+  if(b.rsi!=null) bits.push("RSI(14) "+Math.round(b.rsi)+(b.rsi>=70?"，超買":(b.rsi<=30?"，超賣":"")));
+  if(b.m1!=null) bits.push("近月 "+fmtPct(b.m1));
+  var left=0;
+  if(b.ma20) left+=b.now>b.ma20?1:-1;
+  if(b.ma50) left+=b.now>b.ma50?1:-1;
+  return {text:bits.join("，"), left:left, b:b, pair:pair, base:base, quote:quote};
+}
+function holdVs(hold, code){
+  var pr=conventionalPair(hold, code), f=pairFacts(pr[0], pr[1]);
+  /* left>0 代表 pairing 左邊偏強。持有貨幣偏強 = 技術未支持沽出本幣。 */
+  var holdSide=pr[0]===hold ? f.left : -f.left;
+  return {text:f.text, holdSide:holdSide, pair:f.pair};
+}
+function newsBit(r){
+  if(!r.news.n) return "新聞方向暫時不足";
   var bias=r.news.bull>r.news.bear?"新聞偏多":(r.news.bear>r.news.bull?"新聞偏空":"新聞多空相若");
-  return tech+"，"+bias+"（看好 "+r.news.bull+"、看淡 "+r.news.bear+"）";
+  return bias+"（看好 "+r.news.bull+"、看淡 "+r.news.bear+"）";
 }
 function renderHoldAdvice(){
   var hold=state.holding, box=$("holdAdvice");
@@ -1005,8 +1025,8 @@ function renderHoldAdvice(){
   var h=CUR[hold].name;
   var base=ccyExpect(hold);
   var list=CODES.filter(function(c){ return c!==hold && c!==peg; }).map(function(c){
-    var e=ccyExpect(c);
-    return {code:c, rel:e.score-base.score, tech:e.tech, news:e.news};
+    var e=ccyExpect(c), vs=holdVs(hold, c);
+    return {code:c, rel:e.score-base.score, tech:e.tech, news:e.news, vs:vs};
   }).sort(function(a,b){ return b.rel-a.rel; });
   var newsReady=(newsState.items&&newsState.items.length)||newsState.snapshotUsed;
   var up=list.filter(function(r){ return r.rel>=1; });
@@ -1014,31 +1034,40 @@ function renderHoldAdvice(){
   var lines=[];
   lines.push("<p><strong>直盤買賣</strong></p>");
   if(!up.length){
-    lines.push("<p>持有"+h+"。未來一週至一個月，我看不到有貨幣明顯強過"+h+"，直盤會繼續持有，不會為換而換。</p>");
+    var ref=hold!=="USD"?holdVs(hold,"USD"):null;
+    lines.push("<p>持有"+h+"。"+(ref?ref.text+"。":"")+"未來一週至一個月，我看不到有貨幣明顯強過"+h+"，直盤會繼續持有，不會為換而換。</p>");
   } else {
     var a=up[0], b=up[1];
-    var spot="持有"+h+"。未來一週至一個月，我會沽出"+h+"、買入"+CUR[a.code].name+"。"+CUR[a.code].name+analystCue(a)+"，預期會強過"+h+"。";
-    if(b) spot+=" "+CUR[b.code].name+"只作次選："+analystCue(b)+"，優勢不及"+CUR[a.code].name+"。";
+    var spot="持有"+h+"。未來一週至一個月，我會沽出"+h+"、買入"+CUR[a.code].name+"。"+a.vs.text+"。";
+    spot+=a.vs.holdSide>0
+      ? (CUR[a.code].name+"技術上未確認強過"+h+"，這筆主要看"+newsBit(a)+"，倉位不宜重。")
+      : (a.vs.holdSide<0
+        ? (h+"技術上偏弱，加上"+CUR[a.code].name+newsBit(a)+"，所以預期"+CUR[a.code].name+"強過"+h+"。")
+        : ("均線分歧，這筆要一併看"+CUR[a.code].name+newsBit(a)+"，倉位不宜重。"));
+    if(b){
+      spot+=" "+CUR[b.code].name+"只作次選："+b.vs.text+"，"+newsBit(b)+"，優勢不及"+CUR[a.code].name+"。";
+    }
     lines.push("<p>"+spot+"</p>");
   }
-  if(peg) lines.push("<p>"+h+"與"+CUR[peg].name+"是聯繫匯率，我不把這對當方向盤。</p>");
-  if(!newsReady) lines.push("<p>新聞還未齊，以上先按技術趨勢講，標題載入後會再更新。</p>");
+  if(peg) lines.push("<p>"+h+"與"+CUR[peg].name+"是聯繫匯率，USD/HKD 波幅有限，我不把這對當方向盤。</p>");
+  if(!newsReady) lines.push("<p>新聞還未齊，以上技術指標已可用，標題載入後新聞那句會再更新。</p>");
   lines.push("<p><strong>外幣掛鉤</strong></p>");
   if(up.length){
     var s0=up[0], s1=up[1];
-    var link="客戶如果想保留"+h+"本金，我會掛鉤"+CUR[s0.code].name+"。到期接到的是較弱的一方；"+CUR[s0.code].name+"預期強過"+h+"，留下的才是"+h+"。";
-    if(s1) link+=s1.tech<0?(" "+CUR[s1.code].name+"技術偏弱，不用來保住本金。"):(" "+CUR[s1.code].name+"可作次選。");
+    var link="客戶如果想保留"+h+"本金，我會掛鉤"+CUR[s0.code].name+"。到期接到的是較弱的一方。"+s0.vs.text+"，"+
+      (s0.vs.holdSide>0?"技術未確認本金較弱，這筆主要靠"+newsBit(s0)+"。":(s0.vs.holdSide<0?h+"處於較弱一邊，":"均線分歧，"))+"若"+CUR[s0.code].name+"維持相對強勢，留下的才是"+h+"。";
+    if(s1) link+=s1.vs.holdSide>=0?(" "+CUR[s1.code].name+"這對 "+s1.vs.pair+" 技術未支持，不用來保住本金。"):(" "+CUR[s1.code].name+"可作次選，"+s1.vs.pair+" 同樣偏弱於本金。");
     lines.push("<p>"+link+"</p>");
   } else {
-    lines.push("<p>想保留"+h+"本金，暫時沒有預期明顯更強的貨幣可掛，我會等方向清楚再做。</p>");
+    lines.push("<p>想保留"+h+"本金，暫時沒有預期明顯更強的貨幣可掛，我會等均線和新聞同一方向再做。</p>");
   }
   if(down.length){
     var d=down[0];
-    lines.push("<p>客戶如果願意到期換成弱勢貨幣，才考慮掛鉤"+CUR[d.code].name+"。"+CUR[d.code].name+analystCue(d)+"，預期弱過"+h+"，到期接到的就是"+CUR[d.code].name+"。</p>");
+    lines.push("<p>客戶如果願意到期換成弱勢貨幣，才考慮掛鉤"+CUR[d.code].name+"。"+d.vs.text+"。"+newsBit(d)+"，預期"+CUR[d.code].name+"弱過"+h+"，到期接到的就是"+CUR[d.code].name+"。</p>");
   }
   lines.push('<details class="ruleFold"'+(open?" open":"")+"><summary>準則</summary>"+
-    "<p>直盤揀預期未來一週至一個月強過本幣的貨幣，沽出本幣、買入該貨幣。預期看技術趨勢會否延續，以及新聞看好或看淡，不用過去一週升幅。</p>"+
-    "<p>外幣掛鉤到期接到較弱的一方。想保留本金，掛預期比本金更強的貨幣；願意換幣，才掛預期更弱的貨幣。</p>"+
+    "<p>直盤揀預期未來一週至一個月強過本幣的貨幣，沽出本幣、買入該貨幣。預期看 20／50 日均線、RSI(14)、近月升跌會否延續，以及新聞看好或看淡，不用過去一週升幅排名。</p>"+
+    "<p>外幣掛鉤到期接到較弱的一方。想保留本金，掛預期比本金更強的貨幣；願意換幣，才掛預期更弱的貨幣。說法會引用該貨幣對的均線、RSI 及近月升跌。</p>"+
     "<p>只供溝通參考，並不構成投資建議或買賣要約。利息、兌換價及條款以銀行產品說明書為準。匯率可升可跌。</p></details>");
   box.innerHTML=lines.join("");
 }
