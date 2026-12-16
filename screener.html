@@ -504,7 +504,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
       <summary>策略與隻數如何選擇？推薦如何組合？（並非只挑選最高分）</summary>
       <div>
         <b>十個策略</b>（首五個為基本策略，後五個為主題策略）：<b>高票息進取</b> IV／波幅優先，適合追求票息、接受接貨風險的客戶；<b>平衡</b>波幅與趨勢並重，適合大多數客戶；<b>保守穩健</b>趨勢平穩、波幅不過高、最弱一環須較強，適合保守型客戶，票息通常較低；<b>利好趨勢</b>趨勢向好及相對有利好因素優先（站上均線、近 3 個月有動力、RSI 未超買），適合重視 KO 機會與安全邊際的客戶，須防範追高後回吐；<b>安全邊際</b>股價位置偏低、距離 52 週高位有折讓、與支持位有緩衝者優先，適合希望買貨價相對便宜的客戶，但低位可能屬於弱勢，須查看趨勢有否轉差；<b>同板塊組合</b>全籃同一板塊（可自行選擇板塊，或由程式挑選最強板塊），相關性通常較高、同升同跌，票息通常較低，但一隻股票甩隊拖累全籃的機會亦較低，代價是板塊下跌時全籃同時受壓、沒有分散；<b>傳統股</b>只選傳統藍籌／舊經濟穩健股（候選池現以銀行、保險、能源及交易所為主，尚未有地產、公用、電訊預設股），趨勢穩陣與最弱一環優先，票息通常較低；<b>收息股組合</b>只選已知收息股名單（標示「高息」／「穩定派息」），適合即使接貨亦不介意持有收息的客戶——程式未有可靠的公開股息率數據來源，不會估算股息率，實際股息率以公司最新派息公布為準，下單前須查閱；<b>熱門活躍股</b>以近 20 日平均成交額排名優先（成交額來自東方財富／騰訊／第三後備公開日線，數據日期逐隻標明），成交活躍、客人熟悉的大牌股為主，流動性高，發行商對沖較容易，定價通常較好，但熱門股波幅及估值可以偏高；<b>科技主題股</b>只選 AI、半導體、互聯網平台等科技主題股，波幅高、票息潛力大，但科技股回吐及業績波動風險亦最高。轉換策略會即時重新評分及重新組合，同一隻股票在不同策略下的排名可以相差甚遠。<br>
-        <b>入圍門檻</b>：成員策略評分須達門檻（高票息進取、平衡、保守穩健、安全邊際 58 分或以上；利好趨勢 52 分，另加趨勢分 45 或以上）、日均成交額至少約 0.5 億；進取型另外要求 60 日歷史波幅（IV 代理）達 32% 或以上，保守型波幅不超過 55%，安全邊際策略不會挑選貼近 52 週高位或波幅超過 85% 的股票；同板塊策略因同一板塊內選擇有限，門檻為 42 分，最弱一環評分偏低時警告欄會特別標明，須慎選；傳統股、收息股及科技主題策略門檻分別為 48、48 及 48 分，並只限於已分類名單內的股票，自行加入的股票未有板塊／傳統／收息／科技分類，不會納入此四個策略；熱門活躍股以近 20 日平均成交額在該市場候選池的排名計分，排名須在前列（百分位 60 或以上）且策略評分達 55 分，沒有成交額數據的股票不會入圍，程式不會估算成交額。如合資格股票不足，程式寧願顯示未有合適推薦，也不會勉強將弱勢股加入組合。<br>
+        <b>入圍門檻</b>：成員策略評分須達門檻（一般 55 分或以上；利好趨勢 45 分，另加趨勢分 40 或以上）、日均成交額至少約 0.5 億；進取型另外要求 60 日歷史波幅（IV 代理）達 32% 或以上，保守型波幅不超過 55%，安全邊際策略不會挑選貼近 52 週高位或波幅超過 85% 的股票；同板塊策略因同一板塊內選擇有限，門檻為 36 分，最弱一環評分偏低時警告欄會特別標明，須慎選；傳統股、收息股及科技主題策略門檻分別為 40、42 及 40 分，並只限於已分類名單內的股票，自行加入的股票未有板塊／傳統／收息／科技分類，不會納入此四個策略；熱門活躍股以近 20 日平均成交額在該市場候選池的排名計分，排名須在前列（百分位 55 或以上）且策略評分達 50 分，沒有成交額數據的股票不會入圍，程式不會估算成交額。合格股票不足以組成所選隻數時，會放寬評分，仍給出最接近的組合，不會留空。如合資格股票不足，程式寧願顯示未有合適推薦，也不會勉強將弱勢股加入組合。<br>
         <b>worst-of 計算方法</b>：先取策略評分最高的合資格股票，窮舉該隻數的所有組合逐一評分：平均評分與<b>最弱一隻評分</b>佔最大比重（最弱的一隻決定整籃的 KO 與接貨風險，保守策略再加重最弱一環），再考慮平均波幅是否適合該策略、相關性是否貼近該策略目標；同板塊成員（同板塊策略除外，該策略反而以高相關性換取一致性）、趨勢下跌、RSI 超買、貼近一年低位、短期波幅急升都會扣分。首三個推薦之間如有重疊成員會被扣分，使三個推薦確實為不同選擇，而非同一組合更換一隻股票。<br>
         <b>隻數取捨</b>：<b>單頭</b>沒有 worst-of 拖累，KO 與接貨只取決於一隻股票，條款通常簡單，但風險全部集中於一隻股票，該股如出現問題，沒有其他成員分擔；<b>2 隻</b>少一隻成分股，拖累較小，票息通常較低；<b>3 隻</b>是常見的平衡點；<b>4 隻</b>多一隻 worst-of 成分股，票息潛力通常最高，但一隻股票表現落後而拖累全籃的機會亦最高，選擇前須接受此取捨。<br>
         <b>相關性取捨</b>：相關性低，發行商通常可提供較高票息，但成員中容易有一隻表現落後，在 worst-of 機制下拖累全籃；相關性高，同升同跌、KO 較為一致、較為穩健，但票息通常較低，大市或板塊下跌時全籃亦會受壓。進取型偏好以低相關性換取票息，保守型偏好以較高相關性換取一致性。<br>
@@ -1096,25 +1096,25 @@ function hotScore(s){
   return clamp(out,0,100);
 }
 var SUGGEST_STRATEGIES=[
- {key:"agg",name:"高票息進取",mode:"iv",minScore:58,minVol:32,maxVol:999,corrTarget:0.20,
+ {key:"agg",name:"高票息進取",mode:"iv",minScore:55,minVol:32,maxVol:999,corrTarget:0.20,
   logic:"<b>選股邏輯：</b>IV／波幅優先，波幅夠高才入圍，以偏低相關性換取票息潛力。<b>適合：</b>追求票息、接受接貨風險的客戶。<b>風險：</b>接貨與跌穿 Strike 機會最高，切勿只追求高票息。"},
- {key:"bal",name:"平衡",mode:"balanced",minScore:58,minVol:18,maxVol:999,corrTarget:0.40,
+ {key:"bal",name:"平衡",mode:"balanced",minScore:55,minVol:18,maxVol:999,corrTarget:0.40,
   logic:"<b>選股邏輯：</b>波幅與趨勢並重，相關性取中等，票息與拖累風險取中間水平。<b>適合：</b>大多數客戶的起點。<b>風險：</b>不會是最高票息，亦非最保守。"},
- {key:"cons",name:"保守穩健",mode:"conservative",minScore:58,minVol:0,maxVol:55,corrTarget:0.45,
+ {key:"cons",name:"保守穩健",mode:"conservative",minScore:55,minVol:0,maxVol:55,corrTarget:0.45,
   logic:"<b>選股邏輯：</b>趨勢平穩、波幅不過高，組合時最弱一環須較強，以偏高相關性換取一致性。<b>適合：</b>保守、重視安全邊際的客戶。<b>風險：</b>票息通常較低。"},
- {key:"trend",name:"利好趨勢",mode:"balanced",minScore:52,minVol:18,maxVol:999,corrTarget:0.35,
+ {key:"trend",name:"利好趨勢",mode:"balanced",minScore:45,minVol:18,maxVol:999,corrTarget:0.35,
   logic:"<b>選股邏輯：</b>趨勢相對較好及相對有利好因素優先——站上均線、近 3 個月有動力、RSI 未超買；市況偏弱時會挑選相對抗跌的股票，警告欄會說明哪一隻趨勢仍然偏弱。<b>適合：</b>重視 KO 機會與安全邊際的客戶。<b>風險：</b>趨勢股可能已經上升一段，須防範追高後回吐。"},
- {key:"margin",name:"安全邊際",mode:"balanced",minScore:58,minVol:20,maxVol:85,corrTarget:0.40,
+ {key:"margin",name:"安全邊際",mode:"balanced",minScore:55,minVol:20,maxVol:85,corrTarget:0.40,
   logic:"<b>選股邏輯：</b>股價位於一年區間偏低位置、距離 52 週高位有折讓、離近 60 日支持位有緩衝優先，不會挑選貼近高位的股。<b>適合：</b>希望買貨價相對便宜、即使接貨亦不介意持有的客戶。<b>風險：</b>低位可能屬於弱勢／價值陷阱，須查看趨勢有否轉差。"},
- {key:"sector",name:"同板塊組合",mode:"balanced",minScore:42,minVol:12,maxVol:999,corrTarget:0.55,
-  logic:"<b>選股邏輯：</b>全籃同一板塊（在下方選擇板塊，或選「自動」由程式挑選最強板塊），成員相關性通常較高、同升同跌，KO 較為一致，一隻股票甩隊拖累全籃的機會較低。<b>適合：</b>對某板塊有看法、希望全籃方向一致的客戶。<b>風險：</b>相關性高令票息通常較低；板塊下跌時全籃同時受壓，沒有分散。同一板塊內選擇有限，入圍門檻為 42 分，最弱一環評分偏低時須特別慎選。"},
- {key:"trad",name:"傳統股",mode:"conservative",minScore:48,minVol:0,maxVol:60,corrTarget:0.45,
+ {key:"sector",name:"同板塊組合",mode:"balanced",minScore:36,minVol:12,maxVol:999,corrTarget:0.55,
+  logic:"<b>選股邏輯：</b>全籃同一板塊（在下方選擇板塊，或選「自動」由程式挑選最強板塊），成員相關性通常較高、同升同跌，KO 較為一致，一隻股票甩隊拖累全籃的機會較低。<b>適合：</b>對某板塊有看法、希望全籃方向一致的客戶。<b>風險：</b>相關性高令票息通常較低；板塊下跌時全籃同時受壓，沒有分散。同一板塊內選擇有限，入圍門檻為 36 分，最弱一環評分偏低時須特別慎選。"},
+ {key:"trad",name:"傳統股",mode:"conservative",minScore:40,minVol:0,maxVol:60,corrTarget:0.45,
   logic:"<b>選股邏輯：</b>只選傳統藍籌／舊經濟穩健股（候選池現以銀行、保險、能源及交易所為主，尚未有地產、公用、電訊預設股），趨勢穩陣、最弱一環須較強，波幅不過高。<b>適合：</b>偏好傳統股、重視穩健多於票息的客戶。<b>風險：</b>票息通常較低；傳統股亦會受利率及經濟周期影響，並非不會下跌。自行加入的股票未有分類，不會納入此策略。"},
- {key:"div",name:"收息股組合",mode:"balanced",minScore:48,minVol:0,maxVol:999,corrTarget:0.40,
+ {key:"div",name:"收息股組合",mode:"balanced",minScore:42,minVol:0,maxVol:999,corrTarget:0.40,
   logic:"<b>選股邏輯：</b>只選已知收息股名單（成員標示「高息」／「穩定派息」），並以趨勢及穩定性評分。<b>股息率：</b>程式未有可靠的公開股息率數據來源，<b>不會估算股息率</b>，實際股息率以公司最新派息公布為準，下單前須查閱。<b>適合：</b>即使接貨亦不介意持有收息的客戶。<b>風險：</b>ELI 票息與股票股息是兩回事；除淨後股價通常會相應下調，影響 KO／Strike 距離，派息亦可被削減。自行加入的股票未有分類，不會納入此策略。"},
- {key:"hot",name:"熱門活躍股",mode:"balanced",minScore:55,minVol:12,maxVol:999,corrTarget:0.40,
+ {key:"hot",name:"熱門活躍股",mode:"balanced",minScore:50,minVol:12,maxVol:999,corrTarget:0.40,
   logic:"<b>選股邏輯：</b>以近 20 日平均成交額排名優先（成交額來自東方財富／騰訊／第三後備公開日線，數據日期逐隻標明；沒有成交額數據的股票不會入圍，程式不會估算），成交最活躍、客人熟悉的大牌股為主。<b>好處：</b>流動性高，發行商對沖較容易，定價通常較好，客人亦容易理解及跟進。<b>風險：</b>熱門股波幅及估值可以偏高，成交活躍不代表趨勢向好，仍須查看最弱一環及警告。"},
- {key:"tech",name:"科技主題股",mode:"iv",minScore:48,minVol:25,maxVol:999,corrTarget:0.45,
+ {key:"tech",name:"科技主題股",mode:"iv",minScore:40,minVol:25,maxVol:999,corrTarget:0.45,
   logic:"<b>選股邏輯：</b>只選 AI、半導體、互聯網平台等科技主題股，波幅高、票息潛力大。<b>適合：</b>看好科技主題、追求票息並接受較高接貨風險的客戶。<b>風險：</b>科技股回吐快、業績及消息波動大，同屬科技主題令相關性偏高，板塊調整時全籃同時受壓；切勿只追求高票息。自行加入的股票未有分類，不會納入此策略。"}
 ];
 function strategyOf(key){
@@ -1130,18 +1130,19 @@ function strategyScore(s,strategy){
   if(strategy.key==="tech")return techScore(s);
   return scoreOf(s,strategy.mode);
 }
-function strategyEligible(s,market,strategy){
+function strategyEligible(s,market,strategy,floor){
   if(s.market!==market||!s.closes)return false;
-  if(strategyScore(s,strategy)<strategy.minScore)return false;
+  var need=floor==null?strategy.minScore:floor;
+  if(strategyScore(s,strategy)<need)return false;
   if(s.vol60<strategy.minVol||s.vol60>strategy.maxVol)return false;
   if((s.turnover20||0)<0.5)return false;
-  if(strategy.key==="trend"&&trendScore(s)<45)return false;
+  if(strategy.key==="trend"&&floor==null&&trendScore(s)<40)return false;
   if(strategy.key==="margin"&&s.pos52>88)return false;
   if(strategy.key==="sector"&&!SECTORS[s.code])return false;
   if(strategy.key==="trad"&&!TRADITIONAL[s.code])return false;
   if(strategy.key==="div"&&!DIVIDEND[s.code])return false;
   if(strategy.key==="tech"&&!TECH[s.code])return false;
-  if(strategy.key==="hot"){var r=turnoverRank(s);if(!r||r.pct<60)return false;}
+  if(strategy.key==="hot"){var r=turnoverRank(s);if(!r||(floor==null&&r.pct<55))return false;}
   return true;
 }
 function sizeLabel(size){return size===1?"單頭":size+" 隻";}
@@ -1207,23 +1208,43 @@ function basketObjective(st,strategy){
   return obj;
 }
 function suggestRecommendations(market,strategy,size){
-  var eligible=POOL.filter(function(s){return strategyEligible(s,market,strategy);})
-    .sort(function(a,b){return strategyScore(b,strategy)-strategyScore(a,strategy);});
-  if(strategy.key==="sector"&&suggestSector)
-    eligible=eligible.filter(function(s){return SECTORS[s.code]===suggestSector;});
-  var pool=strategy.key==="sector"?eligible:eligible.slice(0,15);
-  if(eligible.length<size)return{items:[],eligible:eligible.length};
-  if(size===1){
-    return{eligible:eligible.length,items:pool.slice(0,3).map(function(s){
-      return{strategy:strategy,stats:basketStats([s],strategy)};})};
+  var asked=size, floor=strategy.minScore, relaxed=false;
+  function gather(f){
+    var list=POOL.filter(function(s){return strategyEligible(s,market,strategy,f);})
+      .sort(function(a,b){return strategyScore(b,strategy)-strategyScore(a,strategy);});
+    if(strategy.key==="sector"&&suggestSector)
+      list=list.filter(function(s){return SECTORS[s.code]===suggestSector;});
+    return list;
   }
-  var combos=combosOf(pool,size);
-  if(strategy.key==="sector")
+  var eligible=gather(null);
+  if(eligible.length<asked){
+    relaxed=true;
+    floor=0;
+    eligible=gather(0);
+  }
+  var used=Math.min(asked, eligible.length);
+  if(!used)return{items:[],eligible:0,relaxed:relaxed,asked:asked,used:0,floor:floor};
+  var pool=strategy.key==="sector"?eligible:eligible.slice(0,15);
+  if(used===1){
+    return{eligible:eligible.length,relaxed:relaxed,asked:asked,used:1,floor:floor,
+      items:pool.slice(0,3).map(function(s){
+        return{strategy:strategy,stats:basketStats([s],strategy),relaxed:relaxed,asked:asked};})};
+  }
+  var combos=combosOf(pool,used);
+  if(strategy.key==="sector"){
     combos=combos.filter(function(members){
       return members.every(function(s){return SECTORS[s.code]===SECTORS[members[0].code];});});
+    if(!combos.length){
+      var by={}, i;
+      pool.forEach(function(s){var k=SECTORS[s.code];(by[k]=by[k]||[]).push(s);});
+      var best=null;
+      Object.keys(by).forEach(function(k){if(!best||by[k].length>best.length)best=by[k];});
+      if(best){used=Math.min(asked,best.length);combos=combosOf(best,used);}
+    }
+  }
   var candidates=combos.map(function(members){
     var st=basketStats(members,strategy);
-    return{strategy:strategy,stats:st,obj:basketObjective(st,strategy)};
+    return{strategy:strategy,stats:st,obj:basketObjective(st,strategy),relaxed:relaxed,asked:asked};
   }).sort(function(a,b){return b.obj-a.obj;});
   var picked=[];
   while(picked.length<3&&candidates.length){
@@ -1233,12 +1254,12 @@ function suggestRecommendations(market,strategy,size){
       picked.forEach(function(p){
         c.stats.members.forEach(function(s){
           if(p.stats.members.indexOf(s)>=0)overlap++;});});
-      var adj=c.obj-overlap*(size===2?5:4);
+      var adj=c.obj-overlap*(used===2?5:4);
       if(adj>bestAdj){bestAdj=adj;bestIdx=idx;}
     });
     picked.push(candidates.splice(bestIdx,1)[0]);
   }
-  return{items:picked,eligible:eligible.length};
+  return{items:picked,eligible:eligible.length,relaxed:relaxed,asked:asked,used:used,floor:floor};
 }
 function corrText(c){
   if(c>=0.6)return"偏高：同升同跌，KO 較為一致、較為穩健，但票息通常較低，大市或板塊下跌時全籃受壓";
@@ -1364,6 +1385,9 @@ function renderSuggest(){
     strategy.logic+'<br>'+sizeNote(suggestSize);
   var result=suggestRecommendations(suggestMarket,strategy,suggestSize);
   suggestCache=result.items;
+  var relaxNote="";
+  if(result.used<result.asked)relaxNote='<p class="note">這個名單湊不夠 '+sizeLabel(result.asked)+'，下面改為 '+sizeLabel(result.used)+'，不會留空。</p>';
+  else if(result.relaxed)relaxNote='<p class="note">達標股票不足 '+sizeLabel(suggestSize)+'，已放寬評分門檻，下面是最接近的組合。</p>';
   if(!result.items.length){
     el.innerHTML='<div class="suggest-grid"><article class="sbasket">'+
       '<span class="styletag">'+marketLab+' · '+strategy.name+' · '+sizeLabel(suggestSize)+'</span>'+
@@ -1374,7 +1398,7 @@ function renderSuggest(){
       +'</p></article></div>';
     return;
   }
-  el.innerHTML='<div class="suggest-grid">'+result.items.map(function(b,idx){
+  el.innerHTML=relaxNote+'<div class="suggest-grid">'+result.items.map(function(b,idx){
     var st=b.stats,size=st.members.length;
     var members=st.scored.map(function(x){
       var s=x.s,g=gradeOf(x.score),isWeak=size>1&&s===st.weakest.s;
