@@ -645,8 +645,12 @@
       </section>
 
       <section class="panel" aria-label="提醒">
-        <h2>提醒 / 需要跟進</h2>
-        <p class="small dim" style="margin:-4px 0 10px">跟進完成後勾選「已跟進」（可在此逐項勾選，或在下方 ELI 卡片頂部一次勾選全部），該項目會從清單及上方計數中消失，移至下方「已跟進」區；同一產品其後出現新類別提醒，仍會顯示。解鎖後，如有 ELI（FCN）或 PBE 提早贖回、30 日內到期、已到期或已接貨，會自動彈出提醒；該項勾選「已跟進」後不會再彈。鎖屏通知不會顯示客戶名稱。</p>
+        <div class="price-head">
+          <h2>提醒 / 需要跟進</h2>
+          <label class="switchline"><input type="checkbox" id="popupToggle" checked />
+            彈出提醒</label>
+        </div>
+        <p class="small dim" id="popupStatus" style="margin:6px 0 10px">跟進完成後勾選「已跟進」（可在此逐項勾選，或在下方 ELI 卡片頂部一次勾選全部），該項目會從清單及上方計數中消失，移至下方「已跟進」區；同一產品其後出現新類別提醒，仍會顯示。開啟「彈出提醒」後，ELI（FCN）或 PBE 提早贖回、30 日內到期、已到期或已接貨會自動彈出；關閉後清單仍然保留，只是不再彈出。鎖屏通知不會顯示客戶名稱。</p>
         <div class="tiles" id="tiles"></div>
         <div class="banner" id="alertBanner">
           <span id="alertBannerText"></span>
@@ -2102,6 +2106,7 @@ function openEventPopup(items) {
   fireSystemNotice(items);
 }
 function fireSystemNotice(items) {
+  if (!popupPref.enabled) return;
   if (!window.Notification || Notification.permission !== "granted" || !items.length) return;
   var nCall = items.filter(function (a) { return a.type === "earlyCall"; }).length;
   var nMat = items.length - nCall;
@@ -2121,7 +2126,21 @@ function scheduleEventPopup() {
   clearTimeout(popupTimer);
   popupTimer = setTimeout(showEventPopup, 450);
 }
+var POPUP_PREF_KEY = "eli-fenxiang-popup-v1";
+var popupPref = { enabled: true };
+function loadPopupPref() {
+  try {
+    if (storageOK) popupPref.enabled = localStorage.getItem(POPUP_PREF_KEY) !== "0";
+  } catch (e) { /* keep default on */ }
+  var tg = document.getElementById("popupToggle");
+  if (tg) tg.checked = popupPref.enabled;
+}
+function savePopupPref() {
+  try { if (storageOK) localStorage.setItem(POPUP_PREF_KEY, popupPref.enabled ? "1" : "0"); }
+  catch (e) { /* preference only */ }
+}
 function showEventPopup() {
+  if (!popupPref.enabled) return;
   if (!vault.unlocked || document.body.classList.contains("locked")) return;
   var fresh = eventPopupCandidates().filter(function (a) { return !popupSeen[a.id + "|" + a.type]; });
   if (!fresh.length) return;
@@ -2134,6 +2153,7 @@ function showEventPopup() {
   openEventPopup(fresh);
 }
 function enableEventNotices() {
+  if (!popupPref.enabled) { toast("請先開啟「彈出提醒」。", true); return; }
   if (!window.Notification) {
     toast("此瀏覽器不支援鎖屏通知。開啟 App 時仍會彈出提醒。", true);
     return;
@@ -5194,6 +5214,7 @@ function enterApp() {
     if (sw) sw.style.display = "block";
   }
   loadAutoPricePref();
+  loadPopupPref();
   render();
   updateBioUI();
   if (!autoPrice.enabled)
@@ -6017,6 +6038,19 @@ document.addEventListener("change", function (e) {
         bi++;
       }
     }
+  }
+  if (e.target.id === "popupToggle") {
+    popupPref.enabled = e.target.checked;
+    savePopupPref();
+    if (popupPref.enabled) {
+      popupSeen = {};
+      toast("已開啟彈出提醒。");
+      scheduleEventPopup();
+    } else {
+      closeEventPopup(false);
+      toast("已關閉彈出提醒。清單仍然保留，只是不再彈出。");
+    }
+    return;
   }
   if (e.target.id === "autoPriceToggle") {
     autoPrice.enabled = e.target.checked;
