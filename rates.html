@@ -106,7 +106,7 @@ summary{cursor:pointer;color:var(--gold-ink);font-weight:700;font-size:14px}
 
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px;font-size:12px;font-weight:700;color:var(--dim)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:4px;vertical-align:-1px}
-.spark{width:100%;height:132px;display:block;margin-top:2px}
+.spark{width:100%;height:168px;display:block;margin-top:2px}
 .scroll{overflow-x:auto;margin-top:4px}
 table.p{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12.5px}
 table.p th,table.p td{padding:5px 3px;text-align:right}
@@ -129,19 +129,19 @@ table.p .sub{display:block;font-weight:700;margin-top:1px}
 <div class="chart">
 <h2>主流貨幣</h2>
 <div id="chart"></div>
-<p class="note">「加」是高過現時政策利率 10 點或以上，「減」是低 10 點或以上，其餘是「平」。數字是點子。這是一段時間的平均掉期，不是該次會議的概率。英鎊用 12月14日央行曲線；歐元、日圓、美元、瑞郎、加元用 12月15日同業中間價。美元和加元沒有 6 個月報價。聯儲局對比區間中間 4.125%。澳洲、紐西蘭未有同一套短端。</p>
+<p class="note">「加」是高過現時政策利率 10 點或以上，「減」是低 10 點或以上，其餘是「平」。數字是點子，不是該次會議的概率。下面五張路徑圖只得美元、歐元、英鎊、日圓、加元：日期都是 12月15日、12月8日、11月13日、9月15日，期限都是 2 年、5 年、10 年，左邊是利率。澳元、紐元、瑞郎、人民幣、港元沒有這四日的同一套曲線，所以沒有圖。</p>
 </div>
 <div id="list"></div>
 <p class="note">只供溝通參考，並不構成投資建議或買賣要約。正式利率及議息時間以央行為準。英鎊曲線：<a class="ext" href="https://www.bankofengland.co.uk/statistics/yield-curves" target="_blank" rel="noopener noreferrer">英倫銀行</a>。其餘有路徑的貨幣：<a class="ext" href="https://www.checkmyswap.com/" target="_blank" rel="noopener noreferrer">DTCC／Eurex 掉期成交公開彙編</a>，短端方向用 12月15日同業中間價。港元基本利率見<a class="ext" href="https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261210-3/" target="_blank" rel="noopener noreferrer">金管局 12月10日新聞稿</a>。</p>
 </div>
 <a class="homePill" href="index.html">‹ 首頁</a>
 <script>
-var PATHS = {"GBP": {"now": {"1M": 4.1501, "3M": 4.2244, "1Y": 4.4837, "2Y": 4.5377, "5Y": 4.3999}, "w": {"1M": 4.1255, "3M": 4.2295, "1Y": 4.575, "2Y": 4.6868, "5Y": 4.5646}, "m": {"1M": 3.9936, "3M": 4.1244, "1Y": 4.5549, "2Y": 4.7549, "5Y": 4.7369}, "q": {"1M": 3.7855, "3M": 3.8937, "1Y": 4.3952, "2Y": 4.6457, "5Y": 4.7078}}, "USD": {"now": {"1Y": 4.6315, "2Y": 4.5415, "5Y": 4.3795, "10Y": 4.444}, "w": {"1Y": 4.6755, "2Y": 4.673, "5Y": 4.5616, "10Y": 4.6048}, "m": {"1Y": 4.6353, "2Y": 4.7325, "5Y": 4.6968, "10Y": 4.7662}, "q": {"1Y": 4.4065, "2Y": 4.5418, "5Y": 4.5556, "10Y": 4.6081}}, "EUR": {"now": {"1Y": 2.8768, "2Y": 2.8523, "5Y": 2.8355, "10Y": 2.9535}, "w": {"1Y": 2.8875, "2Y": 2.923, "5Y": 2.9109, "10Y": 3.028}, "m": {"1Y": 2.9442, "2Y": 3.0724, "5Y": 3.1119, "10Y": 3.2117}, "q": {"1Y": 2.9883, "2Y": 3.1368, "5Y": 3.163, "10Y": 3.2798}}, "JPY": {"now": {"1Y": 1.7016, "2Y": 1.7827, "5Y": 2.0047, "10Y": 2.4518}, "w": {"1Y": 1.6838, "2Y": 1.8088, "5Y": 2.0938, "10Y": 2.5813}, "m": {"1Y": 1.6573, "2Y": 1.8619, "5Y": 2.2412, "10Y": 2.7614}, "q": {"1Y": 1.5835, "2Y": 1.8745, "5Y": 2.333, "10Y": 2.8956}}, "CAD": {"now": {"2Y": 3.0182, "5Y": 3.086, "10Y": 3.31}, "w": {"2Y": 3.2381, "5Y": 3.2955, "10Y": 3.4925}, "m": {"2Y": 3.2537, "5Y": 3.412, "10Y": 3.6235}, "q": {"2Y": 3.0451, "5Y": 3.4943, "10Y": 3.7188}}};
+var PATHS = {"GBP": {"now": {"2Y": 4.5616, "5Y": 4.4339, "10Y": 4.5414}, "w": {"2Y": 4.7348, "5Y": 4.625, "10Y": 4.7033}, "m": {"2Y": 4.8115, "5Y": 4.7978, "10Y": 4.899}, "q": {"2Y": 4.7308, "5Y": 4.8032, "10Y": 4.9556}}, "USD": {"now": {"1Y": 4.6315, "2Y": 4.5415, "5Y": 4.3795, "10Y": 4.444}, "w": {"1Y": 4.6755, "2Y": 4.673, "5Y": 4.5616, "10Y": 4.6048}, "m": {"1Y": 4.6353, "2Y": 4.7325, "5Y": 4.6968, "10Y": 4.7662}, "q": {"1Y": 4.4065, "2Y": 4.5418, "5Y": 4.5556, "10Y": 4.6081}}, "EUR": {"now": {"1Y": 2.8768, "2Y": 2.8523, "5Y": 2.8355, "10Y": 2.9535}, "w": {"1Y": 2.8875, "2Y": 2.923, "5Y": 2.9109, "10Y": 3.028}, "m": {"1Y": 2.9442, "2Y": 3.0724, "5Y": 3.1119, "10Y": 3.2117}, "q": {"1Y": 2.9883, "2Y": 3.1368, "5Y": 3.163, "10Y": 3.2798}}, "JPY": {"now": {"1Y": 1.7016, "2Y": 1.7827, "5Y": 2.0047, "10Y": 2.4518}, "w": {"1Y": 1.6838, "2Y": 1.8088, "5Y": 2.0938, "10Y": 2.5813}, "m": {"1Y": 1.6573, "2Y": 1.8619, "5Y": 2.2412, "10Y": 2.7614}, "q": {"1Y": 1.5835, "2Y": 1.8745, "5Y": 2.333, "10Y": 2.8956}}, "CAD": {"now": {"2Y": 3.0182, "5Y": 3.086, "10Y": 3.31}, "w": {"2Y": 3.2381, "5Y": 3.2955, "10Y": 3.4925}, "m": {"2Y": 3.2537, "5Y": 3.412, "10Y": 3.6235}, "q": {"2Y": 3.0451, "5Y": 3.4943, "10Y": 3.7188}}};
 var SNAPS=[
- {id:"now",name:"現時",color:"var(--gold)"},
- {id:"w",name:"一週前",color:"#3b82f6"},
- {id:"m",name:"一個月前",color:"#a78bfa"},
- {id:"q",name:"三個月前",color:"#64748b"}
+ {id:"now",name:"現時",sub:"12月15日",color:"var(--gold)"},
+ {id:"w",name:"一週前",sub:"12月8日",color:"#3b82f6"},
+ {id:"m",name:"一個月前",sub:"11月13日",color:"#a78bfa"},
+ {id:"q",name:"三個月前",sub:"9月15日",color:"#64748b"}
 ];
 var TENOR_LABEL={
  "1M":"1個月","3M":"3個月","1Y":"1年","2Y":"2年","5Y":"5年","10Y":"10年"
@@ -150,36 +150,31 @@ var BANKS=[
  {id:"BOE",name:"英倫銀行",code:"BoE",ccy:"GBP",ccyName:"英鎊",rate:"4.00%",note:"Bank Rate",
   at:"2026-12-17T12:00:00Z",clock:"英國時間 12:00，香港 20:00",
   dates:["2026-12-17","2027-02-04","2027-03-18","2027-04-29","2027-06-17","2027-07-29","2027-09-16","2027-11-04","2027-12-16"],
-  tenors:["1M","3M","1Y","2Y","5Y"],
-  asof:{now:"12月14日",w:"12月8日",m:"11月13日",q:"9月15日"},
+  tenors:["2Y","5Y","10Y"], curve:"GBP",
   fwd:{next:15.0,m6:34.0,y1:48.4},
-  src:"英倫銀行 OIS 即期曲線（Bloomberg 報價，由央行計算）。現時用 12月14日，因為 12月15日的曲線尚未刊出。"},
+  src:"圖與其他四種貨幣同一來源、同一四日、同一期限。上方下次、半年、一年仍用英倫銀行 12月14日短端曲線。"},
  {id:"ECB",name:"歐洲央行",code:"ECB",ccy:"EUR",ccyName:"歐元",rate:"2.50%",note:"存款機制利率",
   at:"2026-12-17T12:15:00Z",clock:"歐洲中部時間 13:15，香港 20:15",
   dates:["2026-12-17","2027-02-04","2027-03-18","2027-04-29","2027-06-10","2027-07-22","2027-09-09","2027-10-28","2027-12-16"],
-  tenors:["1Y","2Y","5Y","10Y"], curve:"EUR",
-  asof:{now:"12月15日",w:"12月8日",m:"11月13日",q:"9月15日"},
+  tenors:["2Y","5Y","10Y"], curve:"EUR",
   fwd:{next:15.0,m6:30.0,y1:39.0},
   src:"€STR OIS，四個日期都來自 DTCC 掉期成交公開彙編。"},
  {id:"BOJ",name:"日本央行",code:"BoJ",ccy:"JPY",ccyName:"日圓",rate:"1.25%",note:"政策利率",
   at:"2026-12-18T03:00:00Z",clock:"倒數至日本時間正午，香港 11:00。正式時間以當日公布為準",
   dates:["2026-12-18","2027-01-22","2027-03-18","2027-04-28","2027-06-11","2027-07-22","2027-09-22","2027-10-29","2027-12-17"],
-  tenors:["1Y","2Y","5Y","10Y"], curve:"JPY",
-  asof:{now:"12月15日",w:"12月8日",m:"11月13日",q:"9月15日"},
+  tenors:["2Y","5Y","10Y"], curve:"JPY",
   fwd:{next:19.0,m6:33.0,y1:45.0},
   src:"TONA OIS，四個日期都來自 DTCC 或 Eurex 的掉期成交公開彙編。決定日為 12月18日。"},
  {id:"FED",name:"聯儲局",code:"Fed",ccy:"USD",ccyName:"美元",rate:"4.00\u20134.25%",note:"聯邦基金目標區間",
   at:"2027-01-27T19:00:00Z",clock:"美國東岸時間 14:00，香港時間 1月28日 03:00",
   dates:["2027-01-27","2027-03-17","2027-04-28","2027-06-09","2027-07-28","2027-09-15","2027-11-17"],
-  tenors:["1Y","2Y","5Y","10Y"], curve:"USD",
-  asof:{now:"12月15日",w:"12月8日",m:"11月13日",q:"9月15日"},
+  tenors:["2Y","5Y","10Y"], curve:"USD",
   fwd:{next:18.5,m6:null,y1:35.5},
   src:"SOFR OIS，四個日期都來自 DTCC 掉期成交公開彙編。1 年水平或與彭博中間價有差，移動方向仍可對照。"},
  {id:"BOC",name:"加拿大央行",code:"BoC",ccy:"CAD",ccyName:"加元",rate:"2.75%",note:"隔夜目標利率",
   at:"2027-01-27T14:45:00Z",clock:"加拿大東岸時間 09:45，香港 22:45",
   dates:["2027-01-27","2027-03-03","2027-04-28","2027-06-02","2027-07-21","2027-09-08","2027-10-27","2027-12-08"],
   tenors:["2Y","5Y","10Y"], curve:"CAD",
-  asof:{now:"12月15日",w:"12月8日",m:"11月13日",q:"9月15日"},
   fwd:{next:5.0,m6:null,y1:22.0},
   src:"CORRA OIS。舊日期沒有完整的 1 年成交，所以路徑由 2 年開始。四個日期同一來源。"},
  {id:"RBA",name:"澳洲央行",code:"RBA",ccy:"AUD",ccyName:"澳元",rate:"4.85%",note:"現金利率目標",
@@ -274,12 +269,25 @@ function spark(b){
       if(v!=null) vals.push(v);
     });
   });
-  var min=Math.min.apply(null,vals), max=Math.max.apply(null,vals);
-  if(max-min<0.08){min-=0.04; max+=0.04;}
-  var pad=(max-min)*0.16; min-=pad; max+=pad;
-  var W=320,H=128,L=8,R=8,T=10,B=22,n=b.tenors.length;
+  var dmin=Math.min.apply(null,vals), dmax=Math.max.apply(null,vals);
+  var span=Math.max(0.2, dmax-dmin);
+  var min=dmin-span*0.22, max=dmax+span*0.16;
+  var W=320,H=168,L=44,R=8,T=12,B=24,n=b.tenors.length;
   function x(i){return L+(n===1?(W-L-R)/2:i*(W-L-R)/(n-1));}
   function y(v){return T+(max-v)/(max-min)*(H-T-B);}
+  var step=span>1.2?0.5:(span>0.55?0.2:0.1);
+  var ticks=[], start=Math.ceil(min/step)*step;
+  for(var i=0;i<5;i++){
+    var tv=Math.round((start+i*step)*100)/100;
+    if(tv<=min+0.01||tv>=max-0.01) continue;
+    ticks.push(tv);
+  }
+  if(!ticks.length) ticks=[Math.round(((dmin+dmax)/2)*100)/100];
+  var grid=ticks.map(function(v){
+    var yy=y(v);
+    return '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy.toFixed(1)+'" y2="'+yy.toFixed(1)+'" stroke="currentColor" stroke-opacity="0.16"/>'
+      + '<text x="'+(L-6)+'" y="'+(yy+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="currentColor" opacity="0.78">'+v.toFixed(2)+"</text>";
+  }).join("");
   var lines=SNAPS.map(function(s){
     var d="", started=false;
     b.tenors.forEach(function(t,i){
@@ -292,9 +300,9 @@ function spark(b){
     return '<path d="'+d.trim()+'" fill="none" stroke="'+s.color+'" stroke-width="'+width+'" stroke-linejoin="round" stroke-linecap="round"/>';
   }).join("");
   var labels=b.tenors.map(function(t,i){
-    return '<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.62">'+esc(TENOR_LABEL[t])+'</text>';
+    return '<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.72">'+esc(TENOR_LABEL[t])+"</text>";
   }).join("");
-  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="利率路徑對照">'+lines+labels+'</svg>';
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="利率路徑，縱軸為百分率">'+grid+lines+labels+"</svg>";
 }
 function bpSpan(now, old){
   if(now==null||old==null) return "";
@@ -305,7 +313,7 @@ function bpSpan(now, old){
 }
 function table(b){
   var head="<tr><th>期限</th>"+SNAPS.map(function(s){
-    return "<th>"+esc(s.name)+'<span class="sub">'+esc(b.asof[s.id])+"</span></th>";
+    return "<th>"+esc(s.name)+'<span class="sub">'+esc(s.sub)+"</span></th>";
   }).join("")+"</tr>";
   var body=b.tenors.map(function(t){
     var now=b.path.now[t];
@@ -320,7 +328,7 @@ function table(b){
 }
 function legend(){
   return '<div class="legend">'+SNAPS.map(function(s){
-    return '<span><i style="background:'+s.color+'"></i>'+esc(s.name)+"</span>";
+    return '<span><i style="background:'+s.color+'"></i>'+esc(s.name)+" "+esc(s.sub)+"</span>";
   }).join("")+"</div>";
 }
 var SHOW=["USD","EUR","GBP","AUD","NZD","JPY","CHF","CAD","CNY","HKD"];
