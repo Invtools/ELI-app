@@ -431,13 +431,14 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </div>
   </div>
   <nav class="shortcutbar" aria-label="快速前往">
+    <button type="button" class="shortcut" data-shortcut="suggestPanel">建議推薦</button>
     <button type="button" class="shortcut" data-shortcut="lookupPanel">即時查股</button>
     <button type="button" class="shortcut" data-shortcut="screener">候選池</button>
     <button type="button" class="shortcut" data-shortcut="basketPanel">自選 Basket</button>
     <button type="button" class="shortcut" data-shortcut="termsView">製作 Terms 圖</button>
   </nav>
-  <p class="snapshot">主要用途：<b>挑選哪些股票適合用作 ELI underlying</b> —— IV／波幅高（票息潛力大）＋相對有利好因素（趨勢向好、並非持續陰跌的弱勢股），可在候選池按評分挑選，再自行組成 Basket。<br>
-  <b>每日自動更新數據</b>：開啟程式時會自動檢查，如數據並非最新交易日收市數據（或已相隔一個曆日／已有新收市數據），程式會自動向公開來源（東方財富優先，無法連接時以騰訊作後備，兩者均無法連接時再試第三後備渠道——美股及美股指數用新浪財經，港股用騰訊備用域名，邊個通就用邊個，卡上標明實際來源）取得最新約一年日線數據，更新全部候選股（港股＋美股）及指數，重新計算波幅（IV 代理）、MA、RSI、評級及圖表；同一日重新開啟會使用本機快取，不會重複取得。港股與美股收市時間不同，數據日期逐個市場標明；週末／假期會顯示最近交易日收市。免費公開報價可能延遲，並非交易所即時授權報價。</p>
+  <p class="snapshot">主要用途：<b>挑選哪些股票適合用作 ELI underlying</b> —— IV／波幅高（票息潛力大）＋相對有利好因素（趨勢向好、並非持續陰跌的弱勢股），並由程式<b>自動建議推薦</b>，無需自行逐隻組合。<br>
+  <b>每日自動更新數據</b>：開啟程式時會自動檢查，如數據並非最新交易日收市數據（或已相隔一個曆日／已有新收市數據），程式會自動向公開來源（東方財富優先，無法連接時以騰訊作後備，兩者均無法連接時再試第三後備渠道——美股及美股指數用新浪財經，港股用騰訊備用域名，邊個通就用邊個，卡上標明實際來源）取得最新約一年日線數據，更新全部候選股（港股＋美股）及指數，重新計算波幅（IV 代理）、MA、RSI、評級、十個策略推薦及圖表；同一日重新開啟會使用本機快取，不會重複取得。港股與美股收市時間不同，數據日期逐個市場標明；週末／假期會顯示最近交易日收市。免費公開報價可能延遲，並非交易所即時授權報價。</p>
   <div class="databar" id="dataBar">
     <div class="dstat" id="dataStatus" aria-live="polite">正在檢查數據日期…</div>
     <button type="button" class="ghost" id="refreshDataBtn">立即更新</button>
@@ -451,9 +452,71 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     <small>取得 issuer 報價後輸入條款，即可生成 FCN／PBE 客戶圖，可下載圖片或截圖經 WhatsApp 發送給客戶</small>
   </button>
 
+  <section class="panel suggest" id="suggestPanel">
+    <h2>建議：單頭／Basket（程式自動組合）</h2>
+    <p class="sub">無需自行逐隻挑選：選擇<b>市場、策略、隻數</b>，程式會即時按所選策略重新評分，提供首三個推薦供您選擇（<b>港股與美股分開</b>，不會混合組合）。組合 Basket 時並非只挑選評分最高的幾隻股票——會以 worst-of 邏輯檢查<b>最弱一環不可太弱、成員相關性、板塊是否過於集中</b>，並說明取捨。選定後點擊「複製組合」，即可貼上並向 issuer 索取報價；或點擊「以此組合輸入 Terms」製作客戶圖；程式<b>不會估算 coupon</b>，實際票息及能否以整籃形式出價，以 issuer 報價為準。您自行加入的股票加入候選池後，如評級達標，會自動納入重新計算。</p>
+    <div class="suggest-controls">
+      <div class="control-row">
+        <span class="control-lab" id="suggestMarketLab">市場</span>
+        <div class="seg" role="group" aria-labelledby="suggestMarketLab">
+          <button type="button" data-suggest-market="HK" aria-pressed="true">港股推薦</button>
+          <button type="button" data-suggest-market="US" aria-pressed="false">美股推薦</button>
+        </div>
+      </div>
+      <div class="control-row">
+        <span class="control-lab" id="suggestStrategyLab">策略</span>
+        <div class="seg" role="group" aria-labelledby="suggestStrategyLab">
+          <button type="button" data-suggest-strategy="agg" aria-pressed="true">高票息進取</button>
+          <button type="button" data-suggest-strategy="bal" aria-pressed="false">平衡</button>
+          <button type="button" data-suggest-strategy="cons" aria-pressed="false">保守穩健</button>
+          <button type="button" data-suggest-strategy="trend" aria-pressed="false">利好趨勢</button>
+          <button type="button" data-suggest-strategy="margin" aria-pressed="false">安全邊際</button>
+        </div>
+      </div>
+      <div class="control-row">
+        <span class="control-lab" id="suggestThemeLab">主題策略</span>
+        <div class="seg" role="group" aria-labelledby="suggestThemeLab">
+          <button type="button" data-suggest-strategy="sector" aria-pressed="false">同板塊組合</button>
+          <button type="button" data-suggest-strategy="trad" aria-pressed="false">傳統股</button>
+          <button type="button" data-suggest-strategy="div" aria-pressed="false">收息股組合</button>
+          <button type="button" data-suggest-strategy="hot" aria-pressed="false">熱門活躍股</button>
+          <button type="button" data-suggest-strategy="tech" aria-pressed="false">科技主題股</button>
+        </div>
+      </div>
+      <div class="control-row" id="suggestSectorRow" hidden>
+        <span class="control-lab" id="suggestSectorLab">板塊</span>
+        <div class="seg" role="group" aria-labelledby="suggestSectorLab" id="suggestSectorSeg"></div>
+      </div>
+      <div class="control-row">
+        <span class="control-lab" id="suggestSizeLab">隻數</span>
+        <div class="seg" role="group" aria-labelledby="suggestSizeLab">
+          <button type="button" data-suggest-size="1" aria-pressed="false">單頭</button>
+          <button type="button" data-suggest-size="2" aria-pressed="false">2 隻</button>
+          <button type="button" data-suggest-size="3" aria-pressed="true">3 隻</button>
+          <button type="button" data-suggest-size="4" aria-pressed="false">4 隻</button>
+        </div>
+      </div>
+      <div class="strategy-note" id="suggestSelection" aria-live="polite"></div>
+    </div>
+    <div id="suggestOut"></div>
+    <p class="msg" id="suggestMsg" aria-live="polite"></p>
+    <details class="method">
+      <summary>策略與隻數如何選擇？推薦如何組合？（並非只挑選最高分）</summary>
+      <div>
+        <b>十個策略</b>（首五個為基本策略，後五個為主題策略）：<b>高票息進取</b> IV／波幅優先，適合追求票息、接受接貨風險的客戶；<b>平衡</b>波幅與趨勢並重，適合大多數客戶；<b>保守穩健</b>趨勢平穩、波幅不過高、最弱一環須較強，適合保守型客戶，票息通常較低；<b>利好趨勢</b>趨勢向好及相對有利好因素優先（站上均線、近 3 個月有動力、RSI 未超買），適合重視 KO 機會與安全邊際的客戶，須防範追高後回吐；<b>安全邊際</b>股價位置偏低、距離 52 週高位有折讓、與支持位有緩衝者優先，適合希望買貨價相對便宜的客戶，但低位可能屬於弱勢，須查看趨勢有否轉差；<b>同板塊組合</b>全籃同一板塊（可自行選擇板塊，或由程式挑選最強板塊），相關性通常較高、同升同跌，票息通常較低，但一隻股票甩隊拖累全籃的機會亦較低，代價是板塊下跌時全籃同時受壓、沒有分散；<b>傳統股</b>只選傳統藍籌／舊經濟穩健股（候選池現以銀行、保險、能源及交易所為主，尚未有地產、公用、電訊預設股），趨勢穩陣與最弱一環優先，票息通常較低；<b>收息股組合</b>只選已知收息股名單（標示「高息」／「穩定派息」），適合即使接貨亦不介意持有收息的客戶——程式未有可靠的公開股息率數據來源，不會估算股息率，實際股息率以公司最新派息公布為準，下單前須查閱；<b>熱門活躍股</b>以近 20 日平均成交額排名優先（成交額來自東方財富／騰訊／第三後備公開日線，數據日期逐隻標明），成交活躍、客人熟悉的大牌股為主，流動性高，發行商對沖較容易，定價通常較好，但熱門股波幅及估值可以偏高；<b>科技主題股</b>只選 AI、半導體、互聯網平台等科技主題股，波幅高、票息潛力大，但科技股回吐及業績波動風險亦最高。轉換策略會即時重新評分及重新組合，同一隻股票在不同策略下的排名可以相差甚遠。<br>
+        <b>入圍門檻</b>：成員策略評分須達門檻（一般 55 分或以上；利好趨勢用相對趨勢排名，門檻 45 分加趨勢分 40 或以上，市況偏弱時挑選相對抗跌的股票）、日均成交額至少約 0.5 億；進取型另外要求 60 日歷史波幅（IV 代理）達 32% 或以上，保守型波幅不超過 55%，安全邊際策略不會挑選貼近 52 週高位或波幅超過 85% 的股票；同板塊策略因同一板塊內選擇有限，門檻為 36 分，最弱一環評分偏低時警告欄會特別標明，須慎選；傳統股、收息股及科技主題策略門檻分別為 40、42 及 40 分，並只限於已分類名單內的股票，自行加入的股票未有板塊／傳統／收息／科技分類，不會納入此四個策略；熱門活躍股以近 20 日平均成交額在該市場候選池的排名計分，排名須在前列（百分位 55 或以上）且策略評分達 50 分，沒有成交額數據的股票不會入圍，程式不會估算成交額。如合資格股票不足，程式寧願顯示未有合適推薦，也不會勉強將弱勢股加入組合。<br>
+        <b>worst-of 計算方法</b>：先取策略評分最高的合資格股票，窮舉該隻數的所有組合逐一評分：平均評分與<b>最弱一隻評分</b>佔最大比重（最弱的一隻決定整籃的 KO 與接貨風險，保守策略再加重最弱一環），再考慮平均波幅是否適合該策略、相關性是否貼近該策略目標；同板塊成員（同板塊策略除外，該策略反而以高相關性換取一致性）、趨勢下跌、RSI 超買、貼近一年低位、短期波幅急升都會扣分。首三個推薦之間如有重疊成員會被扣分，使三個推薦確實為不同選擇，而非同一組合更換一隻股票。<br>
+        <b>隻數取捨</b>：<b>單頭</b>沒有 worst-of 拖累，KO 與接貨只取決於一隻股票，條款通常簡單，但風險全部集中於一隻股票，該股如出現問題，沒有其他成員分擔；<b>2 隻</b>少一隻成分股，拖累較小，票息通常較低；<b>3 隻</b>是常見的平衡點；<b>4 隻</b>多一隻 worst-of 成分股，票息潛力通常最高，但一隻股票表現落後而拖累全籃的機會亦最高，選擇前須接受此取捨。<br>
+        <b>相關性取捨</b>：相關性低，發行商通常可提供較高票息，但成員中容易有一隻表現落後，在 worst-of 機制下拖累全籃；相關性高，同升同跌、KO 較為一致、較為穩健，但票息通常較低，大市或板塊下跌時全籃亦會受壓。進取型偏好以低相關性換取票息，保守型偏好以較高相關性換取一致性。<br>
+        <b>板塊</b>：預設候選股按主要業務分板塊（銀行、保險、互聯網、半導體、電動車等），同板塊成員會扣分（同板塊組合策略除外，該策略全籃同一板塊），避免全籃同一板塊風險疊加；自行加入的股票沒有板塊資料，會標示「未分類」，集中度須人手核實。<br>
+        推薦只是篩選起點：下單前請查閱業績公佈日期及消息面；實際 coupon、KO／KI 條款及哪些股票可用作 underlying，以 BNP／GS／UBS／HSBC 當日定價及名單為準。
+      </div>
+    </details>
+  </section>
+
   <section class="panel lookup" id="lookupPanel">
     <h2>即時查看新股票</h2>
-    <p class="sub">輸入港股或美股代號，即可查詢最新公開日線數據，並以與候選池相同的方法計算波幅（IV 代理）、評級、走勢圖及技術結論，無需先加入名單。查看後認為合適，才加入候選池／自選／自選 Basket；加入後會標示「自行加入」，可隨時移除。「即時」是指即時查詢分析，報價本身為公開日線收市價，並非即時報價，卡上會標明來源及截至日期。</p>
+    <p class="sub">輸入港股或美股代號，即可查詢最新公開日線數據，並以與候選池相同的方法計算波幅（IV 代理）、評級、走勢圖及技術結論，無需先加入名單。查看後認為合適，才加入候選池／自選／自選 Basket；加入後會標示「自行加入」，可隨時移除。已加入候選池的自行加入股票如評級達標，會自動納入上方「建議推薦」重新計算。「即時」是指即時查詢分析，報價本身為公開日線收市價，並非即時報價，卡上會標明來源及截至日期。</p>
     <div class="step-hint"><span class="step">第 1 步</span> 輸入股票代號 <span aria-hidden="true">→</span> <span class="step">第 2 步</span> 點擊金色按鈕查詢 <small>（或按鍵盤 Enter；尚未輸入代號時按鈕為淡色，輸入後會變成金色）</small></div>
     <form id="lookupForm">
       <input id="lookupCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"
@@ -503,7 +566,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
   <section class="panel" id="basketPanel">
     <h2>自選 Basket 組合檢查（進階 · worst-of）</h2>
-    <p class="sub">在下方直接輸入港股代號或美股 ticker 加入 Basket，或在候選卡點擊「加入自選 Basket」，選擇 2–4 隻股票組成一籃。直接輸入的股票如尚未在候選池，查得數據後會直接加入 Basket，並同時加入候選池、標示「自行加入」。FCN 多數採用 worst-of：一隻股票拖累，全籃均受影響，因此亦須查看相關性及最弱的一隻。</p>
+    <p class="sub">如希望自行組合或修改上方的建議，可使用此處：在下方直接輸入港股代號或美股 ticker 加入 Basket，或在建議推薦點擊「載入自選檢查」，或在候選卡點擊「加入自選 Basket」，選擇 2–4 隻股票組成一籃。直接輸入的股票如尚未在候選池，查得數據後會直接加入 Basket，並同時加入候選池、標示「自行加入」。FCN 多數採用 worst-of：一隻股票拖累，全籃均受影響，因此亦須查看相關性及最弱的一隻。</p>
     <div class="basket-add">
       <div class="basket-add-head"><span>自行輸入股票加入 Basket</span><span class="count" id="basketAddCount"></span></div>
       <form id="basketAddForm">
@@ -573,7 +636,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </section>
     <section class="panel" style="margin-top:0">
       <h2>匯出／匯入（備份及轉換裝置）</h2>
-      <p class="sub">記錄會自動儲存於本機裝置，無需每次匯出。此處的 JSON 匯出／匯入保留作備份及轉換裝置之用：內容包括自選股、到價提示、Basket、自行加入的股票（連日線數據）、Issuer Terms 輸入內容、客戶圖技術指標開關及升跌顏色選擇（預設綠升紅跌）。匯入後會取代現有清單，並自動儲存於本機裝置。</p>
+      <p class="sub">記錄會自動儲存於本機裝置，無需每次匯出。此處的 JSON 匯出／匯入保留作備份及轉換裝置之用：內容包括自選股、到價提示、Basket、自行加入的股票（連日線數據）、Issuer Terms 輸入內容、客戶圖技術指標開關、升跌顏色選擇（預設綠升紅跌）及建議推薦的市場／策略／隻數選擇。匯入後會取代現有清單，並自動儲存於本機裝置。</p>
       <div class="btnrow">
         <button class="primary" id="exportBtn" type="button">下載 JSON</button>
         <button class="ghost" id="copyBtn" type="button">複製 JSON</button>
@@ -600,7 +663,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
 <div id="termsView" hidden>
   <div class="top">
-    <button type="button" class="ghost" id="backToMainBtn">← 返回選股</button>
+    <button type="button" class="ghost" id="backToMainBtn">← 返回選股／建議推薦</button>
   </div>
   <h1 style="margin-top:14px">輸入 Issuer Terms<span class="tag">製作客戶圖</span></h1>
   <p class="snapshot">取得 issuer 報價後，將條款全部輸入下方，下方會即時生成一張簡潔的客戶圖（按 Excel 模板欄位及中英標籤，深藍金版本）。正在輸入的條款及 underlying 會自動儲存於本機裝置，返回選股頁或重新整理後再進入仍會保留；生成客戶圖後仍建議下載圖片或截圖保存。</p>
@@ -657,7 +720,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
   <section class="panel">
     <h2>2. Underlying 參考掛鈎股票（最多 4 隻）</h2>
-    <p class="sub">可由即時查詢一鍵帶入，亦可自行輸入代號，<b>輸入後須點擊金色按鈕「按此：查詢並帶入」</b>（或按鍵盤 Enter；港股為純數字、美股為英文代號）。Initial spot 會自動帶入收市價，可手動修改（例如 issuer 採用另一定價日收市價）；52 週高低、MA50、MA200、RSI 會自動計算供參考，客戶圖預設不顯示該幾行數字，改為採用綜合走勢圖，如希望顯示可在下方開啟開關。不使用的欄位請留空，客戶圖只會顯示已輸入的股票。</p>
+    <p class="sub">可由建議推薦／即時查詢一鍵帶入，亦可自行輸入代號，<b>輸入後須點擊金色按鈕「按此：查詢並帶入」</b>（或按鍵盤 Enter；港股為純數字、美股為英文代號）。Initial spot 會自動帶入收市價，可手動修改（例如 issuer 採用另一定價日收市價）；52 週高低、MA50、MA200、RSI 會自動計算供參考，客戶圖預設不顯示該幾行數字，改為採用綜合走勢圖，如希望顯示可在下方開啟開關。不使用的欄位請留空，客戶圖只會顯示已輸入的股票。</p>
     <div id="termsSlots"></div>
     <p class="msg" id="termsMsg" aria-live="polite"></p>
   </section>
@@ -687,7 +750,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
       <button type="button" class="primary" id="shareCardBtn" hidden>分享／儲存圖片（iPhone 推薦）</button>
       <button type="button" class="primary" id="previewPngBtn">生成圖片，長按儲存</button>
       <button type="button" class="ghost" id="downloadCardBtn">下載 PNG（桌面／Safari）</button>
-      <button type="button" class="ghost" id="backToMainBtn2">返回選股</button>
+      <button type="button" class="ghost" id="backToMainBtn2">返回選股／建議推薦</button>
     </div>
     <p class="msg" id="downloadMsg" aria-live="polite" style="text-align:center"></p>
     <div class="png-preview" id="pngPreviewWrap" hidden>
@@ -1393,7 +1456,7 @@ function renderBasket(){
   var countEl=document.getElementById("basketAddCount");
   if(countEl)countEl.textContent="目前 "+basket.length+"／4 隻";
   if(!basket.length){
-    el.innerHTML='<div class="empty">尚未選擇自選 Basket。可在上方直接輸入代號加入，或在候選卡點擊「加入自選 Basket」自行組成 2–4 隻，此處會即時檢查相關性及最弱一環。</div>';
+    el.innerHTML='<div class="empty">尚未選擇自選 Basket。可在上方直接輸入代號加入、使用上方建議推薦一鍵載入，或在候選卡點擊「加入自選 Basket」自行組成 2–4 隻，此處會即時檢查相關性及最弱一環。</div>';
     return;
   }
   var items=basket.map(poolFind).filter(Boolean);
@@ -1495,7 +1558,7 @@ function addToBasketByCode(){
     basket.push(pooled.code);
     input.value="";
     renderAll();
-    setBasketAddMsg("已查得並加入 "+esc(pooled.name)+"（"+esc(pooled.code)+"）至 Basket，數據截至 "+esc(pooled.asOf)+" 收市；同時加入候選池並標示「自行加入」。目前共 "+basket.length+"／4 隻。"+basketRecalcNote()+"已自動儲存於本機裝置。","ok");
+    setBasketAddMsg("已查得並加入 "+esc(pooled.name)+"（"+esc(pooled.code)+"）至 Basket，數據截至 "+esc(pooled.asOf)+" 收市；同時加入候選池並標示「自行加入」，如評級達標會納入建議推薦。目前共 "+basket.length+"／4 隻。"+basketRecalcNote()+"已自動儲存於本機裝置。","ok");
   }).catch(function(err){
     setBasketAddMsg(esc(err&&err.message?err.message:"查詢失敗，請再試一次。")+" 您輸入的「"+esc(raw.trim())+"」已保留，修改或稍候再點擊「加入 Basket」即可重試。","err");
     input.focus();
@@ -2749,7 +2812,7 @@ function renderTermsPreview(){
     (["ma20","ma50","ma200"].some(function(k){return terms.indicators[k];})?"同色虛線為已開啟的 MA 線；":"")+
     (terms.indicators.sr?"同色點線為支持／阻力位；":"")+
     '彩色虛線為 KO／Coupon Barrier、Strike、KI（如有）水平。</p>':
-    '<p class="note" style="text-align:center;padding:18px 6px">尚未輸入 underlying：請在上方輸入代號，此處會即時生成綜合走勢圖及客戶圖。</p>';
+    '<p class="note" style="text-align:center;padding:18px 6px">尚未輸入 underlying：請在上方輸入代號，或由建議推薦一鍵帶入，此處會即時生成綜合走勢圖及客戶圖。</p>';
   var indRows=indicatorRows(ms);
   var indTable=(ms.length&&indRows.length)?
     '<table class="cc ind">'+colgroup+'<tr><th>技術指標</th>'+ms.map(function(m){
@@ -2806,7 +2869,7 @@ function renderSlotInfo(i){
   var el=document.getElementById("slotInfo"+i);if(!el)return;
   var slot=terms.slots[i],s=slot.stock;
   if(!s){el.innerHTML='<span class="slotname">Underlying '+(i+1)+'（尚未輸入）</span>'+
-    '<div class="slotstats">尚未輸入：請在下方輸入代號，再點擊金色按鈕「查詢並帶入」（或按 Enter）。</div>';return;}
+    '<div class="slotstats">尚未輸入：請在下方輸入代號，再點擊金色按鈕「查詢並帶入」（或按 Enter），或由建議推薦帶入。</div>';return;}
   el.innerHTML='<span class="slotname">'+esc(s.name)+' '+esc(s.code)+'</span>'+(s.custom?'<span class="customtag">自行加入</span>':"")+
     '<div class="slotstats">'+(s.market==="HK"?"港股":"美股")+' · '+esc(s.currency)+
     ' · 收市價 '+fmt(s.price)+'（'+(s.asOf||SNAPSHOT_DATE)+'）'+
@@ -2855,7 +2918,7 @@ function lookupSlot(i){
   }).then(function(s){
     var pooled=ensureInPool(s);
     setSlotStock(i,pooled);renderAll();
-    msg.textContent="已查得並帶入 "+pooled.name+"（"+pooled.code+"），數據截至 "+pooled.asOf+" 收市；同時加入候選池並標示「自行加入」。";
+    msg.textContent="已查得並帶入 "+pooled.name+"（"+pooled.code+"），數據截至 "+pooled.asOf+" 收市；同時加入候選池並標示「自行加入」，如評級達標會納入建議推薦。";
   }).catch(function(err){
     msg.textContent=(err&&err.message?err.message:"查詢失敗，請再試一次。")+" 未有帶入任何股票，代號已保留，再點擊金色按鈕即可重試。";
   }).then(function(){
