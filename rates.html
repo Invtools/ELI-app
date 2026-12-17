@@ -70,6 +70,7 @@ table.scan td:first-child span{display:block;margin-top:2px;color:var(--dim);fon
 table.scan td.now{font-weight:800;font-size:13px;text-align:right;padding-right:8px}
 table.scan td.up{color:var(--up);font-weight:800}
 table.scan td.dn{color:var(--down);font-weight:800}
+table.scan .bp{display:block;margin-top:2px;font-size:11px;font-weight:800}
 table.scan td.span{text-align:left;color:var(--dim);font-size:12.5px;font-weight:700;padding-left:8px}
 table.scan td.na{color:var(--dim);font-weight:800}
 .tag{display:inline-block;min-width:22px;border-radius:6px;padding:1px 5px;font-size:13px;font-weight:800;margin-right:3px}
@@ -123,7 +124,7 @@ table.p .sub{display:block;font-weight:700;margin-top:1px}
 <body>
 <div class="wrap">
 <h1>央行利率<span>POLICY RATES</span></h1>
-<p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期已四捨五入至最接近的 0.25 厘（央行通常一次加減的幅度），不是掉期的原始小數。沒有短端報價就留空。現價如果不是 0.25 的倍數（例如澳元 4.85%），今年底仍寫現價，不強行改格。</p>
+<p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期已四捨五入至最接近的 0.25 厘。下一行是相對現在政策利率的差距；美元用區間中間值。沒有短端報價就留空。現價如果不是 0.25 的倍數（例如澳元 4.85%），今年底仍寫現價。</p>
 <div class="chart">
 <h2>主流貨幣</h2>
 <div id="chart"></div>
@@ -342,12 +343,17 @@ function cellRate(v, base, policy){
   var show=v;
   if(!(policy!=null && Math.abs(v-policy)<0.001)) show=Math.round(v/0.25)*0.25;
   show=Math.round(show*100)/100;
-  var cls="";
+  var cls="", delta="不變";
   if(base!=null){
-    if(show>base+0.045) cls="up";
-    else if(show<base-0.045) cls="dn";
+    var d=Math.round((show-base)*1000)/1000;
+    if(d>0.045) cls="up";
+    else if(d<-0.045) cls="dn";
+    if(Math.abs(d)>=0.005){
+      var places=(Math.round(Math.abs(d)*100)%25===0)?2:3;
+      delta=(d>0?"+":"")+d.toFixed(places)+"%";
+    }
   }
-  return '<td class="'+cls+'">'+show.toFixed(2)+"%</td>";
+  return '<td class="'+cls+'">'+show.toFixed(2)+'%<span class="bp">'+delta+"</span></td>";
 }
 function renderChart(){
   var by={};
