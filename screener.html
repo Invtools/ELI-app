@@ -105,7 +105,7 @@ h1{font-size:26px;margin:0;letter-spacing:.02em}
 h1 .tag{font-size:12px;color:var(--on-accent);background:var(--accent);border-radius:999px;padding:3px 10px;vertical-align:4px;margin-left:8px;font-weight:700}
 /* 快速前往：標題下方一排 shortcut，吸頂顯示，捲到任何位置都可跳轉 */
 .shortcutbar{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:60;
-  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;
   background:color-mix(in srgb,var(--card) 92%,transparent);
   border:1px solid var(--line);border-radius:22px;padding:6px;margin:14px 0 2px;
   box-shadow:0 10px 28px rgba(0,0,0,.28);
@@ -440,7 +440,6 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </div>
   </div>
   <nav class="shortcutbar" aria-label="快速前往">
-    <button type="button" class="shortcut" data-shortcut="eligiblePanel">名單查詢</button>
     <button type="button" class="shortcut" data-shortcut="suggestPanel">建議推薦</button>
     <button type="button" class="shortcut" data-shortcut="lookupPanel">即時查股</button>
     <button type="button" class="shortcut" data-shortcut="screener">候選池</button>
@@ -461,16 +460,6 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
   <button type="button" class="terms-cta" id="openTermsBtn">輸入 Issuer Terms／製作客戶圖 ›
     <small>取得 issuer 報價後輸入條款，即可生成 FCN／PBE 客戶圖，可下載圖片或截圖經 WhatsApp 發送給客戶</small>
   </button>
-
-  <section class="panel elig" id="eligiblePanel">
-    <h2>Eligible list 查詢</h2>
-    <p class="sub">輸入代號或名稱，查看是否在發行商 eligible list（458 隻：美股 206、港股 252）。<b>在名單上</b>是可作 underlying 的股票。<b>不在名單上</b>的，選股建議仍然可以出現。</p>
-    <form id="eligibleForm">
-      <input id="eligibleQ" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="例如 0700 / NVDA / 騰訊 / Apple" aria-label="查詢股票是否在 eligible list">
-      <button class="primary" type="submit">查詢</button>
-    </form>
-    <div id="eligibleOut" aria-live="polite"></div>
-  </section>
 
   <section class="panel suggest" id="suggestPanel">
     <h2>建議：單頭／Basket（程式自動組合）</h2>
@@ -536,14 +525,14 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
   <section class="panel lookup" id="lookupPanel">
     <h2>即時查看新股票</h2>
-    <p class="sub">輸入港股或美股代號，即可查詢最新公開日線數據，並以與候選池相同的方法計算波幅（IV 代理）、評級、走勢圖及技術結論，無需先加入名單。查看後認為合適，才加入候選池／自選／自選 Basket；加入後會標示「自行加入」，可隨時移除。已加入候選池的自行加入股票如評級達標，會自動納入上方「建議推薦」重新計算。「即時」是指即時查詢分析，報價本身為公開日線收市價，並非即時報價，卡上會標明來源及截至日期。</p>
-    <div class="step-hint"><span class="step">第 1 步</span> 輸入股票代號 <span aria-hidden="true">→</span> <span class="step">第 2 步</span> 點擊金色按鈕查詢 <small>（或按鍵盤 Enter；尚未輸入代號時按鈕為淡色，輸入後會變成金色）</small></div>
+    <p class="sub">輸入代號或名稱，一次過查看公開日線、波幅（IV 代理）、評級、走勢，以及是否在發行商 eligible list（458 隻）。<b>不在名單上</b>仍然可以查報價及加入建議。查看後認為合適，才加入候選池／自選／自選 Basket。報價為公開日線收市價，並非即時報價。</p>
+    <div class="step-hint"><span class="step">第 1 步</span> 輸入代號或名稱 <span aria-hidden="true">→</span> <span class="step">第 2 步</span> 點擊金色按鈕查詢 <small>（或按鍵盤 Enter）</small></div>
     <form id="lookupForm">
-      <input id="lookupCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"
-        placeholder="第 1 步：輸入代號，例如 0700 / NVDA" aria-label="股票代號（港股或美股），輸入後點擊金色按鈕查詢">
+      <input id="lookupCode" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search"
+        placeholder="例如 6166 / 0700 / NVDA / 騰訊" aria-label="股票代號或名稱">
       <button class="go-btn" id="lookupBtn" type="submit">第 2 步：按此查詢 →</button>
     </form>
-    <p class="lookupmsg" id="lookupMsg" aria-live="polite">純數字會自動視為港股（700 會自動轉為 0700），英文代號會自動視為美股。</p>
+    <p class="lookupmsg" id="lookupMsg" aria-live="polite">純數字視為港股，英文代號視為美股。同一結果會標明在不在 eligible list。</p>
     <div id="lookupResult"></div>
     <p class="note"><b>資料儲存於本機裝置：</b>自行加入的股票、自選、Basket 及到價提示會自動儲存於此裝置的瀏覽器，重新整理或關閉後再開啟會自動恢復，無需每次匯出。匯出／匯入 JSON 保留作備份及轉換裝置之用；清除瀏覽器網站資料會同時清除記錄，建議定期匯出備份。</p>
   </section>
@@ -1857,6 +1846,7 @@ function renderPreview(){
   el.innerHTML='<article class="preview">'+
     '<div class="detail-head"><div><div class="nm">'+esc(s.name)+'</div>'+tag+
     '<div class="cd">'+esc(s.code)+' · '+(s.market==="HK"?"港股":"美股")+' · '+esc(s.currency)+' · 數據截至 '+(s.asOf||SNAPSHOT_DATE)+' 收市</div>'+
+    eligibleStatus(s.code,s.market)+
     '<span class="grade '+g.c+'">'+g.t+' · '+sc+' 分</span></div>'+
     '<div style="text-align:right"><div class="big">'+fmt(s.price)+'</div>'+
     '<div class="'+cls(s.change)+'" style="font-weight:800">'+arrow(s.change)+sign(s.change)+' ('+sign(s.changePct)+'%)</div></div></div>'+
@@ -3615,7 +3605,7 @@ if("IntersectionObserver" in window){
   var shortcutObserver=new IntersectionObserver(function(entries){
     entries.forEach(function(en){if(en.isIntersecting)setCurrentShortcut(en.target.id);});
   },{rootMargin:"-25% 0px -65% 0px"});
-  ["eligiblePanel","suggestPanel","lookupPanel","screener","basketPanel"].forEach(function(id){
+  ["suggestPanel","lookupPanel","screener","basketPanel"].forEach(function(id){
     var el=document.getElementById(id);
     if(el)shortcutObserver.observe(el);
   });
@@ -3623,6 +3613,13 @@ if("IntersectionObserver" in window){
 
 /* ---- 事件 ---- */
 document.addEventListener("click",function(e){
+  var pick=e.target.closest("[data-elig-pick]");
+  if(pick){
+    var input=document.getElementById("lookupCode");
+    input.value=pick.dataset.eligPick;
+    document.getElementById("lookupForm").requestSubmit();
+    return;
+  }
   var sc=e.target.closest("[data-shortcut]");
   if(sc){
     /* 「製作 Terms 圖」同下方大掣一樣，直接開啟輸入 Issuer Terms／製作客戶圖畫面 */
@@ -3797,35 +3794,17 @@ function eligibleNameHits(text){
   });
   return hits;
 }
+function eligibleStatus(code,market){
+  var key=(market==="HK"||market==="H"?"H":"U")+":"+code;
+  var hit=ELIGIBLE_BY[key];
+  if(hit)return '<div class="elig-row"><div class="elig-yes">在 eligible list</div><div class="cd">'+esc(hit[2])+' · '+esc(hit[3])+'</div></div>';
+  return '<div class="elig-row"><div class="elig-no">不在 eligible list</div><div class="cd">選股建議仍然可以出現，只是不在這份發行商名單。</div></div>';
+}
 function eligibleCard(r){
   return '<div class="elig-row"><div class="elig-yes">在 eligible list</div>'+
     '<div style="font-weight:800;font-size:18px;margin-top:4px">'+esc(r[2])+'</div>'+
-    '<div class="cd">'+esc(r[0])+' · '+esc(r[3])+' · '+(r[1]==="H"?"港股":"美股")+'</div></div>';
-}
-function renderEligible(){
-  var box=document.getElementById("eligibleOut");
-  var raw=document.getElementById("eligibleQ").value;
-  var q=parseEligibleQuery(raw);
-  if(!q){box.innerHTML='<p class="note">輸入代號或名稱，例如 0700、NVDA、騰訊、Apple。</p>';return;}
-  if(q.kind==="code"){
-    var hit=ELIGIBLE_BY[q.market+":"+q.code];
-    if(!hit&&!q.market){}
-    if(hit){box.innerHTML=eligibleCard(hit);return;}
-    var named=eligibleNameHits(String(raw||"").trim().toLowerCase());
-    if(named.length){box.innerHTML=named.map(eligibleCard).join("");return;}
-    box.innerHTML='<div class="elig-row"><div class="elig-no">不在 eligible list</div>'+
-      '<div style="font-weight:800;font-size:18px;margin-top:4px">'+esc(q.code)+'</div>'+
-      '<div class="cd">'+(q.market==="H"?"港股":"美股")+'</div>'+
-      '<p class="note">這隻不在發行商名單。選股建議仍然可以出現。</p></div>';
-    return;
-  }
-  var hits=eligibleNameHits(q.text);
-  if(!hits.length){
-    box.innerHTML='<div class="elig-row"><div class="elig-no">找不到</div>'+
-      '<p class="note">沒有名稱包含「'+esc(raw.trim())+'」。可改用代號再查。不在名單的股票，選股建議仍然可以出現。</p></div>';
-    return;
-  }
-  box.innerHTML=hits.map(eligibleCard).join("")+(hits.length>=12?'<p class="note">只顯示首 12 個，請輸入更完整的名稱或代號。</p>':"");
+    '<div class="cd">'+esc(r[0])+' · '+esc(r[3])+' · '+(r[1]==="H"?"港股":"美股")+'</div>'+
+    '<button type="button" class="ghost" style="margin-top:8px" data-elig-pick="'+esc(r[0])+'">查看 '+esc(r[0])+' 報價及分析</button></div>';
 }
 document.getElementById("lookupForm").addEventListener("submit",function(e){
   e.preventDefault();
@@ -3833,8 +3812,17 @@ document.getElementById("lookupForm").addEventListener("submit",function(e){
   var input=document.getElementById("lookupCode");
   var raw=input.value;
   var norm=normalizeCode(raw);
-  if(!norm){
-    setLookupMsg("代號格式不正確：「"+esc(raw.trim()||"（空白）")+"」。港股請輸入純數字（例如 0700、700、9988），美股請輸入英文代號（例如 NVDA、BRK.B）。您輸入的內容已保留，修改後再點擊金色按鈕「按此查詢」。","err");
+  var q=parseEligibleQuery(raw);
+  var nameHits=q?eligibleNameHits(q.kind==="name"?q.text:String(raw||"").trim().toLowerCase()):[];
+  var exact=norm?ELIGIBLE_BY[(norm.market==="HK"?"H":"U")+":"+norm.code]:null;
+  if(!norm||(!exact&&nameHits.length&&!/^\d/.test(String(raw||"").trim()))){
+    if(nameHits.length===1){input.value=nameHits[0][0];setTimeout(function(){document.getElementById("lookupForm").requestSubmit();},0);return;}
+    if(nameHits.length){
+      document.getElementById("lookupResult").innerHTML=nameHits.map(eligibleCard).join("")+(nameHits.length>=12?'<p class="note">只顯示首 12 個，請輸入更完整的名稱或代號。</p>':"");
+      setLookupMsg("找到 "+nameHits.length+" 個名稱在 eligible list，點擊即可查看報價及分析。","ok");
+      return;
+    }
+    setLookupMsg("找不到：「"+esc(raw.trim()||"（空白）")+"」。可輸入代號（0700、6166、NVDA）或名稱（騰訊、Apple）。","err");
     input.focus();return;
   }
   var existing=poolFind(norm.code);
@@ -3849,7 +3837,7 @@ document.getElementById("lookupForm").addEventListener("submit",function(e){
   var btn=document.getElementById("lookupBtn");
   btn.disabled=true;btn.classList.remove("ready");
   btn.innerHTML='<span class="spinner" aria-hidden="true"></span>查詢中，請稍等…';
-  document.getElementById("lookupResult").innerHTML="";
+  document.getElementById("lookupResult").innerHTML=eligibleStatus(norm.code,norm.market);
   if(typeof dataState!=="undefined"&&dataState.updating)
     setLookupMsg('<span class="spinner" aria-hidden="true"></span>每日數據更新進行中，查詢 '+esc(norm.code)+' 已排隊，更新完成後會自動查詢，無需重新輸入，請稍候…');
   else
@@ -3963,9 +3951,7 @@ var resizeTimer=null;
 window.addEventListener("resize",function(){
   clearTimeout(resizeTimer);
   resizeTimer=setTimeout(function(){renderDetail();renderPreview();},200);
-});document.getElementById("eligibleForm").addEventListener("submit",function(e){e.preventDefault();renderEligible();});
-document.getElementById("eligibleQ").addEventListener("input",renderEligible);
-renderEligible();
+});
 initDailyUpdate();
 </script>
 
