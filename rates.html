@@ -123,11 +123,11 @@ table.p .sub{display:block;font-weight:700;margin-top:1px}
 <body>
 <div class="wrap">
 <h1>央行利率<span>POLICY RATES</span></h1>
-<p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期是隔夜掉期的水平，不是該次會議的投票結果。沒有短端報價就留空。</p>
+<p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期已四捨五入至最接近的 0.25 厘（央行通常一次加減的幅度），不是掉期的原始小數。沒有短端報價就留空。現價如果不是 0.25 的倍數（例如澳元 4.85%），今年底仍寫現價，不強行改格。</p>
 <div class="chart">
 <h2>主流貨幣</h2>
 <div id="chart"></div>
-<p class="note">今年底指 2026 年 12 月 31 日。英鎊、歐元、日圓的下次會議就在本週，所以兩格相同。美元、加元下次會議在 1 月，今年底用 1 個月掉期。澳元、紐元、瑞郎今年內沒有會議，今年底仍是現價。數字為 12月15日前後的收市快照。</p>
+<p class="note">今年底指 2026 年 12 月 31 日。英鎊、歐元、日圓的下次會議就在本週，所以兩格相同。美元、加元下次會議在 1 月，今年底用 1 個月掉期再取最接近的 0.25 厘。澳元、紐元、瑞郎今年內沒有會議，今年底仍是現價。快照為 12月15日前後收市。</p>
 </div>
 <div id="list"></div>
 <p class="note">只供溝通參考，並不構成投資建議或買賣要約。正式利率及議息時間以央行為準。英鎊曲線：<a class="ext" href="https://www.bankofengland.co.uk/statistics/yield-curves" target="_blank" rel="noopener noreferrer">英倫銀行</a>。其餘有路徑的貨幣：<a class="ext" href="https://www.checkmyswap.com/" target="_blank" rel="noopener noreferrer">DTCC／Eurex 掉期成交公開彙編</a>，短端方向用 12月15日同業中間價。港元基本利率見<a class="ext" href="https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261210-3/" target="_blank" rel="noopener noreferrer">金管局 12月10日新聞稿</a>。</p>
@@ -332,14 +332,22 @@ function legend(){
   }).join("")+"</div>";
 }
 var SHOW=["USD","EUR","GBP","AUD","NZD","JPY","CHF","CAD","CNY","HKD"];
-function cellRate(v, base){
+function policyNum(b){
+  if(!b||!b.rate||/[–\-]/.test(b.rate)) return null;
+  var n=parseFloat(b.rate);
+  return isFinite(n)?n:null;
+}
+function cellRate(v, base, policy){
   if(v==null) return '<td class="na">—</td>';
+  var show=v;
+  if(!(policy!=null && Math.abs(v-policy)<0.001)) show=Math.round(v/0.25)*0.25;
+  show=Math.round(show*100)/100;
   var cls="";
   if(base!=null){
-    if(v>base+0.045) cls="up";
-    else if(v<base-0.045) cls="dn";
+    if(show>base+0.045) cls="up";
+    else if(show<base-0.045) cls="dn";
   }
-  return '<td class="'+cls+'">'+v.toFixed(2)+"%</td>";
+  return '<td class="'+cls+'">'+show.toFixed(2)+"%</td>";
 }
 function renderChart(){
   var by={};
@@ -352,7 +360,7 @@ function renderChart(){
     if(b.follow) cells='<td class="span" colspan="2">'+esc(b.follow)+"</td>";
     else if(b.lpr) cells='<td class="na">—</td><td class="na">—</td>';
     else if(!b.fwd) cells='<td class="na">—</td><td class="na">—</td>';
-    else cells=cellRate(b.fwd.next,b.fwd.base)+cellRate(b.fwd.year,b.fwd.base);
+    else cells=cellRate(b.fwd.next,b.fwd.base,policyNum(b))+cellRate(b.fwd.year,b.fwd.base,policyNum(b));
     return "<tr><td><b>"+esc(b.ccyName)+"</b><span>"+esc(b.ccy+" · "+when)+"</span></td><td class=\"now\">"+esc(b.rate)+"</td>"+cells+"</tr>";
   }).join("");
   $("chart").innerHTML='<table class="scan"><thead><tr><th>貨幣</th><th>現在</th><th>下次預期</th><th>今年底</th></tr></thead><tbody>'+body+"</tbody></table>";
