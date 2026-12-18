@@ -417,43 +417,6 @@ function renderBrief(manual){
     }else paint(newsCache[key].items,err,false);
   });
 }
-function render(){
-  var a=assetOf(), m=marketOf();
-  state.market=m.id;
-  document.getElementById("assets").innerHTML=["equity","bond"].map(function(id){
-    var x=TREE[id];
-    return '<button type="button" class="chip'+(id===state.asset?" on":"")+'" data-asset="'+id+'">'+esc(x.name)+"</button>";
-  }).join("");
-  document.getElementById("markets").innerHTML=a.markets.map(function(x){
-    return '<button type="button" class="chip'+(x.id===m.id?" on":"")+'" data-market="'+x.id+'">'+esc(x.name)+"</button>";
-  }).join("");
-  var step2=state.asset==="equity"?"地區":"類別";
-  var step3=state.asset==="equity"?"行業":"分類";
-  var sec=focusSector(m);
-  var secIdx=m.sectors.indexOf(sec);
-  document.getElementById("lvl2").textContent="2 · "+step2;
-  document.getElementById("lvl3").textContent="3 · "+step3;
-  document.getElementById("sectorSel").setAttribute("aria-label",step3);
-  document.getElementById("sectorSel").innerHTML=m.sectors.map(function(s,idx){
-    return '<option value="'+idx+'"'+(idx===secIdx?" selected":"")+">"+esc(s.name)+"</option>";
-  }).join("");
-  document.getElementById("path").textContent=a.name+"  ›  "+m.name+"  ›  "+sec.name;
-  document.getElementById("panel").innerHTML=
-    '<section class="market"><h2>'+esc(sec.name)+'</h2><div class="en">'+esc(m.name+" · "+m.en)+'</div><p class="blurb">'+esc(m.blurb)+'</p><div class="pills">'+
-    sec.items.map(function(item){return "<i>"+esc(item)+"</i>";}).join("")+"</div></section>";
-  save();
-  renderBrief();
-}
-document.body.addEventListener("click",function(e){
-  var asset=e.target.closest("[data-asset]");
-  if(asset){state.asset=asset.getAttribute("data-asset");state.market=TREE[state.asset].markets[0].id;state.sector="0";render();return;}
-  var market=e.target.closest("[data-market]");
-  if(market){state.market=market.getAttribute("data-market");state.sector="0";render();return;}
-});
-document.getElementById("sectorSel").addEventListener("change",function(){
-  state.sector=this.value;
-  render();
-});
 var OUTLOOK=[
   {title:"股票",talk:"美股反彈但估值與政策限制仍在，亞洲晶片供應鏈相對較強，其餘地區以中性整理為主。",rows:[
     {name:"美國",stance:"中性",cls:"",text:"美股連續兩日強力反彈，**標普500升逾3%、納斯達克升逾4%**，晶片股領漲，短倉回補放大升勢。惟兩月跌勢後估值未算便宜，聯儲局政策仍偏緊，反彈能否延續，須視乎盈利能否跟上。升勢與限制相抵，方向未定。"},
