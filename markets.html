@@ -51,7 +51,8 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang 
 h1{font-size:32px;font-weight:800;letter-spacing:.3px}
 h1 span{display:block;margin-top:4px;color:var(--gold-ink);font-size:12px;letter-spacing:2px}
 .note{margin-top:12px;color:var(--dim);font-size:14px;line-height:1.65}
-.bar{position:sticky;top:0;z-index:5;margin:16px -16px 0;padding:10px 16px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:16px -16px 0;padding:10px 16px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.bar::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px));height:env(safe-area-inset-top,0px);background:var(--bg)}
 .assets,.markets{display:flex;flex-wrap:wrap;gap:8px}
 .lvl{margin:12px 0 6px;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--dim)}
 select.sector{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:16px;font-weight:800}
