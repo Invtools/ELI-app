@@ -77,6 +77,9 @@ input,select,textarea{background:var(--surface);color:var(--text);border:1px sol
 .card h3{font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .tag{font-size:12px;font-weight:800;color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:3px 10px}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:12px;font-size:15px;line-height:1.55}
+.kv>div{min-height:46px}
+#list{overflow-anchor:none}
+.sortsel{padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:16px}
 @media(min-width:700px){.kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kv .k{color:var(--dim);font-size:13px}
 .hl{color:var(--gold-ink);font-weight:800}.bad{color:#f97066;font-weight:800}.good{color:#32d583;font-weight:800}
@@ -124,7 +127,8 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <div class="tabs" id="tabs"></div>
 <div class="row">
 <input class="search" id="search" type="search" placeholder="搜尋客戶名稱或 RM">
-<button class="btn ghost" id="groupBtn" type="button">按資金鏈分組</button>
+<select class="sortsel" id="sortSel" aria-label="排序"><option value="maturity">到期日最近</option><option value="latest">最新交易</option><option value="client">客戶名稱</option></select>
+<button class="btn ghost" id="groupBtn" type="button">取消資金鏈分組</button>
 <button class="btn" id="addBtn" type="button">＋ 新增記錄</button>
 </div>
 <div id="formBox"></div>
@@ -148,7 +152,8 @@ var REF_PAIRS=["AUD/USD","EUR/USD","GBP/USD","NZD/USD","USD/JPY","USD/CHF","USD/
 var CLPGD_TYPES=["歐式看好","歐式看淡","歐式區間"];
 var TYPES={plain:"Plain FX 直接買賣",clpd:"CLPD 外幣掛鉤存款",clpgd:"CLPGD 保本投資存款",switch:"定存貨幣活轉"};
 var KEY="fxRecordsEncV1";
-var records=[],rates=null,rateDate="",cnhProxy=false,filter="all",tileFilter="",editId=null,groupChain=false,prefillChain=null,pwKey=null,saltB64=null;
+var records=[],rates=null,rateDate="",cnhProxy=false,filter="all",tileFilter="",editId=null,prefillChain=null,pwKey=null,saltB64=null;
+var groupChain=true,sortMode="maturity";try{groupChain=localStorage.getItem("fxGroupChain")!=="0";sortMode=localStorage.getItem("fxSortMode")||"maturity";if(["maturity","latest","client"].indexOf(sortMode)<0)sortMode="maturity"}catch(e){}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fmt(n,d){if(n==null||!isFinite(n))return"—";return Number(n).toLocaleString("en-US",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}
@@ -171,7 +176,7 @@ function fetchFixing(r){
     var src="ECB 參考價";
     var done=function(){var p=pairFromRates(rm,ccys[0],ccys[1]);if(!p)throw new Error("no pair");
       r.fixingEst={obsDate:obs,rateDate:j.date,pair:p.pair,base:p.base,quote:p.quote,rate:p.rate,src:src};
-      save().then(render);};
+      save().then(function(){render(true)});};
     if(needCnh){var end=obs.replace(/-/g,"");var begD=new Date(obs+"T00:00:00");begD.setDate(begD.getDate()-14);
       var beg=begD.toISOString().slice(0,10).replace(/-/g,"");
       return fetch("https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=133.USDCNH&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55&klt=101&fqt=1&beg="+beg+"&end="+end)
@@ -181,7 +186,7 @@ function fetchFixing(r){
       }).catch(function(){done()});
     }
     done();
-  }).catch(function(){fixingFailed[r.id]=true;render()});
+  }).catch(function(){fixingFailed[r.id]=true;render(true)});
 }
 function ensureFixings(){records.forEach(function(r){if((r.type==="clpd"||r.type==="clpgd")&&!r.actual&&obsPassed(r)){if(r.fixingEst&&r.fixingEst.obsDate!==(r.obsDate||r.maturity)){r.fixingEst=null;delete fixingTried[r.id]}if(!r.fixingEst)fetchFixing(r)}})}
 function fixingEstHtml(r){
@@ -299,14 +304,14 @@ function loadRates(){
   })
   .then(function(){
     $("rateSrc").textContent="匯率來源：Frankfurter／歐洲央行 ECB 每日參考匯率（"+rateDate+"）"+(cnhProxy?"；人民幣暫以在岸 CNY 參考":"；人民幣為離岸 CNH（東方財富）")+"。非銀行報價，只供參考。";
-    render();
+    render(true);
   })
   .catch(function(e){
     rates=null;
     var b=$("rateBanner");b.innerHTML="匯率暫時未能載入（"+esc(e.message||e)+"），現價距離暫不顯示，記錄不受影響。 <button class=\"btn small\" id=\"retryRate\" type=\"button\">重新載入匯率</button>";
     b.classList.add("show");$("rateSrc").textContent="";
     var rb=$("retryRate");if(rb)rb.onclick=loadRates;
-    render();
+    render(true);
   });
 }
 /* ---------- 提醒計算 ---------- */
@@ -500,7 +505,30 @@ function cardHtml(r){
     +'<button class="btn ghost small" data-edit="'+r.id+'" type="button">修改</button>'
     +'<button class="btn ghost small" data-del="'+r.id+'" type="button">刪除</button></div></div>';
 }
-function render(){renumberChains();ensureFixings();
+
+function activityDate(r){var legs=chainOf(r);return legDate(legs[legs.length-1])||legDate(r)||""}
+function sortRecords(list,mode){
+  return list.slice().sort(function(a,b){
+    if(mode==="client"){var c=String(a.client||"").localeCompare(String(b.client||""),"zh-Hant");if(c)return c;return String(activityDate(b)).localeCompare(String(activityDate(a)))}
+    if(mode==="latest"){var d=String(activityDate(b)).localeCompare(String(activityDate(a)));if(d)return d;return String(b.id).localeCompare(String(a.id))}
+    var da=a.maturity?daysTo(a.maturity):null,db=b.maturity?daysTo(b.maturity):null;
+    if(da==null&&db==null)return String(activityDate(b)).localeCompare(String(activityDate(a)));
+    if(da==null)return 1;if(db==null)return -1;
+    /* 已到期排最前（最負），跟住最近到期 */
+    if(da!==db)return da-db;
+    return String(activityDate(b)).localeCompare(String(activityDate(a)));
+  });
+}
+function pickShown(list,group,tile){
+  if(!group||tile)return list.slice();
+  var byChain={},order=[];
+  list.forEach(function(r){var cid=chainIdOf(r);if(!byChain[cid]){byChain[cid]=[];order.push(cid)}byChain[cid].push(r)});
+  return order.map(function(cid){
+    var legs=byChain[cid].slice().sort(function(a,b){return chainPos(a)-chainPos(b)});
+    return legs[legs.length-1];
+  });
+}
+function render(keepScroll){var _sy=keepScroll?window.scrollY:null;renumberChains();ensureFixings();
   var rem=reminders();
   var tiles=[["soon",rem.soon,"7 日內到期"],["expired",rem.expired,"已到期未跟進"],["target",rem.atTarget,"Plain FX 到／近目標價"]];
   $("tiles").innerHTML=tiles.map(function(t){
@@ -519,19 +547,16 @@ function render(){renumberChains();ensureFixings();
   var q=($("search").value||"").trim().toLowerCase();
   var list=records.filter(function(r){
     return (filter==="all"||r.type===filter)&&inTile(r)&&(!q||(r.client||"").toLowerCase().indexOf(q)>=0||(r.rm||"").toLowerCase().indexOf(q)>=0||(r.productCode||"").toLowerCase().indexOf(q)>=0);
-  }).sort(function(a,b){
-    var da=a.maturity?daysTo(a.maturity):9999,db=b.maturity?daysTo(b.maturity):9999;return da-db;
   });
+  list=sortRecords(list,sortMode);
   var tileNames={soon:"7 日內到期",expired:"已到期未跟進",target:"Plain FX 到／近目標價"};
   var bar=tileFilter?'<div class="filterbar"><span>只顯示：<b>'+tileNames[tileFilter]+'</b>（'+list.length+' 筆）</span><button type="button" class="btn small" data-clear="1">顯示全部</button></div>':"";
   var emptyMsg=!records.length?'暫時沒有記錄。按「＋ 新增記錄」加入第一筆。':tileFilter?'呢個提醒類別暫時沒有記錄。按「顯示全部」睇返所有記錄。':q?'搜尋不到符合的記錄。':'呢個類別暫時沒有記錄。';
-  var shown=list;
-  if(groupChain){var seen={};shown=list.filter(function(r){
-    var legs=chainOf(r);if(legs.length<2)return true;
-    var cid=chainIdOf(r);if(seen[cid])return false;seen[cid]=true;
-    return r.id===legs[legs.length-1].id||!list.some(function(x){return x.id===legs[legs.length-1].id});
-  });}
+  var shown=sortRecords(pickShown(list,groupChain,tileFilter),sortMode);
   $("list").innerHTML=bar+(shown.length?shown.map(cardHtml).join(""):'<div class="empty">'+emptyMsg+'</div>');
+  $("groupBtn").textContent=groupChain?"取消資金鏈分組":"按資金鏈分組";
+  if($("sortSel").value!==sortMode)$("sortSel").value=sortMode;
+  if(_sy!=null&&Math.abs(window.scrollY-_sy)>1)window.scrollTo(0,_sy);
 }
 /* ---------- 表格 ---------- */
 function curOpts(sel){return CURS.map(function(c){return '<option'+(c===sel?" selected":"")+">"+c+"</option>"}).join("")}
@@ -659,7 +684,8 @@ $("tiles").onclick=function(e){var b=e.target.closest("[data-tile]");if(!b)retur
 $("tabs").onclick=function(e){var b=e.target.closest("[data-tab]");if(!b)return;filter=b.dataset.tab;tileFilter="";render()};
 $("search").oninput=render;
 $("addBtn").onclick=function(){showForm(null)};
-$("groupBtn").onclick=function(){groupChain=!groupChain;$("groupBtn").textContent=groupChain?"取消資金鏈分組":"按資金鏈分組";render()};
+$("groupBtn").onclick=function(){groupChain=!groupChain;try{localStorage.setItem("fxGroupChain",groupChain?"1":"0")}catch(e){}render()};
+$("sortSel").onchange=function(){sortMode=$("sortSel").value;try{localStorage.setItem("fxSortMode",sortMode)}catch(e){}render()};
 $("list").onclick=function(e){
   if(e.target.closest("[data-clear]")){tileFilter="";render();return}
   var ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]"),roll=e.target.closest("[data-roll]"),act=e.target.closest("[data-actual]");
