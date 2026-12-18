@@ -96,7 +96,6 @@ label.f{display:block;font-size:14px;font-weight:700;color:var(--dim)}label.f in
 .err{color:#f97066;font-weight:700;margin-top:12px;line-height:1.6}
 footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:24px}
 .empty{color:var(--dim);text-align:center;padding:36px 10px;line-height:1.7}
-.filterbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;margin:14px 0 4px;font-size:14px}
 </style>
 </head>
 <body>
@@ -140,6 +139,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 "use strict";
 var CURS=["HKD","USD","EUR","GBP","AUD","NZD","JPY","CHF","CAD","CNH"];
 var PRIO={EUR:0,GBP:1,AUD:2,NZD:3,USD:4,CAD:5,CHF:6,JPY:7,CNH:8,HKD:9};
+var REF_PAIRS=["AUD/USD","EUR/USD","GBP/USD","NZD/USD","USD/JPY","USD/CHF","USD/CAD","USD/CNH","USD/HKD","EUR/GBP","AUD/NZD","GBP/JPY","EUR/JPY","AUD/JPY"];
 var CLPGD_TYPES=["歐式看好","歐式看淡","歐式區間","一觸式美式看好","一觸式美式看淡","美式區間（雙不觸式）","定息系列"];
 var TYPES={plain:"Plain FX 直接買賣",clpd:"CLPD 外幣掛鉤存款",clpgd:"CLPGD 保本投資存款",switch:"定存貨幣活轉"};
 var KEY="fxRecordsEncV1";
@@ -310,9 +310,9 @@ function cardHtml(r){
   }else if(r.type==="clpgd"){
     var d2=daysTo(r.maturity);alert=d2!=null&&d2<=7;
     body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
-    body+=kv("類型",esc(r.clpgdType||"—"))+kv("參考貨幣對",esc(r.refPair||"—"));
+    body+=kv("參考貨幣對",esc(r.refPair||"—")+(r.refRate!=null?" @ "+rateFmt(r.refRate):""));
     body+=kv("高息（年）",r.high!=null?fmt(r.high)+"%":"—")+kv("低息（年）",r.low!=null?fmt(r.low)+"%":"—");
-    body+=kv("到期保本貨幣",esc(r.dep)+"（100% 保本）")+kv("到期日",maturityText(r));
+    body+=kv("到期保本貨幣",esc(r.dep)+"（100% 保本）")+kv("交易日期／起息日",esc(r.start||"—"))+kv("到期日",maturityText(r));
   }else{
     var d3=daysTo(r.maturity);alert=d3!=null&&d3<=7;
     var p=pairRate(r.from,r.to);
@@ -355,13 +355,7 @@ function render(){
   }).sort(function(a,b){
     var da=a.maturity?daysTo(a.maturity):9999,db=b.maturity?daysTo(b.maturity):9999;return da-db;
   });
-  var tileNames={soon:"7 日內到期",expired:"已到期未跟進",target:"Plain FX 到／近目標價"};
-  var bar=tileFilter?'<div class="filterbar"><span>只顯示：<b>'+tileNames[tileFilter]+'</b>（'+list.length+' 筆）</span><button type="button" class="btn small" data-clear="1">顯示全部</button></div>':"";
-  var emptyMsg=!records.length?'暫時沒有記錄。按「＋ 新增記錄」加入第一筆。'
-    :tileFilter?'呢個提醒類別暫時沒有記錄。按「顯示全部」睇返所有記錄。'
-    :q?'搜尋不到符合的記錄。'
-    :'呢個類別暫時沒有記錄。';
-  $("list").innerHTML=bar+(list.length?list.map(cardHtml).join(""):'<div class="empty">'+emptyMsg+'</div>');
+  $("list").innerHTML=list.length?list.map(cardHtml).join(""):'<div class="empty">暫時沒有記錄。按「＋ 新增記錄」加入第一筆。</div>';
 }
 /* ---------- 表格 ---------- */
 function curOpts(sel){return CURS.map(function(c){return '<option'+(c===sel?" selected":"")+">"+c+"</option>"}).join("")}
@@ -373,7 +367,7 @@ function showForm(r){
   var h='<form class="card" id="recForm"><h3>'+(r?"修改記錄":"新增記錄")+'</h3><div class="grid">';
   h+=field("產品類別",'<select name="type" id="fType">'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(k===t?" selected":"")+">"+TYPES[k]+"</option>"}).join("")+"</select>");
   h+=field("客戶名稱",inp("client",r&&r.client));
-  h+=field("負責 RM",inp("rm",r&&r.rm));
+  h+=field("負責 RM（可選）",inp("rm",r&&r.rm));
   h+='<div id="typeFields" style="display:contents"></div>';
   h+=field("備註",inp("note",r&&r.note));
   h+='</div><div class="err" id="formErr"></div><div class="acts" style="display:flex;gap:8px;margin-top:14px">'
@@ -401,10 +395,11 @@ function showForm(r){
       x+=field("存款貨幣",'<select name="dep">'+curOpts(r&&r.dep||"AUD")+"</select>");
       x+=field("掛鈎貨幣",'<select name="link">'+curOpts(r&&r.link||"USD")+"</select>");
       x+=field("存款額",inp("amount",r&&r.amount,"number","any"));
-      x+=field("類型",'<select name="clpgdType">'+CLPGD_TYPES.map(function(t){return '<option'+(r&&r.clpgdType===t?" selected":"")+">"+t+"</option>"}).join("")+"</select>");
-      x+=field("參考貨幣對（如 AUD/USD）",inp("refPair",r&&r.refPair));
+      x+=field("參考貨幣對",'<select name="refPair">'+REF_PAIRS.map(function(p){return '<option'+(r&&r.refPair===p?" selected":"")+">"+p+"</option>"}).join("")+"</select>");
+      x+=field("參考匯率（可選）",inp("refRate",r&&r.refRate,"number","any"));
       x+=field("高息 %（年）",inp("high",r&&r.high,"number","any"));
       x+=field("低息 %（年）",inp("low",r&&r.low,"number","any"));
+      x+=field("交易日期／起息日",inp("start",r&&r.start||new Date().toISOString().slice(0,10),"date"));
       x+=field("到期日",inp("maturity",r&&r.maturity,"date"));
     }else{
       x+=field("原貨幣",'<select name="from">'+curOpts(r&&r.from||"AUD")+"</select>");
@@ -423,7 +418,7 @@ function showForm(r){
     e.preventDefault();
     var fd=new FormData(e.target),o={id:editId||("fx"+Date.now()+Math.floor(Math.random()*9999)),followed:r?!!r.followed:false};
     ["type","client","rm","note","buy","sell","dep","link","from","to","underlying","tradeDate","start","maturity","clpgdType","refPair","switchDate"].forEach(function(k){var v=fd.get(k);if(v!=null&&v!=="")o[k]=v});
-    ["amount","dealt","target","stop","strike","coupon","high","low","agreed"].forEach(function(k){var v=parseFloat(fd.get(k));if(isFinite(v))o[k]=v});
+    ["amount","dealt","target","stop","strike","coupon","high","low","agreed","refRate"].forEach(function(k){var v=parseFloat(fd.get(k));if(isFinite(v))o[k]=v});
     if(!o.client){$("formErr").textContent="請填寫客戶名稱。";return}
     if(o.type!=="plain"&&!o.maturity){$("formErr").textContent="請填寫到期日。";return}
     if(editId){records=records.map(function(x){return x.id===editId?o:x})}else records.push(o);
@@ -433,11 +428,10 @@ function showForm(r){
 }
 /* ---------- 事件 ---------- */
 $("tiles").onclick=function(e){var b=e.target.closest("[data-tile]");if(!b)return;tileFilter=tileFilter===b.dataset.tile?"":b.dataset.tile;render()};
-$("tabs").onclick=function(e){var b=e.target.closest("[data-tab]");if(!b)return;filter=b.dataset.tab;tileFilter="";render()};
+$("tabs").onclick=function(e){var b=e.target.closest("[data-tab]");if(!b)return;filter=b.dataset.tab;render()};
 $("search").oninput=render;
 $("addBtn").onclick=function(){showForm(null)};
 $("list").onclick=function(e){
-  if(e.target.closest("[data-clear]")){tileFilter="";render();return}
   var ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]");
   if(ed){showForm(records.filter(function(r){return r.id===ed.dataset.edit})[0])}
   if(del){var r=records.filter(function(x){return x.id===del.dataset.del})[0];
