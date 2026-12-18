@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https: blob:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src https:; frame-src https:; worker-src 'self' blob:; font-src 'self' https: data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b1522">
+<link rel="icon" type="image/png" href="image.png">
+<title>每日市場報告 · Invtools</title>
+<script>
+function __holId(){
+  var L={2025:["01-29","05-31","10-06"],2026:["02-17","06-19","09-25"],2027:["02-06","06-09","09-15"],2028:["01-26","05-28","10-03"],2029:["02-13","06-16","09-22"],2030:["02-03","06-05","09-12"]};
+  var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),list=[];
+  for(var y=now.getFullYear()-1;y<=now.getFullYear()+1;y++){
+    var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),em=Math.floor((h+l-7*m+114)/31),ed=((h+l-7*m+114)%31)+1;
+    list.push(["newyear",y,1,1],["valentine",y,2,14],["easter",y,em,ed],["halloween",y,10,31],["christmas",y,12,25]);
+    if(L[y]){var ids=["cny","dragonboat","midautumn"];for(var j=0;j<3;j++){var pp=L[y][j].split("-");list.push([ids[j],y,Number(pp[0]),Number(pp[1])]);}}
+  }
+  var best=null,next=null;
+  list.forEach(function(x){var diff=Math.round((new Date(x[1],x[2]-1,x[3])-today)/86400000);
+    if(diff<=14&&diff>=-3){if(!best||Math.abs(diff)<Math.abs(best[1]))best=[x[0],diff];}
+    else if(diff>0&&(!next||diff<next[1]))next=[x[0],diff];});
+  return (best||next||["christmas"])[0];
+}
+try{
+  var __t=localStorage.getItem("eli-fenxiang-theme-v1");
+  if(__t==="green"||__t==="burgundy")__t="navy";
+  if(__t==="holiday")__t="hol-"+__holId();
+  if(__t&&__t!=="system")document.documentElement.setAttribute("data-theme",__t);
+}catch(e){}
+</script>
+<style>
+:root{--bg:#0b1522;--surface:#152238;--surface2:#1b2c47;--text:#eef2f7;--dim:#93a3b8;--border:#263650;--gold:#d9b45c;--gold-ink:#d9b45c;--on-gold:#10243e}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6f9;--surface:#ffffff;--surface2:#eef2f7;--text:#16283f;--dim:#5b6b7f;--border:#dde3ec;--gold:#b98a2f;--gold-ink:#8a6414;--on-gold:#10243e}}
+[data-theme="navy"]{--bg:#0b1522;--surface:#152238;--surface2:#1b2c47;--text:#eef2f7;--dim:#93a3b8;--border:#263650;--gold:#d9b45c;--gold-ink:#d9b45c;--on-gold:#10243e}
+[data-theme="grey"]{--bg:#17181a;--surface:#222428;--surface2:#2c2f34;--text:#f2f3f5;--dim:#a7adb8;--border:#3a3e45;--gold:#c9a86a;--gold-ink:#dcc08a;--on-gold:#1a1408}
+[data-theme="black"]{--bg:#000;--surface:#0d0d0f;--surface2:#17171a;--text:#f5f5f7;--dim:#a1a1aa;--border:#2c2c30;--gold:#d9b45c;--gold-ink:#e3c878;--on-gold:#141003}
+[data-theme="light"]{--bg:#f4f6f9;--surface:#fff;--surface2:#eef2f7;--text:#16283f;--dim:#5b6b7f;--border:#dde3ec;--gold:#b98a2f;--gold-ink:#8a6414;--on-gold:#10243e}
+[data-theme="eva"]{--bg:#1a0b2e;--surface:#2b1650;--surface2:#3a1f68;--text:#f5f0ff;--dim:#c9b8e8;--border:#5a3a8a;--gold:#8cff00;--gold-ink:#a6ff4d;--on-gold:#102500}
+[data-theme="hol-christmas"]{--bg:#0a2418;--surface:#123524;--surface2:#17452f;--text:#f2f7f0;--dim:#b9d2c0;--border:#2c5f43;--gold:#e3b341;--gold-ink:#f0c75e;--on-gold:#241a00}
+[data-theme="hol-newyear"]{--bg:#14100a;--surface:#211a10;--surface2:#2a2115;--text:#faf3e3;--dim:#d8c9a8;--border:#4d3d22;--gold:#f2c14e;--gold-ink:#f6cd6b;--on-gold:#241a00}
+[data-theme="hol-cny"]{--bg:#3d0a0a;--surface:#571111;--surface2:#671818;--text:#fff5e6;--dim:#f0c9a8;--border:#8a3434;--gold:#ffd166;--gold-ink:#ffd166;--on-gold:#3d0a0a}
+[data-theme="hol-valentine"]{--bg:#2b0f1e;--surface:#3f1730;--surface2:#4d1e3b;--text:#fff0f6;--dim:#eec2d6;--border:#7a3a5c;--gold:#ffb3c9;--gold-ink:#ffc2d4;--on-gold:#3f0f24}
+[data-theme="hol-easter"]{--bg:#f6f1fb;--surface:#fff;--surface2:#faf6ff;--text:#3d2b52;--dim:#6f5b8a;--border:#ddd0ee;--gold:#d98a1f;--gold-ink:#9a5b00;--on-gold:#2b1a00}
+[data-theme="hol-dragonboat"]{--bg:#06231f;--surface:#0b352e;--surface2:#0f443b;--text:#eafff8;--dim:#a9d8cb;--border:#1f6657;--gold:#e8c95a;--gold-ink:#f0d67c;--on-gold:#241d00}
+[data-theme="hol-midautumn"]{--bg:#0a1633;--surface:#12224d;--surface2:#182c61;--text:#f4f7ff;--dim:#b3c2e8;--border:#2c447e;--gold:#ffd166;--gold-ink:#ffd98a;--on-gold:#2b1d00}
+[data-theme="hol-halloween"]{--bg:#0d0a08;--surface:#1c1510;--surface2:#261c15;--text:#fff4e6;--dim:#d8bfa8;--border:#4d3822;--gold:#b388ff;--gold-ink:#c9a8ff;--on-gold:#1e0a33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:calc(64px + env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom))}
+.wrap{max-width:920px;margin:0 auto}
+h1{font-size:32px;font-weight:800;letter-spacing:.3px}
+h1 span{display:block;margin-top:4px;color:var(--gold-ink);font-size:12px;letter-spacing:2px}
+.note{margin-top:12px;color:var(--dim);font-size:14px;line-height:1.65}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:16px -16px 0;padding:10px 16px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.bar::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * env(safe-area-inset-top,0px));height:env(safe-area-inset-top,0px);background:var(--bg)}
+.assets,.markets{display:flex;flex-wrap:wrap;gap:8px}
+.lvl{margin:12px 0 6px;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--dim)}
+select.sector{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:16px;font-weight:800}
+button.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;cursor:pointer}
+button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.path{margin-top:14px;font-size:13px;font-weight:800;color:var(--gold-ink);letter-spacing:.3px}
+.market{margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px}
+.market h2{font-size:22px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.market .en{color:var(--dim);font-size:12px;font-weight:700;letter-spacing:1px;margin-top:2px}
+.market .blurb{margin-top:8px;color:var(--dim);font-size:14px;line-height:1.6}
+.sec{margin-top:10px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);overflow:hidden}
+.sec button.head{width:100%;text-align:left;background:transparent;color:inherit;border:0;padding:12px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer;font-weight:800;font-size:16px}
+.sec .body{display:none;padding:0 12px 12px}
+.sec.open .body{display:block}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills i{font-style:normal;font-size:13px;font-weight:700;border:1px solid var(--border);border-radius:999px;padding:5px 10px;background:var(--surface)}
+.foot{margin-top:14px;color:var(--dim);font-size:13px;line-height:1.6}
+.brief{margin-top:14px}
+.brief h2{font-size:18px;font-weight:800;margin-top:16px}
+.view{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-top:8px}
+.view p{color:var(--dim);font-size:15px;line-height:1.75}
+.view p+p{margin-top:10px}
+.view b{color:var(--text)}
+.news a{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px}
+.news a strong{display:block;font-size:15px;line-height:1.45}
+.news a span{display:block;margin-top:4px;color:var(--dim);font-size:12px;font-weight:700}
+.tone{font-weight:800}
+.tone.up{color:var(--up,#32d583)}
+.tone.dn{color:var(--down,#f97066)}
+.brief .reload{margin-top:10px;border:1px solid var(--gold);background:transparent;color:var(--gold-ink);border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer}
+.outHead{margin-top:18px}
+.outHead h2{font-size:22px;font-weight:800}
+.outMeta{margin-top:6px;color:var(--dim);font-size:13px;line-height:1.6}
+.sheet{margin-top:12px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface)}
+.sheet h3{margin:0;padding:10px 12px;background:var(--surface2);font-size:16px;letter-spacing:1px}
+.orow{display:grid;grid-template-columns:92px 76px 1fr;gap:10px;padding:12px;border-top:1px solid var(--border)}
+.orow b{font-size:15px}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:4px 8px;border:1px solid var(--border)}
+.pill.up{color:var(--up,#32d583);border-color:var(--up,#32d583)}
+.pill.dn{color:var(--down,#f97066);border-color:var(--down,#f97066)}
+.orow p{color:var(--dim);font-size:14px;line-height:1.65}
+.orow p+p{margin-top:6px}
+.orow strong{color:var(--text)}
+.more{margin-top:18px;border:1px solid var(--border);border-radius:16px;padding:12px;background:var(--surface)}
+.more>h2{margin:0 0 4px;font-size:20px}
+.homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:800;border-radius:999px;padding:10px 26px;bottom:calc(14px + env(safe-area-inset-bottom))}
+#themeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:60;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
+#themeSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:70}
+#themeSheet.open{display:flex}
+@media(min-width:700px){#themeSheet{align-items:center;padding:24px}}
+#themeSheet .panel{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:20px;width:min(440px,92vw);max-height:80dvh;overflow:auto}
+#themeSheet h2{margin:0 0 14px;font-size:19px}
+.themeOpt{display:block;width:100%;text-align:left;background:var(--surface2,var(--surface));color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px 16px;font-size:16px;margin-bottom:10px;cursor:pointer}
+.themeOpt.sel{border-color:var(--gold);color:var(--gold-ink);font-weight:800}
+.hl{color:var(--gold,#d8b25c);font-weight:800}
+.filterRow{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+.tileGroup{margin-top:16px}.tileGroup h3{font-size:16px;letter-spacing:1px;margin-bottom:8px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{text-align:left;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:12px;cursor:pointer;font:inherit}
+.tile .tname{font-weight:800;font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+.tile .tconc{margin-top:8px;color:var(--dim);font-size:13px;line-height:1.55}
+.tile .tdetail{display:none;margin-top:10px;border-top:1px solid var(--border);padding-top:10px;color:var(--dim);font-size:13.5px;line-height:1.65}
+.tile.open .tdetail{display:block}
+.tile .ttalk{margin-top:8px;color:var(--text)}
+.tile .ttalk b{color:var(--gold-ink)}
+.stale{display:none;margin-top:12px;background:#f7d774;color:#4a3500;border:1px solid #d9a400;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.6}
+.stale.show{display:block}
+.srcLine{margin-top:6px;color:var(--dim);font-size:12.5px;line-height:1.6}
+.talk{padding:10px 12px;background:color-mix(in srgb,var(--gold) 12%,var(--surface));border-top:1px solid var(--border);font-size:14px;line-height:1.65;color:var(--text)}
+.talk b{color:var(--gold-ink)}
+.riskLine{padding:10px 12px;border-top:1px solid var(--border);color:var(--dim);font-size:12.5px;line-height:1.65}
+.newsNote{margin-top:4px;color:var(--dim);font-size:12px;line-height:1.6}
+.newsFail{background:#f7d774;color:#4a3500;border:1px solid #d9a400;border-radius:14px;padding:12px 14px;margin-top:8px;font-size:14px;font-weight:700;line-height:1.6}
+@media(max-width:640px){.orow{grid-template-columns:1fr auto;gap:6px 10px}.orow>div:last-child{grid-column:1/-1}}
+
+.reportBtn{display:block;margin-top:16px;background:var(--gold);color:var(--on-gold);text-decoration:none;border-radius:16px;padding:16px 18px;font-weight:800;font-size:18px;text-align:center}
+.reportBtn small{display:block;margin-top:4px;font-size:13px;font-weight:700;opacity:.85}
+.rlist{margin-top:16px;display:grid;gap:10px}
+.rcard{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;text-decoration:none;color:var(--text)}
+.rcard b{font-size:17px}.rcard span{display:block;margin-top:4px;color:var(--dim);font-size:13px}
+.rcard i{font-style:normal;color:var(--gold-ink);font-weight:800;white-space:nowrap}
+.empty{margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;color:var(--dim);line-height:1.7}
+</style>
+</head>
+<body><button id="themeBtn" type="button">主題配色</button>
+<div id="themeSheet"><div class="panel"><h2>主題配色</h2><div id="themeOpts"></div></div></div>
+<div class="wrap">
+<h1>每日市場報告<span>DAILY MARKET REPORT</span></h1>
+<p class="note">每個交易日早上更新的詳細市場報告，按日期存檔（保留最近 30 份）。點按日期開啟報告，可在報告頁列印或儲存為 PDF。星期日沒有報告，星期一報告涵蓋週末消息。</p>
+<div class="rlist" id="reportList"></div>
+<p style="font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:20px">免責聲明：本報告內容只供參考，並不構成投資建議或買賣要約；市場數據及分析可能有誤或延誤，投資涉及風險，價格可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。</p>
+</div>
+<a class="homePill" href="index.html">‹ 首頁</a>
+<script>
+var REPORTS=[{date:"2026-12-18",label:"2026年12月18日（星期五）",file:"reports/2026-12-18.html"}];
+var list=document.getElementById("reportList");
+if(!REPORTS.length){list.innerHTML='<div class="empty">暫時未有報告，下一份將於下一個交易日早上上載。</div>';}
+else{list.innerHTML=REPORTS.slice(0,30).map(function(r){return '<a class="rcard" href="'+r.file+'"><div><b>'+r.label+'</b><span>市場事件・美股・港股・外匯・投資部署・產品建議</span></div><i>開啟 ›</i></a>';}).join("");}
+</script>
+<script>(function(){var TH=[["system","跟隨系統"],["eva","初號機（期間限定）"],["holiday","節日限定（自動）"],["navy","深藍金"],["grey","深灰"],["black","純黑"],["light","淺色"]];var KEY="eli-fenxiang-theme-v1";
+function cur(){try{return localStorage.getItem(KEY)||"system"}catch(e){return"system"}}
+function render(){var c=cur();document.getElementById("themeOpts").innerHTML=TH.map(function(t){return '<button type="button" class="themeOpt'+(t[0]===c?" sel":"")+'" data-t="'+t[0]+'">'+t[1]+"</button>"}).join("")}
+document.getElementById("themeBtn").onclick=function(){render();document.getElementById("themeSheet").classList.add("open")};
+document.getElementById("themeSheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
+document.getElementById("themeOpts").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;try{localStorage.setItem(KEY,b.dataset.t)}catch(x){}location.reload()};
+})();</script>
+</body>
+</html>
