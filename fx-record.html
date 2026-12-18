@@ -337,6 +337,14 @@ function cardHtml(r){
         if(hi!=null)body+=kv("預判利息",'<span class="'+(hi?"good":"bad")+'">'+(hi?"高息":"低息")+"</span>（按現價估算，觀察日定價為準）");
       }}
     body+=fixingNote(r);
+    if(r.start&&r.maturity&&r.amount!=null){
+      var idays=Math.round((new Date(r.maturity)-new Date(r.start))/86400000);
+      if(idays>0){
+        if(r.high!=null)body+=kv("預計利息（高息）",esc(r.dep)+" "+fmt(r.amount*r.high/100*idays/365)+"（"+idays+" 日，計至到期日）");
+        if(r.low!=null)body+=kv("預計利息（低息）",esc(r.dep)+" "+fmt(r.amount*r.low/100*idays/365)+"（"+idays+" 日，計至到期日）");
+      }
+    }
+    body+=kv("定價說明","觀察日定價判斷高／低息，利息計至到期日");
   }else{
     var d3=daysTo(r.maturity);alert=d3!=null&&d3<=7;
     var p=pairRate(r.from,r.to);
