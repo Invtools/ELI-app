@@ -96,6 +96,9 @@ label.f{display:block;font-size:14px;font-weight:700;color:var(--dim)}label.f in
 .err{color:#f97066;font-weight:700;margin-top:12px;line-height:1.6}
 footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:24px}
 .empty{color:var(--dim);text-align:center;padding:36px 10px;line-height:1.7}
+.chainbadge{display:inline-block;background:var(--surface2,var(--surface));border:1px solid var(--gold);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;margin-left:8px}
+.chainbox{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px;font-size:14px;line-height:1.8}
+.chainbox summary{cursor:pointer;font-weight:800;color:var(--gold-ink,var(--gold))}
 .filterbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;margin:14px 0 4px;font-size:14px}
 </style>
 </head>
@@ -121,6 +124,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <div class="tabs" id="tabs"></div>
 <div class="row">
 <input class="search" id="search" type="search" placeholder="搜尋客戶名稱或 RM">
+<button class="btn ghost" id="groupBtn" type="button">按資金鏈分組</button>
 <button class="btn" id="addBtn" type="button">＋ 新增記錄</button>
 </div>
 <div id="formBox"></div>
@@ -144,7 +148,7 @@ var REF_PAIRS=["AUD/USD","EUR/USD","GBP/USD","NZD/USD","USD/JPY","USD/CHF","USD/
 var CLPGD_TYPES=["歐式看好","歐式看淡","歐式區間"];
 var TYPES={plain:"Plain FX 直接買賣",clpd:"CLPD 外幣掛鉤存款",clpgd:"CLPGD 保本投資存款",switch:"定存貨幣活轉"};
 var KEY="fxRecordsEncV1";
-var records=[],rates=null,rateDate="",cnhProxy=false,filter="all",tileFilter="",editId=null,pwKey=null,saltB64=null;
+var records=[],rates=null,rateDate="",cnhProxy=false,filter="all",tileFilter="",editId=null,groupChain=false,prefillChain=null,pwKey=null,saltB64=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fmt(n,d){if(n==null||!isFinite(n))return"—";return Number(n).toLocaleString("en-US",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}
@@ -281,6 +285,66 @@ function maturityText(r){
   return esc(r.maturity)+'（剩 <span class="'+(d<=7?"bad":"hl")+'">'+d+' 日</span>）';
 }
 var latestSwitch={};
+
+/* ---------- 資金鏈 ---------- */
+function chainIdOf(r){return r.chainId||r.id}
+function chainOf(r){var cid=chainIdOf(r);return records.filter(function(x){return chainIdOf(x)===cid}).sort(function(a,b){return (a.seq||1)-(b.seq||1)})}
+function legDate(r){return r.tradeDate||r.switchDate||r.start||r.maturity||""}
+function legInitial(r){
+  if(r.type==="plain")return{ccy:r.sell,amount:r.amount};
+  if(r.type==="switch")return{ccy:r.from,amount:r.amount};
+  return{ccy:r.dep,amount:r.amount};
+}
+function legValue(r){
+  if(r.type==="plain"){var b=plainBuyAmount(r);return b!=null?{ccy:r.buy,amount:b}:null}
+  if(r.type==="clpd"){var pr=clpdPredict(r),ca=clpdAmounts(r);
+    if(pr&&pr.weak&&ca.converted!=null)return{ccy:r.link,amount:ca.converted};
+    return ca.total!=null?{ccy:r.dep,amount:ca.total}:null}
+  if(r.type==="clpgd"){
+    var rate=r.low,ti=triggerInfo(r);
+    if(ti&&r.refPair){var pp=r.refPair.split("/"),sp=pairRate(pp[0],pp[1]);
+      if(sp){if(r.clpgdType==="歐式看好")rate=sp.rate>=ti.level?r.high:r.low;
+        else if(r.clpgdType==="歐式看淡")rate=sp.rate<=ti.level?r.high:r.low;}}
+    var days=(r.start&&r.maturity)?Math.round((new Date(r.maturity)-new Date(r.start))/86400000):0;
+    var interest=(r.amount!=null&&rate!=null&&days>0)?r.amount*rate/100*days/365:0;
+    return r.amount!=null?{ccy:r.dep,amount:r.amount+interest}:null}
+  if(r.type==="switch"){
+    if(r.amount==null||!r.agreed)return null;
+    var base=PRIO[r.from]<PRIO[r.to]?r.from:r.to;
+    return{ccy:r.to,amount:r.from===base?r.amount*r.agreed:r.amount/r.agreed}}
+  return null;
+}
+function convertAmt(amount,from,to){
+  if(amount==null||!from||!to)return null;
+  if(from===to)return amount;
+  if(!rates||!rates[from]||!rates[to])return null;
+  return amount/rates[from]*rates[to];
+}
+function chainPL(r){
+  var legs=chainOf(r);if(legs.length<2)return null;
+  var first=legInitial(legs[0]),latest=legValue(legs[legs.length-1]);
+  if(!first||first.amount==null||!latest)return{unknown:true,legs:legs};
+  var now=convertAmt(latest.amount,latest.ccy,first.ccy);
+  if(now==null)return{unknown:true,legs:legs};
+  return{legs:legs,ccy:first.ccy,initial:first.amount,now:now,diff:now-first.amount,pct:(now/first.amount-1)*100};
+}
+function plText(r){
+  var pl=chainPL(r);if(!pl)return"";
+  if(pl.unknown)return '資金鏈盈虧：未能計算（匯率未載入）';
+  var cls=pl.diff>=0?"good":"bad";
+  return '資金鏈盈虧：<span class="'+cls+'">'+(pl.diff>=0?"贏 ":"輸 ")+esc(pl.ccy)+" "+fmt(Math.abs(pl.diff))+"（"+pct(pl.pct)+'）</span> 按現價估算，未計銀行差價／費用';
+}
+function chainHtml(r){
+  var legs=chainOf(r);if(legs.length<2)return"";
+  var rows=legs.map(function(x,i){
+    var init=legInitial(x),val=legValue(x);
+    var rate=x.dealt||x.strike||x.agreed||x.refRate;
+    return '<div>'+(i+1)+'. '+esc(legDate(x))+" · "+esc(TYPES[x.type].split(" ")[0])+" · "+esc(init.ccy||"")+" "+fmt(init.amount)
+      +(val?" → "+esc(val.ccy)+" "+fmt(val.amount):"")+(rate?" @ "+rateFmt(rate):"")
+      +(x.id===r.id?' <b class="hl">（本筆）</b>':"")+'</div>';
+  }).join("");
+  return '<details class="chainbox"><summary>資金鏈（共 '+legs.length+' 次）</summary><div>'+plText(r)+'</div>'+rows+'</details>';
+}
 function triggerInfo(r){
   if(r.initRef==null||r.triggerPct==null)return null;
   return {level:r.initRef*r.triggerPct/100};
@@ -359,9 +423,13 @@ function cardHtml(r){
   }
   if(r.rm)body+=kv("負責 RM",esc(r.rm));
   if(r.note)body+=kv("備註",esc(r.note));
-  return '<div class="card'+(alert&&!r.followed?" alert":"")+'"><h3><span>'+esc(r.client||"（未填客戶）")+'</span><span class="tag">'+esc(TYPES[r.type])+'</span></h3>'
-    +'<div class="kv">'+body+'</div><div class="acts">'
+  var legs=chainOf(r);
+  var badge=legs.length>1?'<span class="chainbadge">資金鏈第 '+(r.seq||1)+' 次／共 '+legs.length+' 次</span>':"";
+  return '<div class="card'+(alert&&!r.followed?" alert":"")+'"><h3><span>'+esc(r.client||"（未填客戶）")+badge+'</span><span class="tag">'+esc(TYPES[r.type])+'</span></h3>'
+    +(legs.length>1?'<div class="src">'+plText(r)+'</div>':"")
+    +'<div class="kv">'+body+'</div>'+chainHtml(r)+'<div class="acts">'
     +'<label class="follow"><input type="checkbox" data-follow="'+r.id+'"'+(r.followed?" checked":"")+'>已跟進</label>'
+    +'<button class="btn ghost small" data-roll="'+r.id+'" type="button">承接再做</button>'
     +'<button class="btn ghost small" data-edit="'+r.id+'" type="button">修改</button>'
     +'<button class="btn ghost small" data-del="'+r.id+'" type="button">刪除</button></div></div>';
 }
@@ -390,19 +458,34 @@ function render(){
   var tileNames={soon:"7 日內到期",expired:"已到期未跟進",target:"Plain FX 到／近目標價"};
   var bar=tileFilter?'<div class="filterbar"><span>只顯示：<b>'+tileNames[tileFilter]+'</b>（'+list.length+' 筆）</span><button type="button" class="btn small" data-clear="1">顯示全部</button></div>':"";
   var emptyMsg=!records.length?'暫時沒有記錄。按「＋ 新增記錄」加入第一筆。':tileFilter?'呢個提醒類別暫時沒有記錄。按「顯示全部」睇返所有記錄。':q?'搜尋不到符合的記錄。':'呢個類別暫時沒有記錄。';
-  $("list").innerHTML=bar+(list.length?list.map(cardHtml).join(""):'<div class="empty">'+emptyMsg+'</div>');
+  var shown=list;
+  if(groupChain){var seen={};shown=list.filter(function(r){
+    var legs=chainOf(r);if(legs.length<2)return true;
+    var cid=chainIdOf(r);if(seen[cid])return false;seen[cid]=true;
+    return r.id===legs[legs.length-1].id||!list.some(function(x){return x.id===legs[legs.length-1].id});
+  });}
+  $("list").innerHTML=bar+(shown.length?shown.map(cardHtml).join(""):'<div class="empty">'+emptyMsg+'</div>');
 }
 /* ---------- 表格 ---------- */
 function curOpts(sel){return CURS.map(function(c){return '<option'+(c===sel?" selected":"")+">"+c+"</option>"}).join("")}
 function field(label,inner){return '<label class="f">'+esc(label)+inner+"</label>"}
 function inp(name,val,type,step){return '<input name="'+name+'" type="'+(type||"text")+'"'+(step?' step="'+step+'"':"")+' value="'+esc(val==null?"":val)+'">'}
 function showForm(r){
-  editId=r?r.id:null;
+  editId=(r&&r.id&&!r._prefill)?r.id:null;
   var t=r?r.type:(filter!=="all"?filter:"plain");
-  var h='<form class="card" id="recForm"><h3>'+(r?"修改記錄":"新增記錄")+'</h3><div class="grid">';
+  var h='<form class="card" id="recForm"><h3>'+(editId?"修改記錄":"新增記錄")+'</h3><div class="grid">';
   h+=field("產品類別",'<select name="type" id="fType">'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(k===t?" selected":"")+">"+TYPES[k]+"</option>"}).join("")+"</select>");
   h+=field("客戶名稱",inp("client",r&&r.client));
   h+=field("負責 RM（可選）",inp("rm",r&&r.rm));
+
+  var chainOpts='<option value="">不承接（新一筆資金）</option>'+records.filter(function(x){return !editId||x.id!==editId}).sort(function(a,b){
+    var ca=(r&&a.client===r.client)?0:1,cb=(r&&b.client===r.client)?0:1;return ca-cb||String(legDate(b)).localeCompare(String(legDate(a)));
+  }).map(function(x){
+    var init=legInitial(x);
+    var sel=(r&&r._chainFrom===x.id)||(editId&&r&&chainOf(r).length>1&&chainIdOf(x)===chainIdOf(r)&&(x.seq||1)===(r.seq||1)-1);
+    return '<option value="'+x.id+'"'+(sel?" selected":"")+'>承接：'+esc(x.client||"")+" · "+esc(TYPES[x.type].split(" ")[0])+" · "+esc(legDate(x))+" · "+esc(init.ccy||"")+" "+fmt(init.amount)+"</option>";
+  }).join("");
+  h+=field("承接上一筆（資金鏈）",'<select name="chainFrom">'+chainOpts+"</select>");
   h+='<div id="typeFields" style="display:contents"></div>';
   h+=field("備註",inp("note",r&&r.note));
   h+='</div><div class="err" id="formErr"></div><div class="acts" style="display:flex;gap:8px;margin-top:14px">'
@@ -463,7 +546,13 @@ function showForm(r){
     ["amount","dealt","target","stop","strike","coupon","high","low","agreed","refRate","initRef","triggerPct"].forEach(function(k){var v=parseFloat(fd.get(k));if(isFinite(v))o[k]=v});
     if(!o.client){$("formErr").textContent="請填寫客戶名稱。";return}
     if(o.type!=="plain"&&!o.maturity){$("formErr").textContent="請填寫到期日。";return}
-    if(editId){records=records.map(function(x){return x.id===editId?o:x})}else records.push(o);
+    var chainFrom=fd.get("chainFrom");
+    if(chainFrom){var prev=records.filter(function(x){return x.id===chainFrom})[0];
+      if(prev){o.chainId=chainIdOf(prev);o.seq=Math.max.apply(null,chainOf(prev).map(function(x){return x.seq||1}))+1;}}
+    if(!o.chainId){o.chainId=o.id;o.seq=1}
+    if(editId){var old=records.filter(function(x){return x.id===editId})[0];
+      if(!chainFrom&&old&&old.chainId){o.chainId=old.chainId;o.seq=old.seq||1}
+      records=records.map(function(x){return x.id===editId?o:x})}else records.push(o);
     save().then(function(){$("formBox").innerHTML="";editId=null;render()});
   };
   $("formBox").scrollIntoView({behavior:"smooth"});
@@ -473,9 +562,17 @@ $("tiles").onclick=function(e){var b=e.target.closest("[data-tile]");if(!b)retur
 $("tabs").onclick=function(e){var b=e.target.closest("[data-tab]");if(!b)return;filter=b.dataset.tab;tileFilter="";render()};
 $("search").oninput=render;
 $("addBtn").onclick=function(){showForm(null)};
+$("groupBtn").onclick=function(){groupChain=!groupChain;$("groupBtn").textContent=groupChain?"取消資金鏈分組":"按資金鏈分組";render()};
 $("list").onclick=function(e){
   if(e.target.closest("[data-clear]")){tileFilter="";render();return}
-  var ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]");
+  var ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]"),roll=e.target.closest("[data-roll]");
+  if(roll){var src=records.filter(function(x){return x.id===roll.dataset.roll})[0];
+    if(src){var p=JSON.parse(JSON.stringify(src));p._prefill=true;p._chainFrom=src.id;delete p.id;p.followed=false;
+      var val=legValue(src);
+      if(src.type==="plain"){p.sell=src.buy;p.buy=src.sell;if(val)p.amount=Math.round(val.amount*100)/100;p.dealt=null;p.target=null;p.stop=null;p.tradeDate=new Date().toISOString().slice(0,10)}
+      else if(src.type==="switch"){p.from=src.to;p.to=src.from;if(val)p.amount=Math.round(val.amount*100)/100;p.agreed=null;p.switchDate=new Date().toISOString().slice(0,10)}
+      else{if(val){p.dep=val.ccy;p.amount=Math.round(val.amount*100)/100}p.start=new Date().toISOString().slice(0,10);p.maturity=null;p.obsDate=null}
+      showForm(p);return}}
   if(ed){showForm(records.filter(function(r){return r.id===ed.dataset.edit})[0])}
   if(del){var r=records.filter(function(x){return x.id===del.dataset.del})[0];
     if(confirm("確定刪除「"+(r.client||"")+"」呢筆 "+TYPES[r.type]+" 記錄？")){
