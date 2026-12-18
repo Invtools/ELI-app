@@ -140,7 +140,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 var CURS=["HKD","USD","EUR","GBP","AUD","NZD","JPY","CHF","CAD","CNH"];
 var PRIO={EUR:0,GBP:1,AUD:2,NZD:3,USD:4,CAD:5,CHF:6,JPY:7,CNH:8,HKD:9};
 var REF_PAIRS=["AUD/USD","EUR/USD","GBP/USD","NZD/USD","USD/JPY","USD/CHF","USD/CAD","USD/CNH","USD/HKD","EUR/GBP","AUD/NZD","GBP/JPY","EUR/JPY","AUD/JPY"];
-var CLPGD_TYPES=["歐式看好","歐式看淡","歐式區間","一觸式美式看好","一觸式美式看淡","美式區間（雙不觸式）","定息系列"];
+var CLPGD_TYPES=["歐式看好","歐式看淡","歐式區間"];
 var TYPES={plain:"Plain FX 直接買賣",clpd:"CLPD 外幣掛鉤存款",clpgd:"CLPGD 保本投資存款",switch:"定存貨幣活轉"};
 var KEY="fxRecordsEncV1";
 var records=[],rates=null,rateDate="",cnhProxy=false,filter="all",tileFilter="",editId=null,pwKey=null,saltB64=null;
@@ -395,7 +395,7 @@ function showForm(r){
       x+=field("存款貨幣",'<select name="dep">'+curOpts(r&&r.dep||"AUD")+"</select>");
       x+=field("掛鈎貨幣",'<select name="link">'+curOpts(r&&r.link||"USD")+"</select>");
       x+=field("存款額",inp("amount",r&&r.amount,"number","any"));
-      x+=field("類型",'<select name="clpgdType">'+CLPGD_TYPES.map(function(t){return '<option'+(r&&r.clpgdType===t?" selected":"")+">"+t+"</option>"}).join("")+"</select>");
+      x+=field("類型",'<select name="clpgdType">'+(CLPGD_TYPES.indexOf(r&&r.clpgdType)>=0||!(r&&r.clpgdType)?CLPGD_TYPES:[r.clpgdType].concat(CLPGD_TYPES)).map(function(t){return '<option'+(r&&r.clpgdType===t?" selected":"")+">"+t+"</option>"}).join("")+"</select>");
       x+=field("參考貨幣對",'<select name="refPair">'+REF_PAIRS.map(function(p){return '<option'+(r&&r.refPair===p?" selected":"")+">"+p+"</option>"}).join("")+"</select>");
       x+=field("參考匯率（可選）",inp("refRate",r&&r.refRate,"number","any"));
       x+=field("高息 %（年）",inp("high",r&&r.high,"number","any"));
