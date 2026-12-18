@@ -149,7 +149,8 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <input type="file" id="importFile" accept=".json,application/json" class="hidden">
 <button class="btn ghost small" id="lockNowBtn" type="button">立即鎖定</button>
 </div>
-<p class="src">匯出檔案包含未加密記錄，請妥善保管。首頁「一鍵全備份」亦包含本頁加密資料。</p>
+<div id="backupBox"></div>
+<p class="src">匯出時填寫備份密碼便會產生加密檔案，匯入時須重新輸入密碼；留空則產生明文，請妥善保管。首頁「一鍵全備份」亦包含本頁加密資料。</p>
 <section class="card" id="security" aria-label="安全設定">
 <h3>安全設定</h3>
 <p class="note">記錄在本機以 App 密碼加密儲存，每次開啟 App 須輸入密碼，或使用已開啟的 Face ID／Touch ID 解鎖。密碼仍是主鑰及後備：如忘記密碼，將無法挽回本機記錄（只可清除後重新開始，或匯入先前的備份），請妥善記住密碼並定期匯出備份。</p>
@@ -969,27 +970,106 @@ $("list").onchange=function(e){
   records.forEach(function(r){if(r.id===f.dataset.follow)r.followed=f.checked});
   save().then(render);
 };
-$("exportBtn").onclick=function(){
-  var blob=new Blob([JSON.stringify({app:"invtools-fx-record",exportedAt:new Date().toISOString(),records:records},null,2)],{type:"application/json"});
+/* ---------- 備份匯出／匯入（加密格式同 ELI 記錄：AES-GCM + PBKDF2 600k） ---------- */
+function encryptBackupText(text,pw){
+  var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  return derive(pw,salt,PBKDF2_ITER).then(function(k){
+    return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(text));
+  }).then(function(ct){
+    return {app:"FX 記錄",format:"fx-encrypted-backup-v1",encrypted:true,kind:"json",
+      exportedAt:new Date().toISOString(),kdf:"PBKDF2",hash:"SHA-256",iterations:PBKDF2_ITER,
+      salt:b64(salt),iv:b64(iv),data:b64(ct)};
+  });
+}
+function isEncryptedBackup(o){
+  return !!(o&&typeof o==="object"&&o.encrypted===true&&o.format==="fx-encrypted-backup-v1"&&
+    typeof o.salt==="string"&&typeof o.iv==="string"&&typeof o.data==="string");
+}
+function decryptBackupText(env,pw){
+  var iter=env.iterations||PBKDF2_ITER;
+  if(!(iter>=100000&&iter<=2000000))return Promise.reject(new Error("iterations out of range"));
+  return derive(pw,unb64(env.salt),iter).then(function(k){
+    return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(env.iv)},k,unb64(env.data));
+  }).then(function(pt){return new TextDecoder().decode(pt)});
+}
+function downloadBackup(text,encrypted){
+  var blob=new Blob([text],{type:"application/json"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);
-  a.download="fx-record-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();
+  a.download="fx-record-backup-"+(encrypted?"encrypted-":"")+new Date().toISOString().slice(0,10)+".json";a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function closeBackupBox(){$("backupBox").innerHTML=""}
+$("exportBtn").onclick=function(){
+  $("backupBox").innerHTML='<section class="card"><h3>匯出備份 JSON</h3>'+
+    '<p class="note">填寫備份密碼便會匯出加密檔案（可與 App 密碼不同），匯入時須重新輸入密碼；留空則匯出明文檔案，任何人開啟檔案都可看到記錄，請妥善保管。如忘記備份密碼，將無法開啟加密備份，請妥善記住。</p>'+
+    '<label class="f"><span>備份密碼（可選，至少 6 位）</span><input id="expPw" type="password" autocomplete="new-password"></label>'+
+    '<label class="f"><span>再次輸入備份密碼確認</span><input id="expPw2" type="password" autocomplete="new-password"></label>'+
+    '<div class="err" id="expErr" role="alert"></div>'+
+    '<div class="row"><button class="btn" id="expGo" type="button">匯出</button>'+
+    '<button class="btn ghost" id="expCancel" type="button">取消</button></div></section>';
+  $("backupBox").scrollIntoView({behavior:"smooth",block:"center"});
+  $("expCancel").onclick=closeBackupBox;
+  $("expGo").onclick=function(){
+    var pw=$("expPw").value,pw2=$("expPw2").value,err=$("expErr");
+    if(pw&&pw.length<6){err.textContent="備份密碼至少須為 6 位。";return}
+    if(pw!==pw2){err.textContent="兩次輸入的備份密碼不一致，請重新輸入。";return}
+    var plain=JSON.stringify({app:"invtools-fx-record",exportedAt:new Date().toISOString(),records:records},null,2);
+    if(!pw){
+      if(!confirm("未有填寫備份密碼，將匯出明文檔案，任何人開啟都可看到記錄。確定匯出明文備份？"))return;
+      downloadBackup(plain,false);closeBackupBox();alert("明文 JSON 備份已匯出，請妥善保管。");return;
+    }
+    $("expGo").disabled=true;err.textContent="正在加密…";
+    encryptBackupText(plain,pw).then(function(env){
+      downloadBackup(JSON.stringify(env,null,2),true);closeBackupBox();
+      alert("加密 JSON 備份已匯出；匯入時須重新輸入備份密碼。");
+    }).catch(function(e){$("expGo").disabled=false;err.textContent="加密失敗："+e.message});
+  };
 };
+function applyImport(arr){
+  if(!Array.isArray(arr))throw new Error("格式不正確");
+  if(!confirm("匯入 "+arr.length+" 筆記錄並取代現有 "+records.length+" 筆？"))return Promise.resolve();
+  var seen={};
+  records=arr.filter(function(r){return r&&typeof r==="object"}).map(function(r){
+    if(!/^[A-Za-z0-9_-]{1,64}$/.test(r.id||"")||seen[r.id])r.id="fx"+Date.now()+Math.floor(Math.random()*1e9);
+    seen[r.id]=1;
+    if(r.chainId&&!/^[A-Za-z0-9_-]{1,64}$/.test(r.chainId))delete r.chainId;
+    if(["plain","clpd","clpgd","switch"].indexOf(r.type)<0)r.type="plain";
+    return r;});
+  return save().then(render);
+}
+function showImportPw(env){
+  $("backupBox").innerHTML='<section class="card"><h3>匯入加密備份</h3>'+
+    '<p class="note">此檔案是加密備份，請輸入匯出時設定的備份密碼解密（不一定與 App 密碼相同）。</p>'+
+    '<label class="f"><span>備份密碼</span><input id="impPw" type="password" autocomplete="current-password"></label>'+
+    '<div class="err" id="impErr" role="alert"></div>'+
+    '<div class="row"><button class="btn" id="impGo" type="button">解密並匯入</button>'+
+    '<button class="btn ghost" id="impCancel" type="button">取消</button></div></section>';
+  $("backupBox").scrollIntoView({behavior:"smooth",block:"center"});
+  $("impPw").focus();
+  $("impCancel").onclick=closeBackupBox;
+  function go(){
+    var pw=$("impPw").value,err=$("impErr");
+    if(!pw){err.textContent="請輸入備份密碼。";return}
+    $("impGo").disabled=true;err.textContent="正在解密…";
+    decryptBackupText(env,pw).then(function(text){
+      var o=JSON.parse(text),arr=Array.isArray(o)?o:o.records;
+      closeBackupBox();return applyImport(arr);
+    }).catch(function(e){
+      $("impGo").disabled=false;
+      err.textContent=(e&&e.message==="格式不正確")?"解密成功但檔案格式不正確，無法匯入。":"備份密碼不正確，或檔案已損壞，無法解密。請再試一次。";
+      $("impPw").select();
+    });
+  }
+  $("impGo").onclick=go;
+  $("impPw").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}};
+}
 $("importBtn").onclick=function(){$("importFile").click()};
 $("importFile").onchange=function(){
   var f=this.files[0];if(!f)return;
   f.text().then(function(t){
-    var o=JSON.parse(t),arr=Array.isArray(o)?o:o.records;
-    if(!Array.isArray(arr))throw new Error("格式不正確");
-    if(!confirm("匯入 "+arr.length+" 筆記錄並取代現有 "+records.length+" 筆？"))return;
-    var seen={};
-    records=arr.filter(function(r){return r&&typeof r==="object"}).map(function(r){
-      if(!/^[A-Za-z0-9_-]{1,64}$/.test(r.id||"")||seen[r.id])r.id="fx"+Date.now()+Math.floor(Math.random()*1e9);
-      seen[r.id]=1;
-      if(r.chainId&&!/^[A-Za-z0-9_-]{1,64}$/.test(r.chainId))delete r.chainId;
-      if(["plain","clpd","clpgd","switch"].indexOf(r.type)<0)r.type="plain";
-      return r;});
-    return save().then(render);
+    var o=JSON.parse(t);
+    if(isEncryptedBackup(o)){showImportPw(o);return}
+    return applyImport(Array.isArray(o)?o:o.records);
   }).catch(function(e){alert("匯入失敗："+e.message)});
   this.value="";
 };
