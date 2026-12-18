@@ -124,7 +124,7 @@ table.p .sub{display:block;font-weight:700;margin-top:1px}
 <body>
 <div class="wrap">
 <h1>央行利率<span>POLICY RATES</span></h1>
-<p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期已四捨五入至最接近的 0.25 厘。下一行是相對現在政策利率的差距；美元用區間中間值。沒有短端報價就留空。現價如果不是 0.25 的倍數（例如澳元 4.85%），今年底仍寫現價。</p>
+<p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期已四捨五入至最接近的 0.25 厘。下一行是加息或減息機會：掉期隱含利率與現在政策利率的差距，除以 0.25 厘。例如高 0.15 厘，加息機會約 60%。美元用區間中間值。機會不足 5% 視作不變。沒有短端報價就留空。</p>
 <div class="chart">
 <h2>主流貨幣</h2>
 <div id="chart"></div>
@@ -229,6 +229,17 @@ function fmtDate(iso){
 }
 function shown(x){return x==null?null:Math.round(x*1000)/1000;}
 function pct(x){return x==null?"—":shown(x).toFixed(3);}
+function nextSlot(b){
+  if(!b||!b.at) return null;
+  var time=b.at.length>10?b.at.slice(10):"T00:00:00Z";
+  var dates=(b.dates&&b.dates.length)?b.dates:[b.at.slice(0,10)];
+  var now=Date.now();
+  for(var i=0;i<dates.length;i++){
+    var at=dates[i]+time;
+    if(new Date(at).getTime()>now) return {at:at, date:dates[i]};
+  }
+  return null;
+}
 function remain(at){
   var ms=new Date(at).getTime()-Date.now();
   if(ms<=0) return {done:true, hot:false, text:"已到公布時間"};
@@ -343,17 +354,20 @@ function cellRate(v, base, policy){
   var show=v;
   if(!(policy!=null && Math.abs(v-policy)<0.001)) show=Math.round(v/0.25)*0.25;
   show=Math.round(show*100)/100;
-  var cls="", delta="不變";
-  if(base!=null){
+  var cls="", delta="不變", dcls="";
+  if(base!=null && v!=null){
+    var p=(v-base)/0.25;
+    var pct=Math.round(Math.abs(p)*100);
+    if(pct>100) pct=100;
+    if(pct>=5){
+      delta=(p>0?"加息 ":"減息 ")+pct+"%";
+      dcls=p>0?" up":" dn";
+    }
     var d=Math.round((show-base)*1000)/1000;
     if(d>0.045) cls="up";
     else if(d<-0.045) cls="dn";
-    if(Math.abs(d)>=0.005){
-      var places=(Math.round(Math.abs(d)*100)%25===0)?2:3;
-      delta=(d>0?"+":"")+d.toFixed(places)+"%";
-    }
   }
-  return '<td class="'+cls+'">'+show.toFixed(2)+'%<span class="bp">'+delta+"</span></td>";
+  return '<td class="'+cls+'">'+show.toFixed(2)+'%<span class="bp'+dcls+'">'+delta+"</span></td>";
 }
 function renderChart(){
   var by={};
@@ -361,7 +375,8 @@ function renderChart(){
   var body=SHOW.map(function(c){
     var b=by[c];
     if(!b) return "";
-    var when=b.noMeet?"無獨立議息":fmtDate(b.at);
+    var slot=b.noMeet?null:nextSlot(b);
+    var when=b.noMeet?"無獨立議息":(slot?fmtDate(slot.at):"已公布");
     var cells;
     if(b.follow) cells='<td class="span" colspan="2">'+esc(b.follow)+"</td>";
     else if(b.lpr) cells='<td class="na">—</td><td class="na">—</td>';
@@ -373,20 +388,32 @@ function renderChart(){
 }
 function renderList(rows){
   $("list").innerHTML=rows.map(function(b){
+    var slot=nextSlot(b);
     var dates=(b.dates||[]).map(function(d){
-      var on=!b.noMeet&&d===dayKey(b.at);
+      var on=!!slot&&d===slot.date;
       return '<span'+(on?' class="next"':'')+'>'+fmtDate(d)+(on?" · 下次":"")+"</span>";
     }).join("");
-    var when=b.noMeet?"":'<div class="when"><div><div class="k">'+(b.lpr?"下次報價":"下次議息")+'</div><div class="d">'+fmtDate(b.at)+'</div><div class="sub">'+esc(b.clock)+'</div></div><div class="count'+(remain(b.at).hot?" hot":"")+'" data-at="'+esc(b.at)+'"><div class="k">倒數</div><div class="t">'+esc(remain(b.at).text)+"</div></div></div>";
+    var when="";
+    if(!b.noMeet){
+      if(slot){
+        var left=remain(slot.at);
+        when='<div class="when"><div><div class="k">'+(b.lpr?"下次報價":"下次議息")+'</div><div class="d">'+fmtDate(slot.at)+'</div><div class="sub">'+esc(b.clock)+'</div></div><div class="count'+(left.hot?" hot":"")+'" data-at="'+esc(slot.at)+'"><div class="k">倒數</div><div class="t">'+esc(left.text)+"</div></div></div>";
+      }else{
+        when='<div class="when"><div><div class="k">'+(b.lpr?"下次報價":"下次議息")+'</div><div class="d">已公布</div><div class="sub">日程未有下一次，稍後更新。</div></div></div>';
+      }
+    }
     var cal=dates?'<details><summary>'+(b.lpr?"報價日":"議息日程")+'</summary><div class="dates">'+dates+"</div></details>":"";
     return '<article class="card"><div class="top"><div><div class="name">'+esc(b.name)+" <b>"+esc(b.code)+'</b></div><div class="en">'+esc(b.ccy+" · "+b.note)+'</div></div><div class="rate">'+esc(b.rate)+'</div></div>'+when+cal+"</article>";
   }).join("");
 }
 function byDate(a,b){
-  if(a.noMeet&&b.noMeet) return 0;
-  if(a.noMeet) return 1;
-  if(b.noMeet) return -1;
-  return a.at<b.at?-1:(a.at>b.at?1:0);
+  function key(x){
+    if(x.noMeet) return "9999";
+    var s=nextSlot(x);
+    return s?s.at:"9998";
+  }
+  var x=key(a), y=key(b);
+  return x<y?-1:(x>y?1:0);
 }
 function paint(){
   var rows=BANKS.slice().sort(byDate);
@@ -394,12 +421,17 @@ function paint(){
   renderList(rows);
 }
 function tick(){
+  var need=false;
   Array.prototype.forEach.call(document.querySelectorAll(".count"),function(el){
-    var left=remain(el.getAttribute("data-at"));
+    var at=el.getAttribute("data-at");
+    if(!at) return;
+    var left=remain(at);
+    if(left.done){need=true;return;}
     el.classList.toggle("hot", left.hot);
     var t=el.querySelector(".t");
     if(t) t.textContent=left.text;
   });
+  if(need) paint();
 }
 paint();
 setInterval(tick,1000);
