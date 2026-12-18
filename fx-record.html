@@ -288,7 +288,7 @@ var latestSwitch={};
 
 /* ---------- 資金鏈 ---------- */
 function chainIdOf(r){return r.chainId||r.id}
-function chainOf(r){var cid=chainIdOf(r);return records.filter(function(x){return chainIdOf(x)===cid}).sort(function(a,b){return (a.seq||1)-(b.seq||1)})}
+function chainOf(r){var cid=chainIdOf(r);return records.filter(function(x){return chainIdOf(x)===cid}).sort(function(a,b){return ((a.seq||1)-(b.seq||1))||String(legDate(a)).localeCompare(String(legDate(b)))||String(a.id).localeCompare(String(b.id))})} function renumberChains(){var seen={};records.forEach(function(r){var cid=chainIdOf(r);if(seen[cid])return;seen[cid]=1;chainOf(r).forEach(function(x,i){x.seq=i+1})})} function chainPos(r){var legs=chainOf(r);for(var i=0;i<legs.length;i++)if(legs[i].id===r.id)return i+1;return 1}
 function legDate(r){return r.tradeDate||r.switchDate||r.start||r.maturity||""}
 function legInitial(r){
   if(r.type==="plain")return{ccy:r.sell,amount:r.amount};
@@ -438,7 +438,7 @@ function cardHtml(r){
   if(r.rm)body+=kv("負責 RM",esc(r.rm));
   if(r.note)body+=kv("備註",esc(r.note));
   var legs=chainOf(r);
-  var badge=legs.length>1?'<span class="chainbadge">資金鏈第 '+(r.seq||1)+' 次／共 '+legs.length+' 次</span>':"";
+  var badge=legs.length>1?'<span class="chainbadge">資金鏈第 '+chainPos(r)+' 次／共 '+legs.length+' 次</span>':"";
   return '<div class="card'+(alert&&!r.followed?" alert":"")+'"><h3><span>'+esc(r.client||"（未填客戶）")+badge+'</span><span class="tag">'+esc(TYPES[r.type])+'</span></h3>'
     +(legs.length>1?'<div class="src">'+plText(r)+'</div>':"")
     +'<div class="kv">'+body+'</div>'+chainHtml(r)+'<div class="acts">'
@@ -448,7 +448,7 @@ function cardHtml(r){
     +'<button class="btn ghost small" data-edit="'+r.id+'" type="button">修改</button>'
     +'<button class="btn ghost small" data-del="'+r.id+'" type="button">刪除</button></div></div>';
 }
-function render(){
+function render(){renumberChains();
   var rem=reminders();
   var tiles=[["soon",rem.soon,"7 日內到期"],["expired",rem.expired,"已到期未跟進"],["target",rem.atTarget,"Plain FX 到／近目標價"]];
   $("tiles").innerHTML=tiles.map(function(t){
