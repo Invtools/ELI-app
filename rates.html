@@ -99,6 +99,7 @@ table.scan .n{font-size:12px;font-weight:800}
 .path .up{color:var(--up)}
 .path .dn{color:var(--down)}
 .path .na{opacity:.72}
+.last{margin-top:10px;font-size:13.5px;line-height:1.55}.last b{color:var(--gold-ink)}.talk{margin-top:8px;background:var(--surface2);border-radius:12px;padding:9px 11px;font-size:13.5px;line-height:1.6}.talk b{color:var(--gold-ink)}.howto{margin-top:10px}.howto p{color:var(--dim);font-size:13px;line-height:1.65;margin-top:6px}table.scan td.dir{font-size:12.5px;font-weight:800}table.scan td.dir.up{color:var(--up)}table.scan td.dir.dn{color:var(--down)}table.scan td.dir.flat{color:var(--dim)}
 .meta{margin-top:8px;color:var(--dim);font-size:13px;line-height:1.55}
 details{margin-top:10px}
 summary{cursor:pointer;color:var(--gold-ink);font-weight:700;font-size:14px}
@@ -134,14 +135,15 @@ table.p .sub{display:block;font-weight:700;margin-top:1px}
 
 <div class="wrap">
 <h1>央行利率<span>POLICY RATES</span></h1>
-<p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期已四捨五入至最接近的 0.25 厘。下一行是加息或減息機率：掉期隱含利率與現在政策利率的差距，除以 0.25 厘。例如高 0.15 厘，加息機率約 60%。美元用區間中間值。機率不足 5% 視作不變。沒有短端報價就留空。</p>
+<p class="note">十種主流貨幣的現時利率、下次議息日，以及市場預期方向，一頁看清。</p>
+<details class="howto"><summary>點睇呢頁</summary><p>「下次預期／6 個月後／1 年後」顯示市場定價的方向：偏加、偏減或維持。有可靠掉期報價的貨幣會同時列出隱含利率（四捨五入至最接近的 0.25 厘）及加／減息機率——機率等於掉期隱含利率與現時政策利率的差距除以 0.25 厘，例如高 0.15 厘即加息機率約 60%；美元用區間中間值計算，機率不足 5% 視作不變。「1 年後」數字為 1 年期掉期隱含水平。沒有可靠短端報價的貨幣只列方向，不列數字。預期數字為 12 月 15 日前後快照，不是即時報價；方向判斷截至 12 月 18 日。</p></details>
 <div class="chart">
 <h2>主流貨幣</h2>
 <div id="chart"></div>
-<p class="note">今年底指 2026 年 12 月 31 日。英鎊、歐元、日圓的下次會議就在本週，所以兩格相同。美元、加元下次會議在 1 月，今年底用 1 個月掉期再取最接近的 0.25 厘。澳元、紐元、瑞郎今年內沒有會議，今年底仍是現價。快照為 12月15日前後收市。</p>
+<p class="note">利率及上次決定截至 2026 年 12 月 18 日；市場預期數字為 12 月 15 日前後掉期快照，方向判斷截至 12 月 18 日。歐元新利率 12 月 23 日生效，日圓新利率 12 月 21 日生效。</p>
 </div>
 <div id="list"></div>
-<p class="note">只供溝通參考，並不構成投資建議或買賣要約。正式利率及議息時間以央行為準。英鎊曲線：<a class="ext" href="https://www.bankofengland.co.uk/statistics/yield-curves" target="_blank" rel="noopener noreferrer">英倫銀行</a>。其餘有路徑的貨幣：<a class="ext" href="https://www.checkmyswap.com/" target="_blank" rel="noopener noreferrer">DTCC／Eurex 掉期成交公開彙編</a>，短端方向用 12月15日同業中間價。港元基本利率見<a class="ext" href="https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261210-3/" target="_blank" rel="noopener noreferrer">金管局 12月10日新聞稿</a>。</p>
+<p class="note">只供溝通參考，並不構成投資建議或買賣要約。正式利率及議息時間以央行為準。英鎊曲線：<a class="ext" href="https://www.bankofengland.co.uk/statistics/yield-curves" target="_blank" rel="noopener noreferrer">英倫銀行</a>。其餘有路徑的貨幣：<a class="ext" href="https://www.checkmyswap.com/" target="_blank" rel="noopener noreferrer">DTCC／Eurex 掉期成交公開彙編</a>，短端方向用 12 月 15 日同業中間價。港元基本利率見<a class="ext" href="https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261210-3/" target="_blank" rel="noopener noreferrer">金管局 12月10日新聞稿</a>。</p>
 </div>
 <a class="homePill" href="index.html">‹ 首頁</a>
 <script>
@@ -160,54 +162,74 @@ var BANKS=[
   at:"2026-12-17T12:00:00Z",clock:"英國時間 12:00，香港 20:00",
   dates:["2026-12-17","2027-02-04","2027-03-18","2027-04-29","2027-06-17","2027-07-29","2027-09-16","2027-11-04","2027-12-16"],
   tenors:["2Y","5Y","10Y"], curve:"GBP",
-  fwd:{next:4.15,year:4.15,base:4},
-  src:"圖與其他四種貨幣同一來源、同一四日、同一期限。上方下次、半年、一年仍用英倫銀行 12月14日短端曲線。"},
- {id:"ECB",name:"歐洲央行",code:"ECB",ccy:"EUR",ccyName:"歐元",rate:"2.50%",note:"存款機制利率",
+  fwd:{nextDir:"偏加",m6Dir:"偏加",y1Dir:"偏加",base:4},
+  last:"上次決定：12 月 17 日維持 4.00%（5–4，四名委員主張加息）。",
+  talk:"同客點講：英倫銀行今次僅以一票之差維持利率，2 月仍有加息可能，英鎊利率短期難望下調。",
+  src:"掉期路徑為 12 月 15 日前後快照，與其他有路徑貨幣同一來源。"},
+ {id:"ECB",name:"歐洲央行",code:"ECB",ccy:"EUR",ccyName:"歐元",rate:"2.75%",note:"存款機制利率",
   at:"2026-12-17T12:15:00Z",clock:"歐洲中部時間 13:15，香港 20:15",
   dates:["2026-12-17","2027-02-04","2027-03-18","2027-04-29","2027-06-10","2027-07-22","2027-09-09","2027-10-28","2027-12-16"],
   tenors:["2Y","5Y","10Y"], curve:"EUR",
-  fwd:{next:2.65,year:2.65,base:2.5},
+  fwd:{nextDir:"偏加",m6Dir:"偏加",y1:2.88,base:2.75},
+  last:"上次決定：12 月 17 日加息 25 點子至 2.75%（12 月 23 日生效），為今年第三次加息。",
+  talk:"同客點講：歐洲央行加息周期未完，市場預期明年仍有機會再加，歐元存款利率短期有支持。",
   src:"€STR OIS，四個日期都來自 DTCC 掉期成交公開彙編。"},
- {id:"BOJ",name:"日本央行",code:"BoJ",ccy:"JPY",ccyName:"日圓",rate:"1.25%",note:"政策利率",
+ {id:"BOJ",name:"日本央行",code:"BoJ",ccy:"JPY",ccyName:"日圓",rate:"1.50%",note:"政策利率",
   at:"2026-12-18T03:00:00Z",clock:"倒數至日本時間正午，香港 11:00。正式時間以當日公布為準",
   dates:["2026-12-18","2027-01-22","2027-03-18","2027-04-28","2027-06-11","2027-07-22","2027-09-22","2027-10-29","2027-12-17"],
   tenors:["2Y","5Y","10Y"], curve:"JPY",
-  fwd:{next:1.44,year:1.44,base:1.25},
-  src:"TONA OIS，四個日期都來自 DTCC 或 Eurex 的掉期成交公開彙編。決定日為 12月18日。"},
+  fwd:{nextDir:"偏加",m6Dir:"偏加",y1:1.70,base:1.5},
+  last:"上次決定：12 月 18 日加息 25 點子至 1.50%（7–2，12 月 21 日生效），為 31 年高位。",
+  talk:"同客點講：日本加息周期仍在進行，借日圓投資其他貨幣的成本會逐步上升，槓桿倉位要留意。",
+  src:"TONA OIS，掉期路徑為 12 月 15 日前後快照。"},
  {id:"FED",name:"聯儲局",code:"Fed",ccy:"USD",ccyName:"美元",rate:"4.00\u20134.25%",note:"聯邦基金目標區間",
   at:"2027-01-27T19:00:00Z",clock:"美國東岸時間 14:00，香港時間 1月28日 03:00",
   dates:["2027-01-27","2027-03-17","2027-04-28","2027-06-09","2027-07-28","2027-09-15","2027-11-17"],
   tenors:["2Y","5Y","10Y"], curve:"USD",
-  fwd:{next:4.31,year:4.19,base:4.125},
+  fwd:{next:4.31,m6Dir:"偏加",y1:4.63,base:4.125},
+  last:"上次決定：12 月 9 日加息 25 點子至 4.00–4.25%（12–0），官員預測明年再加兩次。",
+  talk:"同客點講：聯儲局明年仍傾向加息，美元利率高位維持較長時間，美元存款及短債仍有吸引力。",
   src:"SOFR OIS，四個日期都來自 DTCC 掉期成交公開彙編。1 年水平或與彭博中間價有差，移動方向仍可對照。"},
  {id:"BOC",name:"加拿大央行",code:"BoC",ccy:"CAD",ccyName:"加元",rate:"2.75%",note:"隔夜目標利率",
   at:"2027-01-27T14:45:00Z",clock:"加拿大東岸時間 09:45，香港 22:45",
   dates:["2027-01-27","2027-03-03","2027-04-28","2027-06-02","2027-07-21","2027-09-08","2027-10-27","2027-12-08"],
   tenors:["2Y","5Y","10Y"], curve:"CAD",
-  fwd:{next:2.80,year:2.76,base:2.75},
+  fwd:{next:2.80,m6Dir:"偏加",y1Dir:"偏加",base:2.75},
+  last:"上次決定：12 月 9 日加息 25 點子至 2.75%，連續第二次加息，並指利率已處中性區間中間。",
+  talk:"同客點講：加拿大連續加息後或先停一停觀察數據，加元利率短期以維持為主。",
   src:"CORRA OIS。舊日期沒有完整的 1 年成交，所以路徑由 2 年開始。四個日期同一來源。"},
  {id:"RBA",name:"澳洲央行",code:"RBA",ccy:"AUD",ccyName:"澳元",rate:"4.85%",note:"現金利率目標",
   at:"2027-02-09T03:30:00Z",clock:"悉尼時間 14:30，香港 11:30",
   dates:["2027-02-09","2027-03-23","2027-05-04","2027-06-22","2027-08-10","2027-09-28","2027-11-02","2027-12-14"],
-  fwd:{next:null,year:4.85,base:4.85},
-  src:"未有與其他貨幣同一套公開短端，所以表上不列方向，只列現金利率及議息日。"},
+  fwd:{nextDir:"維持",m6Dir:"偏減",y1Dir:"偏減",base:4.85},
+  last:"上次決定：12 月 8 日維持現金利率 4.85%（一致通過）。",
+  talk:"同客點講：澳洲利率處於十種貨幣中最高，但市場預期明年下半年或開始減息，鎖定較長年期存款可考慮。",
+  src:"未有與其他貨幣同一套公開短端報價，方向按市場定價及央行指引判斷（截至 12 月 18 日）。"},
  {id:"RBNZ",name:"紐西蘭央行",code:"RBNZ",ccy:"NZD",ccyName:"紐元",rate:"3.00%",note:"官方現金利率",
   at:"2027-02-10T01:00:00Z",clock:"惠靈頓時間 14:00，香港 09:00",
   dates:["2027-02-10","2027-03-17","2027-05-05","2027-06-16","2027-08-04","2027-09-15","2027-10-27","2027-12-08"],
-  fwd:{next:null,year:3,base:3},
-  src:"2026-12-09 加 25 點子至 3.00%。未有同一套公開短端，所以不列方向。"},
+  fwd:{nextDir:"維持",m6Dir:"偏加",y1Dir:"偏加",base:3},
+  last:"上次決定：12 月 9 日加息 25 點子至 3.00%，並指若通脹如預期演變，可能需要進一步加息。",
+  talk:"同客點講：紐西蘭剛加息並保留再加的可能，紐元利率短期有支持，但波動一般較大。",
+  src:"未有與其他貨幣同一套公開短端報價，方向按市場定價及央行指引判斷（截至 12 月 18 日）。"},
  {id:"SNB",name:"瑞士央行",code:"SNB",ccy:"CHF",ccyName:"瑞郎",rate:"0.00%",note:"政策利率",
   at:"2027-03-18T08:30:00Z",clock:"蘇黎世時間 09:30，香港 16:30",
   dates:["2027-03-18","2027-06-24","2027-09-23","2027-12-16"],
-  fwd:{next:null,year:0,base:0},
-  src:"2026-12-10 維持 0.00%。一年 SARON 掉期 0.11%（12月15日）減政策利率為 +11 點。同一頁沒有下次及 6 個月報價。"},
+  fwd:{nextDir:"維持",m6Dir:"維持",y1Dir:"偏加",base:0},
+  last:"上次決定：12 月 10 日維持政策利率 0.00%。",
+  talk:"同客點講：瑞郎利率為零，持有瑞郎主要看匯率而非利息收入。",
+  src:"一年 SARON 掉期 0.11%（12 月 15 日），較政策利率高 11 點，顯示市場預期一年內或有小幅加息。"},
  {id:"PBOC",name:"人民銀行",code:"PBOC",ccy:"CNY",ccyName:"人民幣",rate:"3.00%",note:"1 年期 LPR",
   at:"2026-12-21T01:15:00Z",clock:"北京時間 09:15，香港 09:15。20 日是星期日，順延",
   lpr:true,
-  dates:["2026-12-21"],
+  dates:["2026-12-21","2027-01-20","2027-02-22","2027-03-22","2027-04-20","2027-05-20","2027-06-21","2027-07-20","2027-08-20","2027-09-20","2027-10-20","2027-11-22","2027-12-20"],
+  last:"上次決定：11 月 20 日維持 1 年期 LPR 3.00%、5 年期以上 3.50%，連續 18 個月不變。",
+  talk:"同客點講：人民幣貸款利率長期維持不變，政策以穩定為主，人民幣存款利率短期難有大變動。",
   src:"1 年期 3.00%、5 年期以上 3.50%，2026-11-20 維持。這是貸款報價，不是隔夜政策利率。其後大約每月 20 日。"},
  {id:"HKMA",name:"金管局",code:"HKMA",ccy:"HKD",ccyName:"港元",rate:"4.50%",note:"基本利率",
   noMeet:true,follow:"跟隨美元",
+  last:"上次調整：12 月 10 日基本利率按公式定於 4.50%，跟隨聯儲局加息。",
+  talk:"同客點講：港元利率跟隨美元，聯儲局明年若再加息，港元存款及按揭利率亦會受壓。",
   src:"2026-12-10 按公式定於 4.50%（聯邦基金區間下限加 50 點子，高於當時 HIBOR 平均）。沒有獨立議息日。"}
 ];
 BANKS.forEach(function(b){
@@ -379,18 +401,24 @@ function cellRate(v, base, policy){
   }
   return '<td class="'+cls+'">'+show.toFixed(2)+'%<span class="bp'+dcls+'">'+delta+"</span></td>";
 }
+function dirCell(d){
+  if(!d) return '<td class="na">未有報價</td>';
+  var cls=d==="偏加"?"up":(d==="偏減"?"dn":"flat");
+  var arrow=d==="偏加"?"▲ ":(d==="偏減"?"▼ ":"— ");
+  return '<td class="dir '+cls+'">'+arrow+esc(d)+"</td>";
+}
 function renderChart(){
   var body=BANKS.slice().sort(byDate).map(function(b){
     var slot=b.noMeet?null:nextSlot(b);
     var when=b.noMeet?"無獨立議息":(slot?fmtDate(slot.at):"已公布");
     var cells;
-    if(b.follow) cells='<td class="span" colspan="2">'+esc(b.follow)+"</td>";
-    else if(b.lpr) cells='<td class="na">—</td><td class="na">—</td>';
-    else if(!b.fwd) cells='<td class="na">—</td><td class="na">—</td>';
-    else cells=cellRate(b.fwd.next,b.fwd.base,policyNum(b))+cellRate(b.fwd.year,b.fwd.base,policyNum(b));
+    if(b.follow) cells='<td class="span" colspan="3">'+esc(b.follow)+"</td>";
+    else if(b.lpr) cells=dirCell("維持")+dirCell("維持")+dirCell("維持");
+    else if(!b.fwd) cells=dirCell(null)+dirCell(null)+dirCell(null);
+    else cells=(b.fwd.next!=null?cellRate(b.fwd.next,b.fwd.base,policyNum(b)):dirCell(b.fwd.nextDir))+dirCell(b.fwd.m6Dir)+(b.fwd.y1!=null?cellRate(b.fwd.y1,b.fwd.base,policyNum(b)):dirCell(b.fwd.y1Dir));
     return "<tr><td><b>"+esc(b.ccyName)+"</b><span>"+esc(b.ccy+" · "+when)+"</span></td><td class=\"now\">"+esc(b.rate)+"</td>"+cells+"</tr>";
   }).join("");
-  $("chart").innerHTML='<table class="scan"><thead><tr><th>貨幣</th><th>現在</th><th>下次預期</th><th>今年底</th></tr></thead><tbody>'+body+"</tbody></table>";
+  $("chart").innerHTML='<table class="scan"><thead><tr><th>貨幣</th><th>現在</th><th>下次預期</th><th>6 個月後</th><th>1 年後</th></tr></thead><tbody>'+body+"</tbody></table>";
 }
 function renderList(rows){
   $("list").innerHTML=rows.map(function(b){
@@ -409,7 +437,8 @@ function renderList(rows){
       }
     }
     var cal=dates?'<details><summary>'+(b.lpr?"報價日":"議息日程")+'</summary><div class="dates">'+dates+"</div></details>":"";
-    return '<article class="card"><div class="top"><div><div class="name">'+esc(b.name)+" <b>"+esc(b.code)+'</b></div><div class="en">'+esc(b.ccy+" · "+b.note)+'</div></div><div class="rate">'+esc(b.rate)+'</div></div>'+when+cal+"</article>";
+    var extra=(b.last?'<p class="last"><b>上次決定</b>　'+esc(b.last.replace(/^上次決定：/,""))+'</p>':"")+(b.talk?'<p class="talk">'+esc(b.talk)+'</p>':"");
+    return '<article class="card"><div class="top"><div><div class="name">'+esc(b.name)+" <b>"+esc(b.code)+'</b></div><div class="en">'+esc(b.ccy+" · "+b.note)+'</div></div><div class="rate">'+esc(b.rate)+'</div></div>'+when+extra+cal+"</article>";
   }).join("");
 }
 function byDate(a,b){
