@@ -353,9 +353,9 @@ function cardHtml(r){
     body+=kv("底層產品",r.underlying==="clpgd"?"CLPGD":"定期存款");
     body+=kv("轉換方式",r.underlying==="clpgd"?"只轉本金，利息到期以原貨幣收取":"本金連利息一併轉換");
     body+=kv("到期日",maturityText(r));
-    if(r.switchDate)body+=kv("活轉議定日期",esc(r.switchDate));
-    if(latestSwitch[r.id])body+=kv("狀態",'<span class="hl">最終生效</span>（以最後議定貨幣／匯率為準）');
-    else body+=kv("狀態","已被其後活轉取代");
+    if(r.switchDate)body+=kv("交易日期（活轉議定日）",esc(r.switchDate));
+    if(latestSwitch[r.id])body+=kv("狀態",'<span class="hl">已議定轉換・最終生效</span>（匯率已鎖定，到期按約定匯率轉換）');
+    else body+=kv("狀態","已被其後活轉取代（以最後議定為準）");
   }
   if(r.rm)body+=kv("負責 RM",esc(r.rm));
   if(r.note)body+=kv("備註",esc(r.note));
@@ -450,7 +450,7 @@ function showForm(r){
       x+=field("約定匯率（市場慣例配對）",inp("agreed",r&&r.agreed,"number","any"));
       x+=field("底層產品",'<select name="underlying"><option value="td"'+(r&&r.underlying!=="clpgd"?" selected":"")+'>定期存款（本加息一併轉）</option><option value="clpgd"'+(r&&r.underlying==="clpgd"?" selected":"")+'>CLPGD（只轉本金）</option></select>');
       x+=field("到期日",inp("maturity",r&&r.maturity,"date"));
-      x+=field("活轉議定日期",inp("switchDate",r&&r.switchDate||new Date().toISOString().slice(0,10),"date"));
+      x+=field("交易日期（活轉議定日）",inp("switchDate",r&&r.switchDate||new Date().toISOString().slice(0,10),"date"));
     }
     $("typeFields").innerHTML=x;
   }
