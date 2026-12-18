@@ -46,7 +46,7 @@ try{
 [data-theme="hol-midautumn"]{--bg:#0a1633;--surface:#12224d;--surface2:#182c61;--text:#f4f7ff;--dim:#b3c2e8;--border:#2c447e;--gold:#ffd166;--gold-ink:#ffd98a;--on-gold:#2b1d00;--up:#4ade80;--down:#ff8a7a}
 [data-theme="hol-halloween"]{--bg:#0d0a08;--surface:#1c1510;--surface2:#261c15;--text:#fff4e6;--dim:#d8bfa8;--border:#4d3822;--gold:#b388ff;--gold-ink:#c9a8ff;--on-gold:#1e0a33;--up:#4ade80;--down:#ff7a6e}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:28px 16px calc(88px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:calc(64px + env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom))}
 .wrap{max-width:760px;margin:0 auto}
 h1{font-size:28px;font-weight:800}
 h1 span{display:block;margin-top:4px;font-size:12px;letter-spacing:2px;color:var(--gold-ink);font-weight:700}
@@ -119,9 +119,19 @@ table.p .sub{display:block;font-weight:700;margin-top:1px}
 .bp{display:block;font-size:10px;font-weight:800}
 .bp.up{color:var(--up)}
 .bp.dn{color:var(--down)}
+#themeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:60;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
+#themeSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:70}
+#themeSheet.open{display:flex}
+@media(min-width:700px){#themeSheet{align-items:center;padding:24px}}
+#themeSheet .panel{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:20px;width:min(440px,92vw);max-height:80dvh;overflow:auto}
+#themeSheet h2{margin:0 0 14px;font-size:19px}
+.themeOpt{display:block;width:100%;text-align:left;background:var(--surface2,var(--surface));color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px 16px;font-size:16px;margin-bottom:10px;cursor:pointer}
+.themeOpt.sel{border-color:var(--gold);color:var(--gold-ink);font-weight:800}
 </style>
 </head>
-<body>
+<body><button id="themeBtn" type="button">主題配色</button>
+<div id="themeSheet"><div class="panel"><h2>主題配色</h2><div id="themeOpts"></div></div></div>
+
 <div class="wrap">
 <h1>央行利率<span>POLICY RATES</span></h1>
 <p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期已四捨五入至最接近的 0.25 厘。下一行是加息或減息機率：掉期隱含利率與現在政策利率的差距，除以 0.25 厘。例如高 0.15 厘，加息機率約 60%。美元用區間中間值。機率不足 5% 視作不變。沒有短端報價就留空。</p>
@@ -433,5 +443,12 @@ paint();
 setInterval(tick,1000);
 
 </script>
+<script>(function(){var TH=[["system","跟隨系統"],["eva","初號機（期間限定）"],["holiday","節日限定（自動）"],["navy","深藍金"],["grey","深灰"],["black","純黑"],["light","淺色"]];var KEY="eli-fenxiang-theme-v1";
+function cur(){try{return localStorage.getItem(KEY)||"system"}catch(e){return"system"}}
+function render(){var c=cur();document.getElementById("themeOpts").innerHTML=TH.map(function(t){return '<button type="button" class="themeOpt'+(t[0]===c?" sel":"")+'" data-t="'+t[0]+'">'+t[1]+"</button>"}).join("")}
+document.getElementById("themeBtn").onclick=function(){render();document.getElementById("themeSheet").classList.add("open")};
+document.getElementById("themeSheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
+document.getElementById("themeOpts").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;try{localStorage.setItem(KEY,b.dataset.t)}catch(x){}location.reload()};
+})();</script>
 </body>
 </html>
