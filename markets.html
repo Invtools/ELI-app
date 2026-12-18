@@ -80,7 +80,8 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 .brief{margin-top:14px}
 .brief h2{font-size:18px;font-weight:800;margin-top:16px}
 .view{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-top:8px}
-.view p{color:var(--dim);font-size:14px;line-height:1.65;margin-top:6px}
+.view p{color:var(--dim);font-size:15px;line-height:1.75}
+.view p+p{margin-top:10px}
 .view b{color:var(--text)}
 .news a{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px}
 .news a strong{display:block;font-size:15px;line-height:1.45}
@@ -364,27 +365,40 @@ function loadMoods(){
   moodBusy=true;
   pump();
 }
+function clipTitle(t){
+  t=String(t||"").replace(/\s+/g," ").trim();
+  return t.length>48?t.slice(0,48)+"…":t;
+}
+function writeSummary(m,sec,items){
+  var s=summarize(items);
+  var where=m.name+(sec?" · "+sec.name:"");
+  if(!s.n) return "<p>暫時未有足夠標題，這篇摘要寫不出來。</p>";
+  var tone=s.label==="偏多"?"整體讀起來偏多":s.label==="偏空"?"整體讀起來偏空":"多空都有，讀起來大致中性";
+  var parts=[];
+  parts.push("這篇摘要看的是"+where+"。今批 "+s.n+" 則相關標題入面，偏多 "+s.up+" 則、偏空 "+s.dn+" 則、中性 "+s.flat+" 則，"+tone+"。");
+  if(s.ups.length) parts.push("偏多的標題包括「"+s.ups.slice(0,2).map(function(it){return clipTitle(it.title);}).join("」，以及「")+"」。");
+  if(s.dns.length) parts.push("偏空的標題包括「"+s.dns.slice(0,2).map(function(it){return clipTitle(it.title);}).join("」，以及「")+"」。");
+  else if(s.ups.length) parts.push("這批標題幾乎未見明顯偏空的說法。");
+  else parts.push("標題多數沒有明顯方向，未足以講成單邊情緒。");
+  parts.push("以上只按公開新聞標題撮要，沒有加入本行判斷，亦不是買賣建議。原文見下方相關新聞。");
+  return parts.map(function(p){return "<p>"+esc(p)+"</p>";}).join("");
+}
 function renderBrief(){
   var box=document.getElementById("brief"), m=marketOf(), q=newsQuery();
   var key=state.asset+"/"+m.id+"/"+(q.sec?q.sec.name:"");
   var cached=newsCache[key];
-  var scope=q.sec?("已按「"+q.sec.name+"」收窄。"):("而家係「"+m.name+"」整體。打開上面一個板塊會再收窄。");
   function paint(items,err,loading){
-    var up=0,dn=0,flat=0;
-    (items||[]).forEach(function(it){var t=toneOf(it.title); if(t==="up") up++; else if(t==="dn") dn++; else flat++;});
-    var lead="正在搜尋相關新聞…";
-    if(!loading&&items&&items.length) lead="今批 "+items.length+" 則標題：語氣偏多 "+up+"、偏空 "+dn+"、中性 "+flat+"。由標題用詞自動整理，不是本行觀點，亦不是買賣建議。";
-    else if(!loading&&err) lead="相關新聞暫時未能載入（"+err+"）。";
-    else if(!loading) lead="暫時未有相關標題。";
-    var opinions=(items||[]).filter(function(it){return toneOf(it.title)!=="flat";}).slice(0,4);
+    var article="<p>正在按所選項目整理摘要…</p>";
+    if(!loading&&items&&items.length) article=writeSummary(m,q.sec,items);
+    else if(!loading&&err) article="<p>"+esc("相關新聞暫時未能載入（"+err+"），摘要未能寫成。")+"</p>";
+    else if(!loading) article="<p>暫時未有相關標題，摘要未能寫成。</p>";
     var list=(items||[]).slice(0,6);
     function row(it){
       var t=toneOf(it.title), lab=t==="up"?"偏多":t==="dn"?"偏空":"中性";
       return '<a href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(it.title)+'</strong><span><b class="tone '+t+'">'+lab+'</b> · '+esc(it.source)+(it.date?" · "+esc(fmtWhen(it.date)):"")+"</span></a>";
     }
     var search="https://www.bing.com/news/search?q="+encodeURIComponent(q.zh);
-    box.innerHTML='<section class="brief"><h2>看法</h2><div class="view"><b>'+esc(m.name)+(q.sec?" · "+esc(q.sec.name):"")+'</b><p>'+esc(scope)+" "+esc(lead)+'</p></div>'+
-      (opinions.length?'<div class="news">'+opinions.map(row).join("")+"</div>":"")+
+    box.innerHTML='<section class="brief"><h2>摘要</h2><article class="view">'+article+"</article>"+
       '<h2>相關新聞</h2><div class="news">'+(list.length?list.map(row).join(""):'<div class="view"><p>未有清單。</p></div>')+"</div>"+
       '<button type="button" class="reload" id="newsReload">重新載入</button> <a class="reload" style="display:inline-block;text-decoration:none" href="'+esc(search)+'" target="_blank" rel="noopener noreferrer">在 Bing 開啟</a></section>';
     var btn=document.getElementById("newsReload");
