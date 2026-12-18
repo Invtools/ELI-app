@@ -259,6 +259,12 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
 .calMeta{color:var(--faint);font-size:12.5px}
 .impactHigh{color:var(--down);border-color:var(--down)}
 .impactMed{color:var(--gold2);border-color:var(--gold)}
+
+.tvBox{width:100%;height:420px;max-width:100%;overflow:hidden;border-radius:10px}
+.tvBox iframe{width:100%!important;height:100%!important;border:0}
+@media(max-width:640px){.tvBox{height:360px}}
+.tvLoadBtn{background:var(--gold);color:var(--on-gold);border:0;border-radius:999px;padding:10px 20px;font-weight:700;font-size:15px;cursor:pointer}
+.tvMsg{color:var(--muted);font-size:14px;padding:18px 6px;text-align:center}
 </style>
 <link rel="manifest" href="manifest.webmanifest" /><link rel="apple-touch-icon" href="image.png" /></head>
 <body>
@@ -352,6 +358,15 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
         <span><i style="background:var(--up)"></i>阻力（60日高）</span>
         <span><i style="background:var(--down)"></i>支撐（60日低）</span>
       </div>
+    </div>
+    <div class="card" style="margin-top:12px" id="tvCard">
+      <div class="hd" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+        <strong style="font-size:18px">即時圖表（TradingView）</strong>
+        <span id="tvSymbol" style="color:var(--muted);font-size:13px"></span>
+      </div>
+      <p class="secNote">以下為 TradingView 即時圖表，跟隨上方所選貨幣對；本頁簡評、技術結論及交叉盤計算仍按歐洲央行（ECB）每日參考匯率及東方財富離岸 CNH 數據，兩者或有差異，實際成交價以銀行報價為準。</p>
+      <div id="tvWrap"><div class="tvMsg" id="tvMsg">即時圖表將於捲動至此處時載入，以保持開頁速度。<br><br><button type="button" class="tvLoadBtn" id="tvLoadBtn">立即載入即時圖表</button></div><div class="tvBox" id="tvBox" hidden></div></div>
+      <p class="note" id="tvNote">部分交叉盤（如涉及港元或離岸人民幣的交叉組合）TradingView 或未有提供圖表；如圖表顯示無此商品，請改看上方日線走勢圖。</p>
     </div>
   </section>
 
@@ -1122,7 +1137,7 @@ function setPair(base,quote){
   state.base=base; state.quote=quote;
   try{localStorage.setItem("fx-guide-pair-v1",base+"/"+quote);}catch(e){}
   fillSelect($("baseSel"),base); fillSelect($("quoteSel"),quote);
-  renderChips(); renderChart(); renderTech(); renderDailySel();
+  renderChips(); renderChart(); renderTech(); renderDailySel(); if(typeof updateTVPair==="function") updateTVPair();
 }
 function renderDailySel(){
   Array.prototype.forEach.call($("pairGrid").querySelectorAll(".pair"),function(el){
@@ -1156,6 +1171,71 @@ $("holdSel").addEventListener("change",function(){
 $("refreshBtn").addEventListener("click",function(){ loadData(); loadNews(true); });
 $("newsRefreshBtn").addEventListener("click",function(){ loadNews(true); loadCalendar(); });
 $("crossQuoteSel").addEventListener("change",function(){ state.crossQuote=this.value; markCrossSel(); renderCrossNews(); });
+
+
+/* ---------- TradingView 即時圖表（混合模式，2026-12-18） ----------
+   官方免費 Advanced Chart widget，唔使登入、唔用任何 account。
+   Lazy-load：捲到卡片附近或撳掣先載入，保護手機開頁速度。
+   Symbol 跟市場慣例 pairing：FX:EURUSD、FX:USDJPY、FX:USDCNH 等。 */
+var tvLoaded=false, tvLoading=false, tvCurrentSymbol="";
+function tvSymbolFor(base,quote){ return "FX:"+base+quote; }
+function tvTheme(){
+  var t=document.documentElement.getAttribute("data-theme");
+  if(t==="light"||t==="hol-easter") return "light";
+  if(!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
+  return "dark";
+}
+function tvFail(msg){
+  tvLoading=false; tvLoaded=false;
+  var box=$("tvBox"); box.hidden=true; box.innerHTML="";
+  var m=$("tvMsg"); m.hidden=false;
+  m.innerHTML="⚠️ 即時圖表暫時未能載入（"+msg+"）。本頁日線走勢圖及計算不受影響。<br><br>"+
+    '<button type="button" class="tvLoadBtn" id="tvRetryBtn">重新載入即時圖表</button>';
+  var rb=$("tvRetryBtn"); if(rb) rb.addEventListener("click",function(){ loadTV(true); });
+}
+function renderTVWidget(){
+  var sym=tvSymbolFor(state.base,state.quote); tvCurrentSymbol=sym;
+  $("tvSymbol").textContent=state.base+"/"+state.quote+" · "+sym;
+  var box=$("tvBox"); box.innerHTML=""; box.hidden=false; $("tvMsg").hidden=true;
+  try{
+    new TradingView.widget({
+      autosize:true, symbol:sym, interval:"D", timezone:"Asia/Hong_Kong",
+      theme:tvTheme(), style:"1", locale:"zh_TW", toolbar_bg:"rgba(0,0,0,0)",
+      enable_publishing:false, allow_symbol_change:false, hide_side_toolbar:true,
+      studies:["MASimple@tv-basicstudies"], container_id:"tvBox"
+    });
+  }catch(e){ tvFail("圖表初始化失敗"); return; }
+  tvLoaded=true; tvLoading=false;
+  setTimeout(function(){
+    if(tvLoaded && !box.querySelector("iframe")) tvFail("連接逾時，可能被網絡或瀏覽器攔截");
+  },12000);
+}
+function loadTV(force){
+  if(tvLoading) return;
+  if(tvLoaded && !force){ if(tvCurrentSymbol!==tvSymbolFor(state.base,state.quote)) renderTVWidget(); return; }
+  tvLoading=true;
+  var m=$("tvMsg"); m.hidden=false; m.textContent="即時圖表載入中…";
+  if(window.TradingView && TradingView.widget){ renderTVWidget(); return; }
+  var sc=document.createElement("script");
+  sc.src="https://s3.tradingview.com/tv.js"; sc.async=true;
+  sc.onload=function(){ if(window.TradingView&&TradingView.widget) renderTVWidget(); else tvFail("圖表程式未能啟動"); };
+  sc.onerror=function(){ tvFail("未能連接 TradingView"); };
+  document.head.appendChild(sc);
+}
+function updateTVPair(){
+  $("tvSymbol").textContent=state.base+"/"+state.quote+" · "+tvSymbolFor(state.base,state.quote);
+  if(tvLoaded) renderTVWidget();
+}
+(function(){
+  var btn=$("tvLoadBtn"); if(btn) btn.addEventListener("click",function(){ loadTV(true); });
+  updateTVPair();
+  if("IntersectionObserver" in window){
+    var tvObs=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ loadTV(false); tvObs.disconnect(); } });
+    },{rootMargin:"200px 0px"});
+    tvObs.observe($("tvCard"));
+  }
+})();
 
 /* 章節高亮 */
 var secObs=new IntersectionObserver(function(entries){
@@ -2224,6 +2304,7 @@ function renderCalendar(){
       var meta=document.querySelector('meta[name="theme-color"]');
       if(meta&&bg)meta.setAttribute("content",bg);
     }catch(e){}
+    if(typeof tvLoaded!=="undefined"&&tvLoaded&&typeof renderTVWidget==="function")renderTVWidget();
   }
   function render(){
     var c=cur();
