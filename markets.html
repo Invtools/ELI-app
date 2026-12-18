@@ -489,90 +489,43 @@ document.getElementById("sectorSel").addEventListener("change",function(){
 });
 var OUTLOOK=[
   {title:"股票",rows:[
-    {name:"美國",q:"美股 股市"},
-    {name:"歐元區",q:"歐洲股市 歐元區"},
-    {name:"日本",q:"日本股市 日經"},
-    {name:"香港",q:"港股 恒生"},
-    {name:"中國內地",q:"A股 中國股市"},
-    {name:"其他亞洲市場",q:"台股 韓股 印度股市"},
-    {name:"其他新興市場",q:"新興市場 股市"}
+    {name:"美國",stance:"中性",cls:"",text:"聯儲局在12月9日加息至4.00%至4.25%，其後人工智能融資受阻，美股先回吐。18日科技股大幅反彈，標普500升約3%，納斯達克100升約4%，輝達升約12%。盈利與資本開支仍在，但利率路徑偏緊，升勢未算穩。"},
+    {name:"歐元區",stance:"偏多",cls:"up",text:"部分大型資管把歐洲列為偏高配置，區內盈利暫時未見全面轉差。能源價格與個別國家財政仍會造成波動，美國利率偏高亦限制外圍資金。"},
+    {name:"日本",stance:"偏多",cls:"up",text:"高盛、摩根士丹利等機構把日本列為2027年較優先的股票市場，今年以美元計已跑贏全球指數。企業改革與內需是支持，日本央行若再收緊、孳息再升，估值會受壓。"},
+    {name:"香港",stance:"中性",cls:"",text:"港股仍跟內地政策與美國利率。估值折讓在，但未見到內地盈利明顯跟上之前，上升空間有限。"},
+    {name:"中國內地",stance:"中性",cls:"",text:"政策與人工智能題材仍在，房地產與地方財政則繼續拖着盈利。指數可以有反彈，未到單邊看好。"},
+    {name:"其他亞洲市場",stance:"偏多",cls:"up",text:"18日美國晶片股反彈，對台灣與南韓有帶動。印度看內需，東盟則要分開看。資金在找人工智能以外的回報，但北亞硬件仍是這區最清楚的動力。"},
+    {name:"其他新興市場",stance:"中性",cls:"",text:"表現很分散。油價與荷莫茲海峽的船隻遇襲支持部分資源國，亦加大波動。選舉與美元利率偏高時，資金不會一律流入。"}
   ]},
   {title:"債券",rows:[
-    {name:"主權",q:"美國國債 政府債券"},
-    {name:"投資級別企業",q:"投資級別 公司債"},
-    {name:"高收益",q:"高收益債券"},
-    {name:"本地貨幣",q:"新興市場 本地貨幣債券"}
+    {name:"主權",stance:"中性",cls:"",text:"聯儲局12月加息，並把其後的利率預測上移。政府債仍有票息，價格再升的空間不大。"},
+    {name:"投資級別企業",stance:"中性",cls:"",text:"信用暫時穩，息差已經不寬。回報主要來自票息，不是價差再收窄。"},
+    {name:"高收益",stance:"偏淡",cls:"dn",text:"息差補償有限，再融資成本高。增長若轉慢，價格回吐會快過投資級別。"},
+    {name:"本地貨幣",stance:"中性",cls:"",text:"新興市場本地貨幣債票息較高，但美元利率偏緊時，匯率可以一次過抵消票息。"}
   ]},
   {title:"商品",rows:[
-    {name:"黃金",q:"黃金 金價"},
-    {name:"原油",q:"原油 油價"},
-    {name:"白銀",q:"白銀 銀價"},
-    {name:"銅",q:"銅價"}
+    {name:"黃金",stance:"中性",cls:"",text:"金價回到約每盎司4,000美元，較2月高位低約四分之一。聯儲局偏鷹，避險買盤仍在，短線是拉鋸而不是單邊。"},
+    {name:"原油",stance:"中性",cls:"",text:"油價今年已大幅上升，布倫特一度接近130美元，近期仍在約90美元。17日荷莫茲海峽仍有船隻遇襲的報道，供應風險與需求轉弱可以同時存在。"},
+    {name:"白銀",stance:"中性",cls:"",text:"白銀今年跌幅大於黃金，有統計指全年約跌四成。它兼有貴金屬與工業需求，波動通常大過金價，不必假設兩者同向。"},
+    {name:"銅",stance:"偏淡",cls:"dn",text:"工業金屬今年偏弱。有機構認為銅供應轉鬆，人工智能相關需求若降溫，價格缺乏上升空間。"}
   ]},
   {title:"數碼資產",rows:[
-    {name:"比特幣 BTC",q:"比特幣 行情"},
-    {name:"以太幣 ETH",q:"以太幣 行情"},
-    {name:"BNB",q:"BNB 幣安幣"},
-    {name:"XRP",q:"瑞波幣 XRP"},
-    {name:"Solana SOL",q:"Solana 行情"}
+    {name:"比特幣 BTC",stance:"中性",cls:"",text:"約44,700美元，市值約9,000億美元，仍佔整體約一半。恐懼指數處於極低，近一周偏軟，走勢跟風險胃納多過跟其他幣。"},
+    {name:"以太幣 ETH",stance:"中性",cls:"",text:"約1,430美元。18日上升約2%，當日比特幣卻下跌，兩者可以背離。除了大市，還要看鏈上活動。"},
+    {name:"BNB",stance:"中性",cls:"",text:"約433美元，當日大致平穩。它跟幣安平台的業務與監管，不一定跟比特幣同一條行情。"},
+    {name:"XRP",stance:"中性",cls:"",text:"約0.76美元，18日上升約3%，與比特幣當日下跌相反。消息多集中在支付與合規，而不是鏈上活動。"},
+    {name:"Solana SOL",stance:"中性",cls:"",text:"約56美元，當日平穩，近一周偏軟。活動與網絡穩定可以令它同以太幣走出不同步。"}
   ]}
 ];
-function outlookKey(g,r){return g+"/"+r;}
-function outlookRead(name, items){
-  var s=summarize(items||[]);
-  var label=s.label==="偏空"?"偏淡":(s.n?s.label:"—");
-  var cls=label==="偏多"?"up":label==="偏淡"?"dn":"";
-  if(!s.n) return {label:"—",cls:"",text:""};
-  var bits=[];
-  s.ups.slice(0,2).forEach(function(it){bits.push(clipTitle(it.title));});
-  s.dns.slice(0,2).forEach(function(it){bits.push(clipTitle(it.title));});
-  if(!bits.length) (items||[]).slice(0,2).forEach(function(it){bits.push(clipTitle(it.title));});
-  var text=bits.join("。").replace(/。+/g,"。");
-  if(text && text.charAt(text.length-1)!=="。") text+="。";
-  return {label:label,cls:cls,text:text};
-}
-function paintOutlookRow(group, row, read){
-  var pill=document.querySelector('[data-out-pill="'+group+"/"+row+'"]');
-  var box=document.querySelector('[data-out-text="'+group+"/"+row+'"]');
-  if(pill){pill.className="pill"+(read.cls?" "+read.cls:""); pill.textContent=read.label;}
-  if(box) box.innerHTML="<p>"+esc(read.text)+"</p>";
-}
 function renderOutlook(){
   document.getElementById("outlook").innerHTML=OUTLOOK.map(function(group){
     var rows=group.rows.map(function(r){
-      var id=group.title+"/"+r.name;
-      return '<div class="orow"><b>'+esc(r.name)+'</b><div><span class="pill" data-out-pill="'+esc(id)+'">…</span></div><div data-out-text="'+esc(id)+'"><p></p></div></div>';
+      return '<div class="orow"><b>'+esc(r.name)+'</b><div><span class="pill'+(r.cls?" "+r.cls:"")+'">'+esc(r.stance)+'</span></div><div><p>'+esc(r.text)+'</p></div></div>';
     }).join("");
     return '<section class="sheet"><h3>'+esc(group.title)+'</h3>'+rows+"</section>";
   }).join("");
 }
-function refreshOutlook(){
-  var queue=[];
-  OUTLOOK.forEach(function(group){group.rows.forEach(function(r){queue.push({group:group.title,row:r});});});
-  var running=0;
-  function pump(){
-    if(!queue.length&&!running) return;
-    while(running<3&&queue.length){
-      (function(job){
-        running++;
-        fetchRss(job.row.q,"zh-HK").catch(function(){return fetchRss(job.row.q,"en-US");}).then(function(items){
-          var seen={}, uniq=[];
-          (items||[]).forEach(function(it){
-            var k=it.title.replace(/\s+/g,"").toLowerCase();
-            if(seen[k]) return;
-            seen[k]=1; uniq.push(it);
-          });
-          paintOutlookRow(job.group, job.row.name, outlookRead(job.row.name, uniq.slice(0,8)));
-        },function(){
-          paintOutlookRow(job.group, job.row.name, {label:"—",cls:"",text:""});
-        }).then(function(){running--; pump();});
-      })(queue.shift());
-    }
-  }
-  pump();
-}
 renderOutlook();
-refreshOutlook();
 render();
 </script>
 </body>
