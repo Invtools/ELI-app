@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b1522">
+<link rel="icon" type="image/png" href="image.png">
+<title>環球市場分析 · Invtools</title>
+<script>
+function __holId(){
+  var L={2025:["01-29","05-31","10-06"],2026:["02-17","06-19","09-25"],2027:["02-06","06-09","09-15"],2028:["01-26","05-28","10-03"],2029:["02-13","06-16","09-22"],2030:["02-03","06-05","09-12"]};
+  var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),list=[];
+  for(var y=now.getFullYear()-1;y<=now.getFullYear()+1;y++){
+    var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),em=Math.floor((h+l-7*m+114)/31),ed=((h+l-7*m+114)%31)+1;
+    list.push(["newyear",y,1,1],["valentine",y,2,14],["easter",y,em,ed],["halloween",y,10,31],["christmas",y,12,25]);
+    if(L[y]){var ids=["cny","dragonboat","midautumn"];for(var j=0;j<3;j++){var pp=L[y][j].split("-");list.push([ids[j],y,Number(pp[0]),Number(pp[1])]);}}
+  }
+  var best=null,next=null;
+  list.forEach(function(x){var diff=Math.round((new Date(x[1],x[2]-1,x[3])-today)/86400000);
+    if(diff<=14&&diff>=-3){if(!best||Math.abs(diff)<Math.abs(best[1]))best=[x[0],diff];}
+    else if(diff>0&&(!next||diff<next[1]))next=[x[0],diff];});
+  return (best||next||["christmas"])[0];
+}
+try{
+  var __t=localStorage.getItem("eli-fenxiang-theme-v1");
+  if(__t==="green"||__t==="burgundy")__t="navy";
+  if(__t==="holiday")__t="hol-"+__holId();
+  if(__t&&__t!=="system")document.documentElement.setAttribute("data-theme",__t);
+}catch(e){}
+</script>
+<style>
+:root{--bg:#0b1522;--surface:#152238;--surface2:#1b2c47;--text:#eef2f7;--dim:#93a3b8;--border:#263650;--gold:#d9b45c;--gold-ink:#d9b45c;--on-gold:#10243e}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6f9;--surface:#ffffff;--surface2:#eef2f7;--text:#16283f;--dim:#5b6b7f;--border:#dde3ec;--gold:#b98a2f;--gold-ink:#8a6414;--on-gold:#10243e}}
+[data-theme="navy"]{--bg:#0b1522;--surface:#152238;--surface2:#1b2c47;--text:#eef2f7;--dim:#93a3b8;--border:#263650;--gold:#d9b45c;--gold-ink:#d9b45c;--on-gold:#10243e}
+[data-theme="grey"]{--bg:#17181a;--surface:#222428;--surface2:#2c2f34;--text:#f2f3f5;--dim:#a7adb8;--border:#3a3e45;--gold:#c9a86a;--gold-ink:#dcc08a;--on-gold:#1a1408}
+[data-theme="black"]{--bg:#000;--surface:#0d0d0f;--surface2:#17171a;--text:#f5f5f7;--dim:#a1a1aa;--border:#2c2c30;--gold:#d9b45c;--gold-ink:#e3c878;--on-gold:#141003}
+[data-theme="light"]{--bg:#f4f6f9;--surface:#fff;--surface2:#eef2f7;--text:#16283f;--dim:#5b6b7f;--border:#dde3ec;--gold:#b98a2f;--gold-ink:#8a6414;--on-gold:#10243e}
+[data-theme="eva"]{--bg:#1a0b2e;--surface:#2b1650;--surface2:#3a1f68;--text:#f5f0ff;--dim:#c9b8e8;--border:#5a3a8a;--gold:#8cff00;--gold-ink:#a6ff4d;--on-gold:#102500}
+[data-theme="hol-christmas"]{--bg:#0a2418;--surface:#123524;--surface2:#17452f;--text:#f2f7f0;--dim:#b9d2c0;--border:#2c5f43;--gold:#e3b341;--gold-ink:#f0c75e;--on-gold:#241a00}
+[data-theme="hol-newyear"]{--bg:#14100a;--surface:#211a10;--surface2:#2a2115;--text:#faf3e3;--dim:#d8c9a8;--border:#4d3d22;--gold:#f2c14e;--gold-ink:#f6cd6b;--on-gold:#241a00}
+[data-theme="hol-cny"]{--bg:#3d0a0a;--surface:#571111;--surface2:#671818;--text:#fff5e6;--dim:#f0c9a8;--border:#8a3434;--gold:#ffd166;--gold-ink:#ffd166;--on-gold:#3d0a0a}
+[data-theme="hol-valentine"]{--bg:#2b0f1e;--surface:#3f1730;--surface2:#4d1e3b;--text:#fff0f6;--dim:#eec2d6;--border:#7a3a5c;--gold:#ffb3c9;--gold-ink:#ffc2d4;--on-gold:#3f0f24}
+[data-theme="hol-easter"]{--bg:#f6f1fb;--surface:#fff;--surface2:#faf6ff;--text:#3d2b52;--dim:#6f5b8a;--border:#ddd0ee;--gold:#d98a1f;--gold-ink:#9a5b00;--on-gold:#2b1a00}
+[data-theme="hol-dragonboat"]{--bg:#06231f;--surface:#0b352e;--surface2:#0f443b;--text:#eafff8;--dim:#a9d8cb;--border:#1f6657;--gold:#e8c95a;--gold-ink:#f0d67c;--on-gold:#241d00}
+[data-theme="hol-midautumn"]{--bg:#0a1633;--surface:#12224d;--surface2:#182c61;--text:#f4f7ff;--dim:#b3c2e8;--border:#2c447e;--gold:#ffd166;--gold-ink:#ffd98a;--on-gold:#2b1d00}
+[data-theme="hol-halloween"]{--bg:#0d0a08;--surface:#1c1510;--surface2:#261c15;--text:#fff4e6;--dim:#d8bfa8;--border:#4d3822;--gold:#b388ff;--gold-ink:#c9a8ff;--on-gold:#1e0a33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:28px 16px calc(88px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:32px;font-weight:800;letter-spacing:.3px}
+h1 span{display:block;margin-top:4px;color:var(--gold-ink);font-size:12px;letter-spacing:2px}
+.note{margin-top:12px;color:var(--dim);font-size:14px;line-height:1.65}
+.bar{position:sticky;top:0;z-index:5;margin:16px -16px 0;padding:10px 16px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.assets,.markets{display:flex;flex-wrap:wrap;gap:8px}
+.markets{margin-top:8px}
+button.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;cursor:pointer}
+button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.path{margin-top:14px;font-size:13px;font-weight:800;color:var(--gold-ink);letter-spacing:.3px}
+.market{margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px}
+.market h2{font-size:22px;font-weight:800}
+.market .en{color:var(--dim);font-size:12px;font-weight:700;letter-spacing:1px;margin-top:2px}
+.market .blurb{margin-top:8px;color:var(--dim);font-size:14px;line-height:1.6}
+.sec{margin-top:10px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);overflow:hidden}
+.sec button.head{width:100%;text-align:left;background:transparent;color:inherit;border:0;padding:12px 12px;display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer;font-weight:800;font-size:16px}
+.sec button.head span{color:var(--dim);font-size:12px;font-weight:700}
+.sec .body{display:none;padding:0 12px 12px}
+.sec.open .body{display:block}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills i{font-style:normal;font-size:13px;font-weight:700;border:1px solid var(--border);border-radius:999px;padding:5px 10px;background:var(--surface)}
+.foot{margin-top:14px;color:var(--dim);font-size:13px;line-height:1.6}
+.homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:800;border-radius:999px;padding:10px 26px;bottom:calc(14px + env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>環球市場分析<span>GLOBAL MARKETS</span></h1>
+<p class="note">初版只排列結構，由上而下：先選資產類別，再選主要市場，最後打開經濟板塊。未填看好、看淡，亦未列建議基金。</p>
+<div class="bar">
+  <div class="assets" id="assets"></div>
+  <div class="markets" id="markets"></div>
+</div>
+<div class="path" id="path"></div>
+<div id="panel"></div>
+<p class="foot">中國與亞洲分開列。新興市場包括印度、拉丁美洲、中東歐、中東及非洲。債券的「本地貨幣」指以發行地貨幣計價，不是美元或歐元硬貨幣債。</p>
+</div>
+<a class="homePill" href="index.html">‹ 首頁</a>
+<script>
+var TREE={
+  equity:{name:"股票",en:"EQUITIES",markets:[
+    {id:"us",name:"美國",en:"UNITED STATES",blurb:"以在美國上市的公司為主，板塊跟常用的行業分類。",sectors:[
+      {name:"資訊科技",items:["軟件","半導體","硬件及設備"]},
+      {name:"通訊服務",items:["互聯網平台","媒體","電信"]},
+      {name:"非必須消費",items:["零售","汽車","酒店及旅遊","奢侈品"]},
+      {name:"必須消費",items:["食品飲料","家居必需品","超市"]},
+      {name:"金融",items:["銀行","保險","資本市場","消費金融"]},
+      {name:"醫療保健",items:["大型藥廠","生物科技","醫療器械及服務"]},
+      {name:"工業",items:["資本貨物","運輸","航空國防","商業服務"]},
+      {name:"能源",items:["油氣開採","油服","煉油"]},
+      {name:"原材料",items:["化工","金屬及礦業","建材包裝"]},
+      {name:"公用事業",items:["電力","燃氣","水務"]},
+      {name:"房地產",items:["房地產信託","開發及運營"]}
+    ]},
+    {id:"cn",name:"中國",en:"CHINA",blurb:"涵蓋 A 股、港股及海外上市的中國公司。中國不併入下面的亞洲。",sectors:[
+      {name:"互聯網平台",items:["電商","本地生活","遊戲及社交"]},
+      {name:"消費",items:["可選消費","必需消費","出行及旅遊"]},
+      {name:"金融",items:["銀行","保險","券商"]},
+      {name:"房地產",items:["開發商","物業管理"]},
+      {name:"新能源及電動車",items:["電動車","電池","光伏風電"]},
+      {name:"先進製造",items:["工業自動化","出口製造","電子"]},
+      {name:"醫藥",items:["創新藥","醫療服務","醫療器械"]},
+      {name:"電信及公用",items:["電信","電力","其他公用"]}
+    ]},
+    {id:"eu",name:"歐洲",en:"EUROPE",blurb:"歐元區、英國及瑞士。",sectors:[
+      {name:"奢侈品及消費",items:["奢侈品","一般消費","食品飲料"]},
+      {name:"工業",items:["資本貨物","汽車","航空國防"]},
+      {name:"金融",items:["銀行","保險","資產管理"]},
+      {name:"醫療保健",items:["藥廠","醫療器械"]},
+      {name:"能源及公用",items:["能源","電力公用"]},
+      {name:"原材料",items:["化工","礦業","建材"]}
+    ]},
+    {id:"asia",name:"亞洲",en:"ASIA EX-CHINA",blurb:"日本、韓國、台灣及東盟。中國另列。",sectors:[
+      {name:"日本",items:["出口工業","汽車","金融","內需消費"]},
+      {name:"韓國及台灣",items:["半導體","硬件出口","其他製造"]},
+      {name:"東盟",items:["銀行","消費","旅遊","商品"]}
+    ]},
+    {id:"em",name:"新興市場",en:"EMERGING MARKETS",blurb:"印度、拉丁美洲、中東歐、中東及非洲，以及其餘新興亞洲。",sectors:[
+      {name:"印度",items:["金融","資訊科技服務","消費"]},
+      {name:"拉丁美洲",items:["金融","原材料","能源"]},
+      {name:"中東歐、中東及非洲",items:["能源","金融","本地消費"]},
+      {name:"其他新興亞洲",items:["銀行","消費","出口製造"]}
+    ]}
+  ]},
+  bond:{name:"債券",en:"BONDS",markets:[
+    {id:"ig",name:"投資級別",en:"INVESTMENT GRADE",blurb:"評級達投資級別的政府債及公司債。",sectors:[
+      {name:"美國國債",items:["短年期","中年期","長年期"]},
+      {name:"其他已發展市場政府債",items:["歐元區","英國","日本"]},
+      {name:"投資級別公司債 · 美國",items:["金融","非金融"]},
+      {name:"投資級別公司債 · 歐洲",items:["金融","非金融"]},
+      {name:"美國機構及按揭相關",items:["機構債","按揭抵押證券"]}
+    ]},
+    {id:"hy",name:"非投資級別",en:"NON-INVESTMENT GRADE",blurb:"高收益公司債，以及新興市場的硬貨幣債。",sectors:[
+      {name:"高收益公司債 · 美國",items:["較高評級的高收益","較低評級及受壓"]},
+      {name:"高收益公司債 · 歐洲",items:["歐元計價","英鎊計價"]},
+      {name:"新興市場硬貨幣債",items:["主權","類主權及公司","美元或歐元計價"]}
+    ]},
+    {id:"lc",name:"本地貨幣",en:"LOCAL CURRENCY",blurb:"以發行地貨幣計價，不是美元或歐元硬貨幣債。",sectors:[
+      {name:"新興市場本地貨幣政府債",items:["綜合新興","較高息市場","較低息市場"]},
+      {name:"亞洲本地貨幣債",items:["政府債","公司債"]},
+      {name:"中國在岸債",items:["利率債","信用債"]},
+      {name:"拉丁美洲本地貨幣債",items:["巴西","墨西哥","其他"]}
+    ]}
+  ]}
+};
+var state={asset:"equity",market:"us",open:{}};
+try{
+  var saved=JSON.parse(localStorage.getItem("eli-markets-nav")||"null");
+  if(saved&&TREE[saved.asset]){state.asset=saved.asset;state.market=saved.market||TREE[saved.asset].markets[0].id;}
+}catch(e){}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&","<":"<",">":">","\"":"""}[c];});}
+function assetOf(){return TREE[state.asset];}
+function marketOf(){
+  var list=assetOf().markets, i;
+  for(i=0;i<list.length;i++) if(list[i].id===state.market) return list[i];
+  return list[0];
+}
+function save(){try{localStorage.setItem("eli-markets-nav",JSON.stringify({asset:state.asset,market:state.market}));}catch(e){}}
+function render(){
+  var a=assetOf(), m=marketOf();
+  state.market=m.id;
+  document.getElementById("assets").innerHTML=["equity","bond"].map(function(id){
+    var x=TREE[id];
+    return '<button type="button" class="chip'+(id===state.asset?" on":"")+'" data-asset="'+id+'">'+esc(x.name)+"</button>";
+  }).join("");
+  document.getElementById("markets").innerHTML=a.markets.map(function(x){
+    return '<button type="button" class="chip'+(x.id===m.id?" on":"")+'" data-market="'+x.id+'">'+esc(x.name)+"</button>";
+  }).join("");
+  document.getElementById("path").textContent=a.name+"  ›  "+m.name;
+  document.getElementById("panel").innerHTML=
+    '<section class="market"><h2>'+esc(m.name)+'</h2><div class="en">'+esc(m.en)+'</div><p class="blurb">'+esc(m.blurb)+"</p>"+
+    m.sectors.map(function(s,idx){
+      var key=state.asset+"/"+m.id+"/"+idx;
+      var open=!!state.open[key];
+      return '<div class="sec'+(open?" open":"")+'"><button type="button" class="head" data-open="'+idx+'"><b>'+esc(s.name)+'</b><span>'+(open?"收起":"細分 "+s.items.length)+"</span></button><div class=\"body\"><div class=\"pills\">"+
+        s.items.map(function(item){return "<i>"+esc(item)+"</i>";}).join("")+"</div></div></div>";
+    }).join("")+"</section>";
+  save();
+}
+document.body.addEventListener("click",function(e){
+  var asset=e.target.closest("[data-asset]");
+  if(asset){state.asset=asset.getAttribute("data-asset");state.market=TREE[state.asset].markets[0].id;render();return;}
+  var market=e.target.closest("[data-market]");
+  if(market){state.market=market.getAttribute("data-market");render();return;}
+  var open=e.target.closest("[data-open]");
+  if(open){
+    var key=state.asset+"/"+state.market+"/"+open.getAttribute("data-open");
+    state.open[key]=!state.open[key];
+    render();
+  }
+});
+render();
+</script>
+</body>
+</html>
