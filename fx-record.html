@@ -155,7 +155,7 @@ function fmt(n,d){if(n==null||!isFinite(n))return"—";return Number(n).toLocale
 function rateFmt(n){if(n==null||!isFinite(n))return"—";return n>=100?fmt(n,2):n>=10?fmt(n,3):fmt(n,4)}
 function pct(n){if(n==null||!isFinite(n))return"—";return (n>=0?"+":"")+n.toFixed(2)+"%"}
 function today0(){var d=new Date();d.setHours(0,0,0,0);return d}
-function daysTo(ds){if(!ds)return null;var d=new Date(ds+"T00:00:00");if(isNaN(d))return null;return Math.round((d-today0())/86400000)}
+function daysTo(ds){if(!ds)return null;var d=new Date(ds+"T00:00:00");if(isNaN(d))return null;return Math.round((d-today0())/86400000)} function obsPassed(r){var d=daysTo(r.obsDate||r.maturity);return d!=null&&d<0} function obsPassedHtml(r){return (!r.actual&&obsPassed(r))?kv("結算狀態",'<span class="hl">已過觀察日・待輸入實際結算</span>'):""}
 /* 市場慣例配對：回傳 {pair:"EUR/USD",rate:每1單位base兌quote} */
 function pairRate(a,b){
   if(!rates||a===b)return null;
@@ -386,17 +386,17 @@ function cardHtml(r){
     body+=kv("議定匯率（接貨價）",rateFmt(r.strike))+kv("息率（年）",r.coupon!=null?fmt(r.coupon)+"%":"—");
     if(pr){body+=kv("現價（"+pr.spot.pair+"）",'<span class="hl">'+rateFmt(pr.spot.rate)+"</span>");
       body+=kv("距議定匯率",pct(dist(pr.spot.rate,r.strike)));
-      if(!r.actual)body+=kv("預判到期收取",'<span class="'+(pr.weak?"bad":"good")+'">'+esc(pr.delivery)+"</span>（按現價估算）");
+      if(!r.actual&&!obsPassed(r))body+=kv("預判到期收取",'<span class="'+(pr.weak?"bad":"good")+'">'+esc(pr.delivery)+"</span>（按現價估算）");
     }else body+=kv("現價","匯率未載入");
     var ca=clpdAmounts(r);
     if(ca.interest!=null)body+=kv("預計利息",esc(r.dep)+" "+fmt(ca.interest)+"（"+ca.days+" 日）");
     if(ca.total!=null)body+=kv("到期本息（存款貨幣）",esc(r.dep)+" "+fmt(ca.total));
-    if(!r.actual&&pr&&pr.weak&&ca.converted!=null)body+=kv("預計換算收取",'<span class="bad">'+esc(r.link)+" "+fmt(ca.converted)+"</span>（本息按議定匯率換算）");
+    if(!r.actual&&!obsPassed(r)&&pr&&pr.weak&&ca.converted!=null)body+=kv("預計換算收取",'<span class="bad">'+esc(r.link)+" "+fmt(ca.converted)+"</span>（本息按議定匯率換算）");
     body+=kv("起息日",esc(r.start||"—"))+kv("到期日",maturityText(r));
     var ti=triggerInfo(r);
     if(r.initRef!=null)body+=kv("最初參考匯率（BFIX）",rateFmt(r.initRef));
     if(ti)body+=kv("觸發匯率",rateFmt(ti.level)+"（最初參考 × "+fmt(r.triggerPct)+"%）");
-    body+=fixingNote(r)+actualHtml(r);
+    body+=obsPassedHtml(r)+fixingNote(r)+actualHtml(r);
   }else if(r.type==="clpgd"){
     var d2=daysTo(r.maturity);alert=d2!=null&&d2<=7;
     body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
@@ -412,9 +412,9 @@ function cardHtml(r){
         if(r.clpgdType==="歐式看好")hi=sp.rate>=ti2.level;
         else if(r.clpgdType==="歐式看淡")hi=sp.rate<=ti2.level;
         body+=kv("現價（"+sp.pair+"）",'<span class="hl">'+rateFmt(sp.rate)+"</span> 距觸發 "+pct(dist(sp.rate,ti2.level)));
-        if(hi!=null&&!r.actual)body+=kv("預判利息",'<span class="'+(hi?"good":"bad")+'">'+(hi?"高息":"低息")+"</span>（按現價估算，觀察日定價為準）");
+        if(hi!=null&&!r.actual&&!obsPassed(r))body+=kv("預判利息",'<span class="'+(hi?"good":"bad")+'">'+(hi?"高息":"低息")+"</span>（按現價估算，觀察日定價為準）");
       }}
-    body+=fixingNote(r)+actualHtml(r);
+    body+=obsPassedHtml(r)+fixingNote(r)+actualHtml(r);
     if(r.start&&r.maturity&&r.amount!=null){
       var idays=Math.round((new Date(r.maturity)-new Date(r.start))/86400000);
       if(idays>0){
