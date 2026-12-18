@@ -296,6 +296,7 @@ function legInitial(r){
   return{ccy:r.dep,amount:r.amount};
 }
 function legValue(r){
+  if(r.actual&&r.actual.amount!=null&&r.actual.ccy)return{ccy:r.actual.ccy,amount:r.actual.amount,actual:true};
   if(r.type==="plain"){var b=plainBuyAmount(r);return b!=null?{ccy:r.buy,amount:b}:null}
   if(r.type==="clpd"){var pr=clpdPredict(r),ca=clpdAmounts(r);
     if(pr&&pr.weak&&ca.converted!=null)return{ccy:r.link,amount:ca.converted};
@@ -353,6 +354,17 @@ function fixingNote(r){
   var obs=r.obsDate||r.maturity||"—";
   return kv("觀察日",esc(obs)+"（約 14:00 香港時間 BFIX／銀行定價）");
 }
+function actualHtml(r){
+  if(!r.actual)return "";
+  var a=r.actual,h="";
+  h+=kv("實際結算",'<span class="hl">實際（銀行確認）</span>');
+  if(a.fixing!=null)h+=kv("實際定價匯率",rateFmt(a.fixing));
+  if(a.ccy)h+=kv("實際收取貨幣",esc(a.ccy));
+  if(a.amount!=null)h+=kv("實際收取金額",esc(a.ccy||"")+" "+fmt(a.amount));
+  if(a.interest!=null)h+=kv("實際利息金額",esc(a.ccy||r.dep||"")+" "+fmt(a.interest));
+  if(a.date)h+=kv("結算日期",esc(a.date));
+  return h;
+}
 function cardHtml(r){
   var alert=false,body="";
   if(r.type==="plain"){
@@ -374,17 +386,17 @@ function cardHtml(r){
     body+=kv("議定匯率（接貨價）",rateFmt(r.strike))+kv("息率（年）",r.coupon!=null?fmt(r.coupon)+"%":"—");
     if(pr){body+=kv("現價（"+pr.spot.pair+"）",'<span class="hl">'+rateFmt(pr.spot.rate)+"</span>");
       body+=kv("距議定匯率",pct(dist(pr.spot.rate,r.strike)));
-      body+=kv("預判到期收取",'<span class="'+(pr.weak?"bad":"good")+'">'+esc(pr.delivery)+"</span>（按現價估算）");
+      if(!r.actual)body+=kv("預判到期收取",'<span class="'+(pr.weak?"bad":"good")+'">'+esc(pr.delivery)+"</span>（按現價估算）");
     }else body+=kv("現價","匯率未載入");
     var ca=clpdAmounts(r);
     if(ca.interest!=null)body+=kv("預計利息",esc(r.dep)+" "+fmt(ca.interest)+"（"+ca.days+" 日）");
     if(ca.total!=null)body+=kv("到期本息（存款貨幣）",esc(r.dep)+" "+fmt(ca.total));
-    if(pr&&pr.weak&&ca.converted!=null)body+=kv("預計換算收取",'<span class="bad">'+esc(r.link)+" "+fmt(ca.converted)+"</span>（本息按議定匯率換算）");
+    if(!r.actual&&pr&&pr.weak&&ca.converted!=null)body+=kv("預計換算收取",'<span class="bad">'+esc(r.link)+" "+fmt(ca.converted)+"</span>（本息按議定匯率換算）");
     body+=kv("起息日",esc(r.start||"—"))+kv("到期日",maturityText(r));
     var ti=triggerInfo(r);
     if(r.initRef!=null)body+=kv("最初參考匯率（BFIX）",rateFmt(r.initRef));
     if(ti)body+=kv("觸發匯率",rateFmt(ti.level)+"（最初參考 × "+fmt(r.triggerPct)+"%）");
-    body+=fixingNote(r);
+    body+=fixingNote(r)+actualHtml(r);
   }else if(r.type==="clpgd"){
     var d2=daysTo(r.maturity);alert=d2!=null&&d2<=7;
     body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
@@ -400,9 +412,9 @@ function cardHtml(r){
         if(r.clpgdType==="歐式看好")hi=sp.rate>=ti2.level;
         else if(r.clpgdType==="歐式看淡")hi=sp.rate<=ti2.level;
         body+=kv("現價（"+sp.pair+"）",'<span class="hl">'+rateFmt(sp.rate)+"</span> 距觸發 "+pct(dist(sp.rate,ti2.level)));
-        if(hi!=null)body+=kv("預判利息",'<span class="'+(hi?"good":"bad")+'">'+(hi?"高息":"低息")+"</span>（按現價估算，觀察日定價為準）");
+        if(hi!=null&&!r.actual)body+=kv("預判利息",'<span class="'+(hi?"good":"bad")+'">'+(hi?"高息":"低息")+"</span>（按現價估算，觀察日定價為準）");
       }}
-    body+=fixingNote(r);
+    body+=fixingNote(r)+actualHtml(r);
     if(r.start&&r.maturity&&r.amount!=null){
       var idays=Math.round((new Date(r.maturity)-new Date(r.start))/86400000);
       if(idays>0){
@@ -431,6 +443,7 @@ function cardHtml(r){
     +(legs.length>1?'<div class="src">'+plText(r)+'</div>':"")
     +'<div class="kv">'+body+'</div>'+chainHtml(r)+'<div class="acts">'
     +'<label class="follow"><input type="checkbox" data-follow="'+r.id+'"'+(r.followed?" checked":"")+'>已跟進</label>'
+    +((r.type==="clpd"||r.type==="clpgd")?'<button class="btn ghost small" data-actual="'+r.id+'" type="button">'+(r.actual?"修改實際結算":"輸入實際結算")+'</button>':"")
     +'<button class="btn ghost small" data-roll="'+r.id+'" type="button">承接再做</button>'
     +'<button class="btn ghost small" data-edit="'+r.id+'" type="button">修改</button>'
     +'<button class="btn ghost small" data-del="'+r.id+'" type="button">刪除</button></div></div>';
@@ -554,11 +567,39 @@ function showForm(r){
     if(chainFrom){var prev=records.filter(function(x){return x.id===chainFrom})[0];
       if(prev){o.chainId=chainIdOf(prev);o.seq=Math.max.apply(null,chainOf(prev).map(function(x){return x.seq||1}))+1;}}
     if(!o.chainId){o.chainId=o.id;o.seq=1}
-    if(editId){var old=records.filter(function(x){return x.id===editId})[0];
+    if(editId){var old=records.filter(function(x){return x.id===editId})[0];if(old&&old.actual)o.actual=old.actual;
       if(!chainFrom&&old&&old.chainId){o.chainId=old.chainId;o.seq=old.seq||1}
       records=records.map(function(x){return x.id===editId?o:x})}else records.push(o);
     save().then(function(){$("formBox").innerHTML="";editId=null;render()});
   };
+  $("formBox").scrollIntoView({behavior:"smooth"});
+}
+
+function showActualForm(r){
+  var a=r.actual||{};
+  var h='<form class="card" id="actualForm"><h3>輸入實際結算（'+esc(r.client||"")+' · '+esc(TYPES[r.type])+'）</h3>'
+   +'<p class="note">填寫銀行確認的實際數字，全部可選；填了之後卡上以實際為準，自動估算不會覆蓋。清空並儲存即回復估算。</p><div class="grid">';
+  h+=field("實際定價匯率（可選）",inp("aFixing",a.fixing,"number","any"));
+  h+=field("實際收取貨幣",'<select name="aCcy"><option value="">（未填）</option>'+curOpts(a.ccy||"")+"</select>");
+  h+=field("實際收取金額（可選）",inp("aAmount",a.amount,"number","any"));
+  h+=field("實際利息金額（可選）",inp("aInterest",a.interest,"number","any"));
+  h+=field("結算日期（可選）",inp("aDate",a.date,"date"));
+  h+='</div><div class="acts" style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'
+   +'<button class="btn" type="submit">儲存實際結算</button>'
+   +(r.actual?'<button class="btn ghost" type="button" id="clearActual">清除實際結算</button>':"")
+   +'<button class="btn ghost" type="button" id="cancelActual">取消</button></div></form>';
+  $("formBox").innerHTML=h;
+  $("cancelActual").onclick=function(){$("formBox").innerHTML=""};
+  var ca=$("clearActual");
+  if(ca)ca.onclick=function(){if(confirm("確定清除實際結算，回復自動估算？")){delete r.actual;save().then(function(){$("formBox").innerHTML="";render()})}};
+  $("actualForm").onsubmit=function(e){e.preventDefault();var fd=new FormData(e.target),o={};
+    var fx=parseFloat(fd.get("aFixing"));if(isFinite(fx))o.fixing=fx;
+    var cc=fd.get("aCcy");if(cc)o.ccy=cc;
+    var am=parseFloat(fd.get("aAmount"));if(isFinite(am))o.amount=am;
+    var it=parseFloat(fd.get("aInterest"));if(isFinite(it))o.interest=it;
+    var dt=fd.get("aDate");if(dt)o.date=dt;
+    if(Object.keys(o).length)r.actual=o;else delete r.actual;
+    save().then(function(){$("formBox").innerHTML="";render()});};
   $("formBox").scrollIntoView({behavior:"smooth"});
 }
 /* ---------- 事件 ---------- */
@@ -569,9 +610,10 @@ $("addBtn").onclick=function(){showForm(null)};
 $("groupBtn").onclick=function(){groupChain=!groupChain;$("groupBtn").textContent=groupChain?"取消資金鏈分組":"按資金鏈分組";render()};
 $("list").onclick=function(e){
   if(e.target.closest("[data-clear]")){tileFilter="";render();return}
-  var ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]"),roll=e.target.closest("[data-roll]");
+  var ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]"),roll=e.target.closest("[data-roll]"),act=e.target.closest("[data-actual]");
+  if(act){var ar=records.filter(function(x){return x.id===act.dataset.actual})[0];if(ar)showActualForm(ar);return}
   if(roll){var src=records.filter(function(x){return x.id===roll.dataset.roll})[0];
-    if(src){var p=JSON.parse(JSON.stringify(src));p._prefill=true;p._chainFrom=src.id;delete p.id;p.followed=false;
+    if(src){var p=JSON.parse(JSON.stringify(src));p._prefill=true;p._chainFrom=src.id;delete p.id;p.followed=false;delete p.actual;
       var val=legValue(src);
       var recv=val?val.ccy:(src.buy||src.to||src.dep);
       if(val)p.amount=Math.round(val.amount*100)/100;
