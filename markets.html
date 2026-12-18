@@ -111,10 +111,10 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 <body>
 <div class="wrap">
 <h1>環球市場分析<span>GLOBAL MARKETS</span></h1>
-<p class="note">上面是資產類別的觀點及展望，每列都寫展望、支持、風險同注視。這是 2026-12-18 的討論初稿，不是本行正式觀點，亦不是買賣建議。下面先收起板塊新聞。</p>
+<p class="note">上面每項都是一篇短文，每次開啟網頁都會按最新標題重寫，並保留偏多、中性、偏淡。這不是本行正式觀點，亦不是買賣建議。下面先收起板塊新聞。</p>
 <section class="outHead">
   <h2>資產類別投資觀點及展望</h2>
-  <p class="outMeta">初稿取態可以再改。數碼資產列比特幣、以太幣、BNB、XRP 同 Solana，五隻行情可以分開走。市值是 2026-12-18 的大約數字，不是包括穩定幣的市值排名。</p>
+  <p class="outMeta" id="outWhen">正在按今次開啟更新各項總結…</p>
   <div id="outlook"></div>
 </section>
 <details class="more">
@@ -491,47 +491,94 @@ document.getElementById("sectorSel").addEventListener("change",function(){
 });
 var OUTLOOK=[
   {title:"股票",rows:[
-    {name:"美國",stance:"中性",cls:"",bits:["展望：人工智能資本開支仍然支持部分大型企業盈利，但估值不便宜，利率若再偏緊，指數進一步上升的空間會受限制。","支持：企業盈利尚未轉弱，與人工智能相關的資本開支仍是主要增長來源。","風險：市場對人工智能的定價若轉趨謹慎，加上政策利率再升，中短線波動會放大。","注視：盈利能否跟上資本開支，以及下次議息是否再偏向收緊。"]},
-    {name:"歐元區",stance:"偏多",cls:"up",bits:["展望：能源價格同個別國家財政仍會帶來波動，但區內經濟與企業盈利暫時未見全面轉差，股市有基本面支持。","支持：內需與企業盈利前景仍正，國防與工業開支對部分股份有利。","風險：能源價格維持高位、歐洲央行再收緊，以及法國等國的財政不確定性。","注視：通脹是否回落得夠快，讓利率壓力不至於蓋過盈利。"]},
-    {name:"日本",stance:"偏多",cls:"up",bits:["展望：日本股市受惠人工智能供應鏈與企業改革，但國債孳息上升、日圓政策若再收緊，會壓着金融股估值同整體股市。","支持：出口企業與半導體設備仍受全球人工智能投資帶動。","風險：日本央行進一步加息，以及估值已經不便宜。","注視：孳息升勢會否開始損害金融股以外的風險胃納。"]},
-    {name:"香港",stance:"中性",cls:"",bits:["展望：港股仍受內地政策與南向資金影響。估值不高是支持，但上升空間取決於內地增長與利率，而不是單靠本地因素。","支持：估值相對主要市場仍有折讓，南向資金仍是重要買盤。","風險：內地增長若只是平穩、刺激空間有限，港股難有趨勢性上升。","注視：內地政策是否落到企業盈利，以及美元利率對本地流動性的影響。"]},
-    {name:"中國內地",stance:"中性",cls:"",bits:["展望：政策仍希望穩定增長，人工智能與部分製造業有題材，但房地產、地方財政同企業盈利質素仍限制指數空間。","支持：若人工智能應用或產業政策出現實質進展，成長板塊會有階段性支持。","風險：內需修復慢、房地產拖累，以及企業盈利未能跟上股價預期。","注視：政策會否由口號變成訂單與盈利，尤其是消費同平台企業。"]},
-    {name:"其他亞洲市場",stance:"偏多",cls:"up",bits:["展望：台灣與南韓仍受高端晶片同記憶體需求支持，印度看內需，東盟則要分開看旅遊、銀行同商品價格。","支持：人工智能硬件鏈的訂單仍是北亞股市的主要動力。","風險：能源價格、個別國家關稅或稅務，以及全球科技股一旦回吐的連帶影響。","注視：晶片價格與資本開支指引，還有印度同東盟的內需數據。"]},
-    {name:"其他新興市場",stance:"中性",cls:"",bits:["展望：表現會很分散。商品價格支持部分拉美市場，中東地緣與個別國家選舉則會主導短期波幅。","支持：商品出口國在油價同金屬價格偏高時有盈利支持。","風險：地緣衝突、選舉結果同美元偏強，都會壓着資金流。","注視：巴西等主要市場的政策延續性，以及原油價格會否突然轉向。"]}
+    {name:"美國",q:"美股 股市"},
+    {name:"歐元區",q:"歐洲股市 歐元區"},
+    {name:"日本",q:"日本股市 日經"},
+    {name:"香港",q:"港股 恒生"},
+    {name:"中國內地",q:"A股 中國股市"},
+    {name:"其他亞洲市場",q:"台股 韓股 印度股市"},
+    {name:"其他新興市場",q:"新興市場 股市"}
   ]},
   {title:"債券",rows:[
-    {name:"主權",stance:"中性",cls:"",bits:["展望：已發展市場政府債仍有票息，但如果政策利率再升，價格上升空間有限，不宜當成單邊看好。","支持：孳息已高於前幾年，持有到期的收入比低息年代高。","風險：聯儲局或其他央行再收緊，會先壓長年期價格。","注視：下次議息路徑，以及政府發債量會否推高期限溢價。"]},
-    {name:"投資級別企業",stance:"中性",cls:"",bits:["展望：信用質素整體仍穩，但息差已經不寬，回報主要來自票息，而不是價差再收窄。","支持：違約風險暫時低於高收益，適合作為核心持有。","風險：大型企業集中發債，以及利率再升，都會限制價格表現。","注視：新債供應量，同企業會否開始消耗現金。"]},
-    {name:"高收益",stance:"偏淡",cls:"dn",bits:["展望：高收益的息差補償相對有限，再融資同個別受壓行業的風險比票息更值得先看。","支持：在違約率未明顯上升前，票息仍然吸引一部分資金。","風險：息差偏緊、再融資成本高，一旦增長轉慢，價格回吐會快過投資級別。","注視：違約率、受壓發行人的再融資窗口，以及一級市場是否突然停頓。"]},
-    {name:"本地貨幣",stance:"中性",cls:"",bits:["展望：新興市場本地貨幣債的票息較高，但回報很大程度取決於該國匯率，不是只看債息。","支持：部分市場實質利率仍高，對願意承受匯率波動的資金有吸引力。","風險：美元偏強或個別國家政策失準，可以一次過抵消票息。","注視：美元走向，以及中國、巴西、墨西哥等權重市場的匯率。"]}
+    {name:"主權",q:"美國國債 政府債券"},
+    {name:"投資級別企業",q:"投資級別 公司債"},
+    {name:"高收益",q:"高收益債券"},
+    {name:"本地貨幣",q:"新興市場 本地貨幣債券"}
   ]},
   {title:"商品",rows:[
-    {name:"黃金",stance:"偏多",cls:"up",bits:["展望：黃金不完全跟增長，實際利率若再升會限制金價，但避險同央行需求仍是支持。","支持：地緣不確定性同官方部門買盤，令回調時仍有承接。","風險：美國實際利率明顯上升，或美元再走強，金價會受壓。","注視：實質孳息同美元，而不是只看風險事件的標題。"]},
-    {name:"原油",stance:"中性",cls:"",bits:["展望：供應同地緣可以同時把油價拉向兩個方向，需求亦未強到足以單邊看好，較合理是在偏高水平波動。","支持：地緣風險溢價仍在，主要產油國沒有明顯增產意願時，價格不易跌深。","風險：需求若轉弱，或供應中斷的憂慮降溫，高位油價難以維持。","注視：庫存、主要產油國的產量決定，以及全球工業需求。"]},
-    {name:"白銀",stance:"中性",cls:"",bits:["展望：白銀同時有貴金屬同工業需求，所以可以跟黃金，但波動通常更大，不必假設它與金價同一條行情。","支持：若避險買金，白銀往往有連帶承接。太陽能同電子亦用銀。","風險：工業需求一轉弱，白銀回吐可以快過黃金。價格已累積升幅時，彈性會變成跌幅。","注視：金銀比價，以及太陽能同電子需求有沒有轉弱。"]},
-    {name:"銅",stance:"中性",cls:"",bits:["展望：銅看的是全球製造業、電力投資同中國需求，不是避險資產。可以同黃金、原油完全背離。","支持：電網、數據中心同能源轉型仍要銅，供應新增亦不快。","風險：中國需求或全球製造業轉慢，庫存上升時，銅價會先反映。","注視：中國進口與庫存，以及製造業數據，而不是金價。"]}
+    {name:"黃金",q:"黃金 金價"},
+    {name:"原油",q:"原油 油價"},
+    {name:"白銀",q:"白銀 銀價"},
+    {name:"銅",q:"銅價"}
   ]},
   {title:"數碼資產",rows:[
-    {name:"比特幣 BTC",stance:"中性",cls:"",bits:["展望：走勢主要跟風險胃納、美元流動性同資金流入，是數碼資產裡最接近宏觀的一隻，不一定帶動其他幣同步。","支持：流動性最高，機構若配置，通常先經比特幣。","風險：槓桿平倉同風險胃納一轉，跌幅可以很快。","注視：資金流入流出，以及它相對以太幣是否再走強。市值約 9,000 億美元（2026-12-18）。"]},
-    {name:"以太幣 ETH",stance:"中性",cls:"",bits:["展望：可以明顯跑輸或跑贏比特幣。除了大市風險胃納，還要看鏈上活動、質押同應用需求。","支持：智能合約活動的主要結算資產，生態仍然最大。","風險：活動轉弱，或資金只停在比特幣，以太幣會落後。","注視：以太幣兌比特幣，以及鏈上費用與活動。市值約 1,750 億美元（2026-12-18）。"]},
-    {name:"BNB",stance:"中性",cls:"",bits:["展望：交易所生態代幣，可以跟大市，但亦受幣安平台業務、銷毀同監管單獨影響，不必跟比特幣同一條行情。","支持：平台交易與鏈上應用仍帶來需求。","風險：過度集中在單一交易所，平台或監管事件可以令它單獨走。","注視：平台業務與銷毀，而不只看大市升跌。市值約 570 億美元（2026-12-18）。"]},
-    {name:"XRP",stance:"中性",cls:"",bits:["展望：走勢常跟支付、合規進展同本身消息，可以同比特幣、以太幣背離，不宜用大市方向直接套。","支持：跨境支付的使用場景仍在，流動性夠做成交。","風險：監管或訴訟消息可以單日大幅波動，與鏈上活動關係較弱。","注視：支付採用同監管消息，而不是只看比特幣升跌。市值約 490 億美元（2026-12-18）。"]},
-    {name:"Solana SOL",stance:"中性",cls:"",bits:["展望：高吞吐公鏈代幣，行情可以跟風險胃納，但亦受鏈上活動、網絡穩定同應用熱度影響，經常同以太幣走不同步。","支持：交易速度快、費用低，應用與交易活動一旦升溫，彈性可以大於以太幣。","風險：網絡中斷、活動降溫，或資金從高波幅幣撤回比特幣時，回吐通常更快。","注視：鏈上交易量與網絡是否穩定，以及相對以太幣的強弱。市值約 330 億美元（2026-12-18）。"]}
+    {name:"比特幣 BTC",q:"比特幣 行情"},
+    {name:"以太幣 ETH",q:"以太幣 行情"},
+    {name:"BNB",q:"BNB 幣安幣"},
+    {name:"XRP",q:"瑞波幣 XRP"},
+    {name:"Solana SOL",q:"Solana 行情"}
   ]}
 ];
+function outlookKey(g,r){return g+"/"+r;}
+function outlookRead(name, items){
+  var s=summarize(items||[]);
+  var label=s.label==="偏空"?"偏淡":(s.n?s.label:"中性");
+  var cls=label==="偏多"?"up":label==="偏淡"?"dn":"";
+  if(!s.n) return {label:"中性",cls:"",text:name+"今次未搜到足夠標題，取態暫作中性。請重新整理再試。"};
+  var text=name+"方面，今次搜到 "+s.n+" 則標題，偏多 "+s.up+" 則、偏淡 "+s.dn+" 則、其餘中性，整體讀作"+label+"。";
+  if(s.ups.length) text+="偏多的標題包括「"+clipTitle(s.ups[0].title)+"」"+(s.ups[1]?"和「"+clipTitle(s.ups[1].title)+"」":"")+"。";
+  if(s.dns.length) text+="偏淡的標題包括「"+clipTitle(s.dns[0].title)+"」"+(s.dns[1]?"和「"+clipTitle(s.dns[1].title)+"」":"")+"。";
+  if(!s.ups.length&&!s.dns.length) text+="標題多數沒有明顯方向。";
+  text+="這段按今次開啟網頁時搜到的公開標題整理，不是本行觀點，亦不是買賣建議。";
+  return {label:label,cls:cls,text:text};
+}
+function paintOutlookRow(group, row, read){
+  var pill=document.querySelector('[data-out-pill="'+group+"/"+row+'"]');
+  var box=document.querySelector('[data-out-text="'+group+"/"+row+'"]');
+  if(pill){pill.className="pill"+(read.cls?" "+read.cls:""); pill.textContent=read.label;}
+  if(box) box.innerHTML="<p>"+esc(read.text)+"</p>";
+}
 function renderOutlook(){
   document.getElementById("outlook").innerHTML=OUTLOOK.map(function(group){
     var rows=group.rows.map(function(r){
-      return '<div class="orow"><b>'+esc(r.name)+'</b><div><span class="pill '+esc(r.cls)+'">'+esc(r.stance)+'</span></div><div>'+
-        r.bits.map(function(bit){
-          var i=bit.indexOf("：");
-          return "<p><strong>"+esc(bit.slice(0,i))+"</strong>"+esc(bit.slice(i))+"</p>";
-        }).join("")+"</div></div>";
+      var id=group.title+"/"+r.name;
+      return '<div class="orow"><b>'+esc(r.name)+'</b><div><span class="pill" data-out-pill="'+esc(id)+'">更新中</span></div><div data-out-text="'+esc(id)+'"><p>正在按今次開啟重新搜尋新聞…</p></div></div>';
     }).join("");
     return '<section class="sheet"><h3>'+esc(group.title)+'</h3>'+rows+"</section>";
   }).join("");
 }
+function refreshOutlook(){
+  var stamp=document.getElementById("outWhen");
+  if(stamp) stamp.textContent="今次開啟："+fmtWhen(new Date())+" 開始更新。每次重新開啟都會再搜一遍。";
+  var queue=[];
+  OUTLOOK.forEach(function(group){group.rows.forEach(function(r){queue.push({group:group.title,row:r});});});
+  var running=0;
+  function pump(){
+    if(!queue.length&&!running){
+      if(stamp) stamp.textContent="今次開啟已更新："+fmtWhen(new Date())+"。重新開啟網頁會再更新。取態按標題用詞，不是本行觀點。";
+      return;
+    }
+    while(running<3&&queue.length){
+      (function(job){
+        running++;
+        fetchRss(job.row.q,"zh-HK").catch(function(){return fetchRss(job.row.q,"en-US");}).then(function(items){
+          var seen={}, uniq=[];
+          (items||[]).forEach(function(it){
+            var k=it.title.replace(/\s+/g,"").toLowerCase();
+            if(seen[k]) return;
+            seen[k]=1; uniq.push(it);
+          });
+          paintOutlookRow(job.group, job.row.name, outlookRead(job.row.name, uniq.slice(0,8)));
+        },function(){
+          paintOutlookRow(job.group, job.row.name, {label:"中性",cls:"",text:job.row.name+"今次未能更新。請重新整理再試。取態暫作中性。"});
+        }).then(function(){running--; pump();});
+      })(queue.shift());
+    }
+  }
+  pump();
+}
 renderOutlook();
+refreshOutlook();
 render();
 </script>
 </body>
