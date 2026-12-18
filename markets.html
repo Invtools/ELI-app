@@ -111,10 +111,8 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 <body>
 <div class="wrap">
 <h1>環球市場分析<span>GLOBAL MARKETS</span></h1>
-<p class="note">上面每項都是一篇短文，每次開啟網頁都會按最新標題重寫，並保留偏多、中性、偏淡。這不是本行正式觀點，亦不是買賣建議。下面先收起板塊新聞。</p>
 <section class="outHead">
   <h2>資產類別投資觀點及展望</h2>
-  <p class="outMeta" id="outWhen">正在按今次開啟更新各項總結…</p>
   <div id="outlook"></div>
 </section>
 <details class="more">
@@ -323,7 +321,7 @@ function moodSentence(name, s){
   var picks=(s.cls==="dn"?s.dns:s.ups).slice(0,2);
   if(!picks.length) picks=(s.ups.concat(s.dns)).slice(0,2);
   if(picks.length) bits+=" 標題包括「"+picks.map(function(it){return it.title;}).join("」、「")+"」。";
-  return bits+" 由標題用詞整理，不是本行觀點。";
+  return bits;
 }
 var moodMarket="", moodGen=0, moodBusy=false;
 function sectorCacheKey(m,s){return state.asset+"/"+m.id+"/sec/"+s.name;}
@@ -522,14 +520,15 @@ var OUTLOOK=[
 function outlookKey(g,r){return g+"/"+r;}
 function outlookRead(name, items){
   var s=summarize(items||[]);
-  var label=s.label==="偏空"?"偏淡":(s.n?s.label:"中性");
+  var label=s.label==="偏空"?"偏淡":(s.n?s.label:"—");
   var cls=label==="偏多"?"up":label==="偏淡"?"dn":"";
-  if(!s.n) return {label:"中性",cls:"",text:name+"今次未搜到足夠標題，取態暫作中性。請重新整理再試。"};
-  var text=name+"方面，今次搜到 "+s.n+" 則標題，偏多 "+s.up+" 則、偏淡 "+s.dn+" 則、其餘中性，整體讀作"+label+"。";
-  if(s.ups.length) text+="偏多的標題包括「"+clipTitle(s.ups[0].title)+"」"+(s.ups[1]?"和「"+clipTitle(s.ups[1].title)+"」":"")+"。";
-  if(s.dns.length) text+="偏淡的標題包括「"+clipTitle(s.dns[0].title)+"」"+(s.dns[1]?"和「"+clipTitle(s.dns[1].title)+"」":"")+"。";
-  if(!s.ups.length&&!s.dns.length) text+="標題多數沒有明顯方向。";
-  text+="這段按今次開啟網頁時搜到的公開標題整理，不是本行觀點，亦不是買賣建議。";
+  if(!s.n) return {label:"—",cls:"",text:""};
+  var bits=[];
+  s.ups.slice(0,2).forEach(function(it){bits.push(clipTitle(it.title));});
+  s.dns.slice(0,2).forEach(function(it){bits.push(clipTitle(it.title));});
+  if(!bits.length) (items||[]).slice(0,2).forEach(function(it){bits.push(clipTitle(it.title));});
+  var text=bits.join("。").replace(/。+/g,"。");
+  if(text && text.charAt(text.length-1)!=="。") text+="。";
   return {label:label,cls:cls,text:text};
 }
 function paintOutlookRow(group, row, read){
@@ -542,22 +541,17 @@ function renderOutlook(){
   document.getElementById("outlook").innerHTML=OUTLOOK.map(function(group){
     var rows=group.rows.map(function(r){
       var id=group.title+"/"+r.name;
-      return '<div class="orow"><b>'+esc(r.name)+'</b><div><span class="pill" data-out-pill="'+esc(id)+'">更新中</span></div><div data-out-text="'+esc(id)+'"><p>正在按今次開啟重新搜尋新聞…</p></div></div>';
+      return '<div class="orow"><b>'+esc(r.name)+'</b><div><span class="pill" data-out-pill="'+esc(id)+'">…</span></div><div data-out-text="'+esc(id)+'"><p></p></div></div>';
     }).join("");
     return '<section class="sheet"><h3>'+esc(group.title)+'</h3>'+rows+"</section>";
   }).join("");
 }
 function refreshOutlook(){
-  var stamp=document.getElementById("outWhen");
-  if(stamp) stamp.textContent="今次開啟："+fmtWhen(new Date())+" 開始更新。每次重新開啟都會再搜一遍。";
   var queue=[];
   OUTLOOK.forEach(function(group){group.rows.forEach(function(r){queue.push({group:group.title,row:r});});});
   var running=0;
   function pump(){
-    if(!queue.length&&!running){
-      if(stamp) stamp.textContent="今次開啟已更新："+fmtWhen(new Date())+"。重新開啟網頁會再更新。取態按標題用詞，不是本行觀點。";
-      return;
-    }
+    if(!queue.length&&!running) return;
     while(running<3&&queue.length){
       (function(job){
         running++;
@@ -570,7 +564,7 @@ function refreshOutlook(){
           });
           paintOutlookRow(job.group, job.row.name, outlookRead(job.row.name, uniq.slice(0,8)));
         },function(){
-          paintOutlookRow(job.group, job.row.name, {label:"中性",cls:"",text:job.row.name+"今次未能更新。請重新整理再試。取態暫作中性。"});
+          paintOutlookRow(job.group, job.row.name, {label:"—",cls:"",text:""});
         }).then(function(){running--; pump();});
       })(queue.shift());
     }
