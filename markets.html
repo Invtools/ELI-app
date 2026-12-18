@@ -157,7 +157,14 @@ try{
   var saved=JSON.parse(localStorage.getItem("eli-markets-nav")||"null");
   if(saved&&TREE[saved.asset]){state.asset=saved.asset;state.market=saved.market||TREE[saved.asset].markets[0].id;}
 }catch(e){}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&","<":"<",">":">","\"":"""}[c];});}
+function esc(s){
+  return String(s).replace(/[&<>"]/g,function(c){
+    if(c==="&") return "&"+"amp;";
+    if(c==="<") return "&"+"lt;";
+    if(c===">") return "&"+"gt;";
+    return "&"+"quot;";
+  });
+}
 function assetOf(){return TREE[state.asset];}
 function marketOf(){
   var list=assetOf().markets, i;
