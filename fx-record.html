@@ -471,6 +471,8 @@ function showLock(){
   $("pw2").classList.toggle("hidden",exists);
   $("wipeBtn").classList.toggle("hidden",!exists);
   $("lockBtn").textContent=exists?"開啟":"設定密碼並開始";
+  function lockSubmit(){ $("lockBtn").click(); }
+  ["pw1","pw2"].forEach(function(id){ $(id).onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); lockSubmit(); } }; });
   $("lockBtn").onclick=function(){
     var pw=$("pw1").value;
     if(pw.length<4){$("lockErr").textContent="密碼最少 4 個字元。";return}
