@@ -197,7 +197,10 @@ function fixingEstHtml(r){
     var ti=triggerInfo(r);
     if(ti&&(r.clpgdType==="歐式看好"||r.clpgdType==="歐式看淡")){
       var hi=r.clpgdType==="歐式看好"?f.rate>=ti.level:f.rate<=ti.level;
-      h+=kv("定價結果估算",'<span class="'+(hi?"good":"bad")+'">'+(hi?"高息":"低息")+"</span>（按觀察日參考價估算，非銀行定價）");
+      var irate=hi?r.high:r.low;
+      h+=kv("定價結果估算",'<span class="'+(hi?"good":"bad")+'">'+(hi?"高息":"低息")+(irate!=null?" "+fmt(irate)+"%":"")+'</span>（觀察日參考價 '+rateFmt(f.rate)+' 對觸發位 '+rateFmt(ti.level)+'，非銀行定價）');
+      if(r.start&&r.maturity&&r.amount!=null&&irate!=null){var idays=Math.round((new Date(r.maturity)-new Date(r.start))/86400000);
+        if(idays>0)h+=kv("估算利息金額",esc(r.dep)+" "+fmt(r.amount*irate/100*idays/365)+"（"+idays+" 日，計至到期日）");}
     }
   }
   h+=kv("結算狀態",'<span class="hl">待輸入實際結算確認</span>');
@@ -394,8 +397,10 @@ function chainHtml(r){
   return '<details class="chainbox"><summary>資金鏈（共 '+legs.length+' 次）</summary><div>'+plText(r)+'</div>'+rows+'</details>';
 }
 function triggerInfo(r){
-  if(r.initRef==null||r.triggerPct==null)return null;
-  return {level:r.initRef*r.triggerPct/100};
+  if(r.initRef!=null&&r.triggerPct!=null)return {level:r.initRef*r.triggerPct/100,src:"最初參考 × "+r.triggerPct+"%"};
+  if(r.refRate!=null)return {level:r.refRate,src:"參考匯率"};
+  if(r.initRef!=null)return {level:r.initRef,src:"最初參考匯率"};
+  return null;
 }
 function fixingNote(r){
   var obs=r.obsDate||r.maturity||"—";
@@ -442,7 +447,7 @@ function cardHtml(r){
     body+=kv("起息日",esc(r.start||"—"))+kv("到期日",maturityText(r));
     var ti=triggerInfo(r);
     if(r.initRef!=null)body+=kv("最初參考匯率（BFIX）",rateFmt(r.initRef));
-    if(ti)body+=kv("觸發匯率",rateFmt(ti.level)+"（最初參考 × "+fmt(r.triggerPct)+"%）");
+    if(ti)body+=kv("觸發匯率",rateFmt(ti.level)+"（"+ti.src+"）");
     body+=fixingEstHtml(r)+obsPassedHtml(r)+fixingNote(r)+actualHtml(r);
   }else if(r.type==="clpgd"){
     var d2=daysTo(r.maturity);alert=d2!=null&&d2<=7;
@@ -453,7 +458,7 @@ function cardHtml(r){
     body+=kv("到期保本貨幣",esc(r.dep)+"（100% 保本）")+kv("交易日期／起息日",esc(r.start||"—"))+kv("到期日",maturityText(r));
     var ti2=triggerInfo(r);
     if(r.initRef!=null)body+=kv("最初參考匯率（BFIX）",rateFmt(r.initRef));
-    if(ti2)body+=kv("觸發匯率",rateFmt(ti2.level)+"（最初參考 × "+fmt(r.triggerPct)+"%）");
+    if(ti2)body+=kv("觸發匯率",rateFmt(ti2.level)+"（"+ti2.src+"）");
     if(ti2&&r.refPair){var pp=r.refPair.split("/");var sp=pairRate(pp[0],pp[1]);
       if(sp){var hi=null;
         if(r.clpgdType==="歐式看好")hi=sp.rate>=ti2.level;
