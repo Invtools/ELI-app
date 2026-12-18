@@ -370,6 +370,7 @@ function cardHtml(r){
     var d=daysTo(r.maturity);alert=d!=null&&d<=7;
     var pr=clpdPredict(r);
     body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
+    if(r.productCode)body+=kv("Product Code",esc(r.productCode));
     body+=kv("議定匯率（接貨價）",rateFmt(r.strike))+kv("息率（年）",r.coupon!=null?fmt(r.coupon)+"%":"—");
     if(pr){body+=kv("現價（"+pr.spot.pair+"）",'<span class="hl">'+rateFmt(pr.spot.rate)+"</span>");
       body+=kv("距議定匯率",pct(dist(pr.spot.rate,r.strike)));
@@ -387,6 +388,7 @@ function cardHtml(r){
   }else if(r.type==="clpgd"){
     var d2=daysTo(r.maturity);alert=d2!=null&&d2<=7;
     body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
+    if(r.productCode)body+=kv("Product Code",esc(r.productCode));
     body+=kv("類型",esc(r.clpgdType||"—"))+kv("參考貨幣對",esc(r.refPair||"—")+(r.refRate!=null?" @ "+rateFmt(r.refRate):""));
     body+=kv("高息（年）",r.high!=null?fmt(r.high)+"%":"—")+kv("低息（年）",r.low!=null?fmt(r.low)+"%":"—");
     body+=kv("到期保本貨幣",esc(r.dep)+"（100% 保本）")+kv("交易日期／起息日",esc(r.start||"—"))+kv("到期日",maturityText(r));
@@ -451,7 +453,7 @@ function render(){
   Object.keys(swGroups).forEach(function(k){latestSwitch[swGroups[k].id]=true});
   var q=($("search").value||"").trim().toLowerCase();
   var list=records.filter(function(r){
-    return (filter==="all"||r.type===filter)&&inTile(r)&&(!q||(r.client||"").toLowerCase().indexOf(q)>=0||(r.rm||"").toLowerCase().indexOf(q)>=0);
+    return (filter==="all"||r.type===filter)&&inTile(r)&&(!q||(r.client||"").toLowerCase().indexOf(q)>=0||(r.rm||"").toLowerCase().indexOf(q)>=0||(r.productCode||"").toLowerCase().indexOf(q)>=0);
   }).sort(function(a,b){
     var da=a.maturity?daysTo(a.maturity):9999,db=b.maturity?daysTo(b.maturity):9999;return da-db;
   });
@@ -505,6 +507,7 @@ function showForm(r){
       x+=field("存款貨幣",'<select name="dep">'+curOpts(r&&r.dep||"AUD")+"</select>");
       x+=field("掛鈎貨幣",'<select name="link">'+curOpts(r&&r.link||"USD")+"</select>");
       x+=field("存款額",inp("amount",r&&r.amount,"number","any"));
+      x+=field("Product Code（可選）",inp("productCode",r&&r.productCode));
       x+=field("議定匯率（接貨價，市場慣例配對）",inp("strike",r&&r.strike,"number","any"));
       x+=field("息率 %（年）",inp("coupon",r&&r.coupon,"number","any"));
       x+=field("起息日",inp("start",r&&r.start||new Date().toISOString().slice(0,10),"date"));
@@ -516,6 +519,7 @@ function showForm(r){
       x+=field("存款貨幣",'<select name="dep">'+curOpts(r&&r.dep||"AUD")+"</select>");
       x+=field("掛鈎貨幣",'<select name="link">'+curOpts(r&&r.link||"USD")+"</select>");
       x+=field("存款額",inp("amount",r&&r.amount,"number","any"));
+      x+=field("Product Code（可選）",inp("productCode",r&&r.productCode));
       x+=field("類型",'<select name="clpgdType">'+(CLPGD_TYPES.indexOf(r&&r.clpgdType)>=0||!(r&&r.clpgdType)?CLPGD_TYPES:[r.clpgdType].concat(CLPGD_TYPES)).map(function(t){return '<option'+(r&&r.clpgdType===t?" selected":"")+">"+t+"</option>"}).join("")+"</select>");
       x+=field("參考貨幣對",'<select name="refPair">'+REF_PAIRS.map(function(p){return '<option'+(r&&r.refPair===p?" selected":"")+">"+p+"</option>"}).join("")+"</select>");
       x+=field("參考匯率（可選）",inp("refRate",r&&r.refRate,"number","any"));
@@ -542,7 +546,7 @@ function showForm(r){
   $("recForm").onsubmit=function(e){
     e.preventDefault();
     var fd=new FormData(e.target),o={id:editId||("fx"+Date.now()+Math.floor(Math.random()*9999)),followed:r?!!r.followed:false};
-    ["type","client","rm","note","buy","sell","dep","link","from","to","underlying","tradeDate","start","maturity","clpgdType","refPair","switchDate","obsDate"].forEach(function(k){var v=fd.get(k);if(v!=null&&v!=="")o[k]=v});
+    ["type","client","rm","note","buy","sell","dep","link","from","to","underlying","tradeDate","start","maturity","clpgdType","refPair","switchDate","obsDate","productCode"].forEach(function(k){var v=fd.get(k);if(v!=null&&v!=="")o[k]=v});
     ["amount","dealt","target","stop","strike","coupon","high","low","agreed","refRate","initRef","triggerPct"].forEach(function(k){var v=parseFloat(fd.get(k));if(isFinite(v))o[k]=v});
     if(!o.client){$("formErr").textContent="請填寫客戶名稱。";return}
     if(o.type!=="plain"&&!o.maturity){$("formErr").textContent="請填寫到期日。";return}
