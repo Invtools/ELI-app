@@ -155,7 +155,54 @@ function fmt(n,d){if(n==null||!isFinite(n))return"—";return Number(n).toLocale
 function rateFmt(n){if(n==null||!isFinite(n))return"—";return n>=100?fmt(n,2):n>=10?fmt(n,3):fmt(n,4)}
 function pct(n){if(n==null||!isFinite(n))return"—";return (n>=0?"+":"")+n.toFixed(2)+"%"}
 function today0(){var d=new Date();d.setHours(0,0,0,0);return d}
-function daysTo(ds){if(!ds)return null;var d=new Date(ds+"T00:00:00");if(isNaN(d))return null;return Math.round((d-today0())/86400000)} function obsPassed(r){var d=daysTo(r.obsDate||r.maturity);return d!=null&&d<0} function obsPassedHtml(r){return (!r.actual&&obsPassed(r))?kv("結算狀態",'<span class="hl">已過觀察日・待輸入實際結算</span>'):""}
+function daysTo(ds){if(!ds)return null;var d=new Date(ds+"T00:00:00");if(isNaN(d))return null;return Math.round((d-today0())/86400000)} function obsPassed(r){var d=daysTo(r.obsDate||r.maturity);return d!=null&&d<0} function obsPassedHtml(r){return (!r.actual&&obsPassed(r)&&!r.fixingEst)?kv("結算狀態",'<span class="hl">已過觀察日・待輸入實際結算</span>'):""}
+/* 過觀察日：自動拎觀察日歷史參考價估算定價結果（非銀行定價），cache 入記錄 fixingEst */
+var fixingTried={};
+function pairFromRates(rm,a,b){if(!rm||a===b)return null;var base=PRIO[a]<PRIO[b]?a:b,quote=base===a?b:a;if(!rm[base]||!rm[quote])return null;return{pair:base+"/"+quote,base:base,quote:quote,rate:rm[quote]/rm[base]}}
+function fixingPairCcys(r){if(r.type==="clpd")return[r.dep,r.link];if(r.type==="clpgd"&&r.refPair)return r.refPair.split("/");return null}
+function fetchFixing(r){
+  var obs=r.obsDate||r.maturity,ccys=fixingPairCcys(r);
+  if(!obs||!ccys||fixingTried[r.id])return;fixingTried[r.id]=true;
+  var needCnh=ccys.indexOf("CNH")>=0;
+  fetch("https://api.frankfurter.dev/v1/"+obs+"?base=USD&symbols=EUR,JPY,GBP,AUD,NZD,CAD,CHF,CNY,HKD")
+  .then(function(x){if(!x.ok)throw new Error("HTTP "+x.status);return x.json()})
+  .then(function(j){
+    var rm={USD:1};Object.keys(j.rates).forEach(function(c){rm[c]=j.rates[c]});rm.CNH=j.rates.CNY;
+    var src="ECB 參考價";
+    var done=function(){var p=pairFromRates(rm,ccys[0],ccys[1]);if(!p)throw new Error("no pair");
+      r.fixingEst={obsDate:obs,rateDate:j.date,pair:p.pair,base:p.base,quote:p.quote,rate:p.rate,src:src};
+      save().then(render);};
+    if(needCnh){var end=obs.replace(/-/g,"");var begD=new Date(obs+"T00:00:00");begD.setDate(begD.getDate()-14);
+      var beg=begD.toISOString().slice(0,10).replace(/-/g,"");
+      return fetch("https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=133.USDCNH&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55&klt=101&fqt=1&beg="+beg+"&end="+end)
+      .then(function(x){return x.json()}).then(function(ej){var ks=(ej.data&&ej.data.klines)||[];
+        var pick=null;ks.forEach(function(k){var f=k.split(",");if(f[0]<=obs)pick=f});
+        if(pick){rm.CNH=parseFloat(pick[2]);src="ECB＋東財離岸 CNH"}done();
+      }).catch(function(){done()});
+    }
+    done();
+  }).catch(function(){/* 失敗保留待輸入實際結算 */});
+}
+function ensureFixings(){records.forEach(function(r){if((r.type==="clpd"||r.type==="clpgd")&&!r.actual&&obsPassed(r)&&!r.fixingEst)fetchFixing(r)})}
+function fixingEstHtml(r){
+  if(r.actual||!obsPassed(r)||!r.fixingEst)return "";
+  var f=r.fixingEst,h=kv("觀察日參考價（"+f.pair+"）",'<span class="hl">'+rateFmt(f.rate)+"</span>（"+esc(f.rateDate)+" "+esc(f.src)+"）");
+  if(r.type==="clpd"&&r.strike){
+    var weak=(f.base===r.link)?f.rate<r.strike:f.rate>r.strike;
+    var delivery=weak?r.link:r.dep,ca=clpdAmounts(r);
+    h+=kv("定價結果估算",'<span class="'+(weak?"bad":"good")+'">收取 '+esc(delivery)+"</span>（按觀察日參考價估算，非銀行定價）");
+    if(weak&&ca.converted!=null)h+=kv("估算收取金額",'<span class="bad">'+esc(r.link)+" "+fmt(ca.converted)+"</span>（本息按議定匯率換算）");
+    else if(ca.total!=null)h+=kv("估算收取金額",esc(r.dep)+" "+fmt(ca.total)+"（本息）");
+  }else if(r.type==="clpgd"){
+    var ti=triggerInfo(r);
+    if(ti&&(r.clpgdType==="歐式看好"||r.clpgdType==="歐式看淡")){
+      var hi=r.clpgdType==="歐式看好"?f.rate>=ti.level:f.rate<=ti.level;
+      h+=kv("定價結果估算",'<span class="'+(hi?"good":"bad")+'">'+(hi?"高息":"低息")+"</span>（按觀察日參考價估算，非銀行定價）");
+    }
+  }
+  h+=kv("結算狀態",'<span class="hl">待輸入實際結算確認</span>');
+  return h;
+}
 /* 市場慣例配對：回傳 {pair:"EUR/USD",rate:每1單位base兌quote} */
 function pairRate(a,b){
   if(!rates||a===b)return null;
@@ -396,7 +443,7 @@ function cardHtml(r){
     var ti=triggerInfo(r);
     if(r.initRef!=null)body+=kv("最初參考匯率（BFIX）",rateFmt(r.initRef));
     if(ti)body+=kv("觸發匯率",rateFmt(ti.level)+"（最初參考 × "+fmt(r.triggerPct)+"%）");
-    body+=obsPassedHtml(r)+fixingNote(r)+actualHtml(r);
+    body+=fixingEstHtml(r)+obsPassedHtml(r)+fixingNote(r)+actualHtml(r);
   }else if(r.type==="clpgd"){
     var d2=daysTo(r.maturity);alert=d2!=null&&d2<=7;
     body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
@@ -414,7 +461,7 @@ function cardHtml(r){
         body+=kv("現價（"+sp.pair+"）",'<span class="hl">'+rateFmt(sp.rate)+"</span> 距觸發 "+pct(dist(sp.rate,ti2.level)));
         if(hi!=null&&!r.actual&&!obsPassed(r))body+=kv("預判利息",'<span class="'+(hi?"good":"bad")+'">'+(hi?"高息":"低息")+"</span>（按現價估算，觀察日定價為準）");
       }}
-    body+=obsPassedHtml(r)+fixingNote(r)+actualHtml(r);
+    body+=fixingEstHtml(r)+obsPassedHtml(r)+fixingNote(r)+actualHtml(r);
     if(r.start&&r.maturity&&r.amount!=null){
       var idays=Math.round((new Date(r.maturity)-new Date(r.start))/86400000);
       if(idays>0){
@@ -448,7 +495,7 @@ function cardHtml(r){
     +'<button class="btn ghost small" data-edit="'+r.id+'" type="button">修改</button>'
     +'<button class="btn ghost small" data-del="'+r.id+'" type="button">刪除</button></div></div>';
 }
-function render(){renumberChains();
+function render(){renumberChains();ensureFixings();
   var rem=reminders();
   var tiles=[["soon",rem.soon,"7 日內到期"],["expired",rem.expired,"已到期未跟進"],["target",rem.atTarget,"Plain FX 到／近目標價"]];
   $("tiles").innerHTML=tiles.map(function(t){
