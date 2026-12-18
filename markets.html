@@ -53,12 +53,16 @@ h1 span{display:block;margin-top:4px;color:var(--gold-ink);font-size:12px;letter
 .note{margin-top:12px;color:var(--dim);font-size:14px;line-height:1.65}
 .bar{position:sticky;top:0;z-index:5;margin:16px -16px 0;padding:10px 16px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
 .assets,.markets{display:flex;flex-wrap:wrap;gap:8px}
-.markets{margin-top:8px}
+.lvl{margin:12px 0 6px;font-size:12px;font-weight:800;letter-spacing:1px;color:var(--dim)}
+select.sector{width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:16px;font-weight:800}
 button.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;cursor:pointer}
 button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
 .path{margin-top:14px;font-size:13px;font-weight:800;color:var(--gold-ink);letter-spacing:.3px}
 .market{margin-top:8px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px}
-.market h2{font-size:22px;font-weight:800}
+.market h2{font-size:22px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.market h2 .mood{font-size:13px;font-weight:800;border:1px solid var(--border);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.market h2 .mood.up{color:var(--up,#32d583);border-color:var(--up,#32d583)}
+.market h2 .mood.dn{color:var(--down,#f97066);border-color:var(--down,#f97066)}
 .market .en{color:var(--dim);font-size:12px;font-weight:700;letter-spacing:1px;margin-top:2px}
 .market .blurb{margin-top:8px;color:var(--dim);font-size:14px;line-height:1.6}
 .sec{margin-top:10px;border:1px solid var(--border);border-radius:14px;background:var(--surface2);overflow:hidden}
@@ -91,10 +95,14 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 <body>
 <div class="wrap">
 <h1>環球市場分析<span>GLOBAL MARKETS</span></h1>
-<p class="note">先選資產類別同主要市場。每個板塊會按自己的相關標題做情緒分析，打開先見讀法。看法由標題用詞整理，不是本行觀點。</p>
+<p class="note">股票先選地區，再用下拉選行業。債券同樣先選類別（投資級別、非投資級別、本地貨幣），再用下拉選分類。情緒仍按該項的相關標題整理，不是本行觀點。</p>
 <div class="bar">
+  <div class="lvl">1 · 資產</div>
   <div class="assets" id="assets"></div>
+  <div class="lvl" id="lvl2">2 · 地區</div>
   <div class="markets" id="markets"></div>
+  <div class="lvl" id="lvl3">3 · 行業</div>
+  <select id="sectorSel" class="sector" aria-label="行業"></select>
 </div>
 <div class="path" id="path"></div>
 <div id="panel"></div>
@@ -169,7 +177,7 @@ var TREE={
     ]}
   ]}
 };
-var state={asset:"equity",market:"us",open:{},focus:""};
+var state={asset:"equity",market:"us",open:{},focus:"",sector:"0"};
 try{
   var saved=JSON.parse(localStorage.getItem("eli-markets-nav")||"null");
   if(saved&&TREE[saved.asset]){state.asset=saved.asset;state.market=saved.market||TREE[saved.asset].markets[0].id;}
@@ -203,10 +211,10 @@ var newsCache={},newsGen=0;
 var BULL=/看好|看漲|上漲|上升|反彈|創新高|強勢|上調|狂飆|大漲|利多|反攻|bullish|rally|surge|jumps|soars|outperform/i;
 var BEAR=/看淡|看跌|下跌|下挫|回落|疲弱|下調|承壓|暴跌|利空|bearish|slump|selloff|plunge|tumbles/i;
 function focusSector(m){
-  if(state.focus==="") return null;
-  var key=state.asset+"/"+m.id+"/"+state.focus;
-  if(!state.open[key]) return null;
-  return m.sectors[Number(state.focus)]||null;
+  var i=Number(state.sector);
+  if(!m.sectors[i]) i=0;
+  state.sector=String(i);
+  return m.sectors[i];
 }
 function newsQuery(){
   var m=marketOf(), pair=Q[state.asset+"/"+m.id]||[m.name,m.en], sec=focusSector(m);
@@ -416,31 +424,33 @@ function render(){
   document.getElementById("markets").innerHTML=a.markets.map(function(x){
     return '<button type="button" class="chip'+(x.id===m.id?" on":"")+'" data-market="'+x.id+'">'+esc(x.name)+"</button>";
   }).join("");
-  document.getElementById("path").textContent=a.name+"  ›  "+m.name;
+  var step2=state.asset==="equity"?"地區":"類別";
+  var step3=state.asset==="equity"?"行業":"分類";
+  var sec=focusSector(m);
+  var secIdx=m.sectors.indexOf(sec);
+  document.getElementById("lvl2").textContent="2 · "+step2;
+  document.getElementById("lvl3").textContent="3 · "+step3;
+  document.getElementById("sectorSel").setAttribute("aria-label",step3);
+  document.getElementById("sectorSel").innerHTML=m.sectors.map(function(s,idx){
+    return '<option value="'+idx+'"'+(idx===secIdx?" selected":"")+">"+esc(s.name)+"</option>";
+  }).join("");
+  document.getElementById("path").textContent=a.name+"  ›  "+m.name+"  ›  "+sec.name;
   document.getElementById("panel").innerHTML=
-    '<section class="market"><h2>'+esc(m.name)+'</h2><div class="en">'+esc(m.en)+'</div><p class="blurb">'+esc(m.blurb)+"</p>"+
-    m.sectors.map(function(s,idx){
-      var key=state.asset+"/"+m.id+"/"+idx;
-      var open=!!state.open[key];
-      return '<div class="sec'+(open?" open":"")+'"><button type="button" class="head" data-open="'+idx+'"><b>'+esc(s.name)+'</b><span class="mood" data-mood="'+idx+'">分析中</span></button><div class="body"><div class="moodbox" data-moodbox="'+idx+'"></div><div class="pills">'+
-        s.items.map(function(item){return "<i>"+esc(item)+"</i>";}).join("")+"</div></div></div>";
-    }).join("")+"</section>";
+    '<section class="market"><h2>'+esc(sec.name)+'<span class="mood" data-mood="'+secIdx+'">分析中</span></h2><div class="en">'+esc(m.name+" · "+m.en)+'</div><p class="blurb">'+esc(m.blurb)+'</p><div class="moodbox" data-moodbox="'+secIdx+'"></div><div class="pills">'+
+    sec.items.map(function(item){return "<i>"+esc(item)+"</i>";}).join("")+"</div></section>";
   save();
   renderBrief();
   loadMoods();
 }
 document.body.addEventListener("click",function(e){
   var asset=e.target.closest("[data-asset]");
-  if(asset){state.asset=asset.getAttribute("data-asset");state.market=TREE[state.asset].markets[0].id;state.focus="";render();return;}
+  if(asset){state.asset=asset.getAttribute("data-asset");state.market=TREE[state.asset].markets[0].id;state.sector="0";render();return;}
   var market=e.target.closest("[data-market]");
-  if(market){state.market=market.getAttribute("data-market");state.focus="";render();return;}
-  var open=e.target.closest("[data-open]");
-  if(open){
-    var key=state.asset+"/"+state.market+"/"+open.getAttribute("data-open");
-    state.open[key]=!state.open[key];
-    state.focus=state.open[key]?open.getAttribute("data-open"):"";
-    render();
-  }
+  if(market){state.market=market.getAttribute("data-market");state.sector="0";render();return;}
+});
+document.getElementById("sectorSel").addEventListener("change",function(){
+  state.sector=this.value;
+  render();
 });
 render();
 </script>
