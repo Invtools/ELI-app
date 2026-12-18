@@ -380,7 +380,10 @@ function legInitial(r){
 }
 function legValue(r){
   if(r.actual&&r.actual.amount!=null&&r.actual.ccy)return{ccy:r.actual.ccy,amount:r.actual.amount,actual:true};
-  if(r.type==="plain"){var b=plainBuyAmount(r);return b!=null?{ccy:r.buy,amount:b}:null}
+  if(r.type==="plain"){var b=plainBuyAmount(r);
+    if(b!=null)return{ccy:r.buy,amount:b};
+    /* 未填成交價：客人仍持有賣出貨幣，按現價折算（唔好話匯率未載入） */
+    return (r.amount!=null&&r.sell)?{ccy:r.sell,amount:r.amount,holding:true}:null}
   if(r.type==="clpd"){var pr=clpdPredict(r),ca=clpdAmounts(r);
     if(pr&&pr.weak&&ca.converted!=null)return{ccy:r.link,amount:ca.converted};
     return ca.total!=null?{ccy:r.dep,amount:ca.total}:null}
@@ -393,7 +396,8 @@ function legValue(r){
     var interest=(r.amount!=null&&rate!=null&&days>0)?r.amount*rate/100*days/365:0;
     return r.amount!=null?{ccy:r.dep,amount:r.amount+interest}:null}
   if(r.type==="switch"){
-    if(r.amount==null||!r.agreed)return null;
+    if(r.amount==null)return null;
+    if(!r.agreed)return{ccy:r.from,amount:r.amount,holding:true};
     var base=PRIO[r.from]<PRIO[r.to]?r.from:r.to;
     return{ccy:r.to,amount:r.from===base?r.amount*r.agreed:r.amount/r.agreed}}
   return null;
