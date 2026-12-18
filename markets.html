@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https: blob:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src https:; frame-src https:; worker-src 'self' blob:; font-src 'self' https: data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0b1522">
@@ -294,7 +294,7 @@ function parseRss(text){
   var nodes=doc.querySelectorAll("item"), out=[];
   for(var i=0;i<nodes.length&&out.length<12;i++){
     var el=nodes[i], title=xmlText(el,["title"]), link=xmlText(el,["link"]);
-    if(!title||!/^https?:\/\//.test(link)) continue;
+    if(!title||!/^https:\/\//.test(link)) continue;
     var when=xmlText(el,["pubDate","published","updated"]);
     var dt=when?new Date(when):null;
     if(dt&&isNaN(dt.getTime())) dt=null;
@@ -312,7 +312,7 @@ function fetchRss(q,lang){
       return j.items.map(function(it){
         var dt=it.pubDate?new Date(it.pubDate):null;
         return {title:it.title,link:it.link,source:it.author||"Bing 新聞",date:(dt&&!isNaN(dt.getTime()))?dt:null};
-      }).filter(function(x){return x.title&&/^https?:\/\//.test(x.link);});
+      }).filter(function(x){return x.title&&/^https:\/\//.test(x.link);});
     });
   });
 }

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https: blob:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src https:; frame-src https:; worker-src 'self' blob:; font-src 'self' https: data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0a1428">
@@ -477,6 +477,7 @@ try{
 }catch(e){}
 
 function $(id){return document.getElementById(id);}
+function safeUrl(u){try{var x=new URL(String(u||""));return x.protocol==="https:"?x.href:"#";}catch(e){return "#";}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function decimals(base,quote){
   if(quote==="JPY") return 2;
@@ -1388,7 +1389,7 @@ function normalizeItems(items,fallbackSource,opts){
       date:it.dateObj||parseNewsDate(it.pubDate),
       source:opts.keepPublisher?sourceOf(link,fallbackSource):(opts.source||it.source||fallbackSource||sourceOf(link)),
       tags:tags};
-  }).filter(function(x){ return x.title && /^https?:\/\//.test(x.link); });
+  }).filter(function(x){ return x.title && /^https:\/\//.test(x.link); });
   return opts.limit?out.slice(0,opts.limit):out;
 }
 function errText(e){
@@ -1670,7 +1671,7 @@ function stanceBadges(x, focus){
 function newsItemHtml(x,full){
   var tags=x.tags.map(function(t){return '<span class="tag">'+t+"</span>";}).join(" ");
   var bias=stanceBadges(x, newsState.filter);
-  return '<a class="newsItem" href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">'+
+  return '<a class="newsItem" href="'+esc(safeUrl(x.link))+'" target="_blank" rel="noopener noreferrer">'+
     '<span class="nt">'+titleBlock(x)+"</span>"+
     '<span class="nm"><span class="srcTag">'+esc(x.source)+"</span><span>"+esc(fmtNewsTime(x.date))+"</span>"+tags+" "+bias+"</span>"+
     (full&&x.desc?'<span class="nd" style="display:block">'+esc(x.desc)+"</span>":"")+"</a>";
@@ -1678,7 +1679,7 @@ function newsItemHtml(x,full){
 function miniNewsHtml(items,emptyMsg,focus){
   if(!items.length) return '<p class="note" style="margin-top:6px">'+esc(emptyMsg)+"</p>";
   return items.map(function(x){
-    return '<a href="'+esc(x.link)+'" target="_blank" rel="noopener noreferrer">'+
+    return '<a href="'+esc(safeUrl(x.link))+'" target="_blank" rel="noopener noreferrer">'+
       '<span class="nt">'+titleBlock(x)+"</span>"+
       '<span class="nm" style="display:block"><span class="srcTag">'+esc(x.source)+"</span> · "+esc(fmtNewsTime(x.date))+" "+stanceBadges(x, focus==null?"ALL":focus)+"</span></a>";
   }).join("");
@@ -1840,10 +1841,10 @@ function fillSrcSheet(){
   $("srcSheetBody").innerHTML='<h3 id="srcSheetTitle">'+esc(f.name)+"</h3>"+
     '<dl class="srcRows">'+
     "<dt>網站</dt><dd>"+esc(site.site)+"</dd>"+
-    '<dt>網址</dt><dd><a href="'+esc(site.url)+'" target="_blank" rel="noopener noreferrer">'+esc(site.url)+"</a></dd>"+
+    '<dt>網址</dt><dd><a href="'+esc(safeUrl(site.url))+'" target="_blank" rel="noopener noreferrer">'+esc(site.url)+"</a></dd>"+
     "<dt>狀態</dt><dd>"+esc(statusText+extra)+"</dd>"+
     "<dt>已載入標題</dt><dd>"+st.count+" 則</dd></dl>";
-  var open=$("srcOpenSite"); open.href=site.url;
+  var open=$("srcOpenSite"); open.href=safeUrl(site.url);
   open.textContent="開啟網站";
 }
 function refreshSrcSheet(){
@@ -2273,7 +2274,7 @@ function renderCalendar(){
     if(ev.actual)meta.push("實際 "+ev.actual);
     if(ev.forecast)meta.push("預測 "+ev.forecast);
     if(ev.previous)meta.push("前值 "+ev.previous);
-    return '<a class="calRow" href="'+esc(ev.link||"https://www.forexfactory.com/calendar")+
+    return '<a class="calRow" href="'+esc(safeUrl(ev.link||"https://www.forexfactory.com/calendar"))+
       '" target="_blank" rel="noopener noreferrer"><span class="calTime">'+esc(when)+'</span>'+
       '<span>'+esc(calTitle(ev))+(meta.length?' <span class="calMeta">'+esc(meta.join(" · "))+"</span>":"")+"</span>"+
       '<span><span class="tag">'+esc(ev.country)+'</span> <span class="badge '+

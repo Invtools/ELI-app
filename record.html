@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant-HK">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="utf-8" /><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https: blob:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src https:; frame-src https:; worker-src 'self' blob:; font-src 'self' https: data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0b1522" />
@@ -2070,10 +2070,10 @@ function popupItemHtml(a) {
     (t.issuerCode ? " · " + esc(t.issuerCode) : "") : "";
   var codes = t ? t.basket.map(function (u) { return u.code; }).filter(Boolean).join(" / ") : "";
   return '<div class="alert-item alert-row notice-row">' +
-    '<label class="follow-check"><input type="checkbox" class="follow-box" data-id="' + a.id +
+    '<label class="follow-check"><input type="checkbox" class="follow-box" data-id="' + esc(a.id) +
       '" data-type="' + a.type + '" aria-label="標記已跟進：' + esc(who + " " + a.label) +
       '" /><span>已跟進</span></label>' +
-    '<button type="button" data-action="notice-goto" data-id="' + a.id + '">' +
+    '<button type="button" data-action="notice-goto" data-id="' + esc(a.id) + '">' +
     '<span class="badge ' + a.cls + '">' + a.label + "</span> " +
     "<b>" + who + "</b>" +
     (codes ? '<br><span class="dim">' + esc(codes) + "</span>" : "") +
@@ -2274,10 +2274,10 @@ function alertItemHtml(a, isDone) {
     (t.issuerCode ? " " + esc(t.issuerCode) : "") : "";
   var aria = (isDone ? "取消已跟進，回復提醒：" : "標記已跟進：") + who + " " + a.label;
   return '<div class="alert-item alert-row' + (isDone ? " done-item" : "") + '">' +
-    '<label class="follow-check"><input type="checkbox" class="follow-box" data-id="' + a.id +
+    '<label class="follow-check"><input type="checkbox" class="follow-box" data-id="' + esc(a.id) +
       '" data-type="' + a.type + '"' + (isDone ? " checked" : "") +
       ' aria-label="' + esc(aria) + '" /><span>已跟進</span></label>' +
-    '<button data-action="goto-trade" data-id="' + a.id + '">' +
+    '<button data-action="goto-trade" data-id="' + esc(a.id) + '">' +
     '<span class="badge ' + a.cls + '">' + a.label + "</span> " +
     "<b>" + who + "</b><br><span class='dim alert-msg'>" + esc(a.message) + "</span>" +
     (isDone ? '<br><span class="done-date">已跟進 · ' + esc(a.followedDate || "") + "</span>" : "") +
@@ -2395,7 +2395,7 @@ function tradeCard(t, today) {
       : "勾選後，此 ELI 的提醒（" + cardOpen.map(function (a) { return a.label; }).join("、") +
         "）會從提醒清單及方格計數中消失";
     followPill = '<label class="card-follow' + (allDone ? " is-done" : "") + '" title="' + esc(pillTitle) + '">' +
-      '<input type="checkbox" class="follow-card-box" data-id="' + t.id + '"' +
+      '<input type="checkbox" class="follow-card-box" data-id="' + esc(t.id) + '"' +
       (allDone ? " checked" : "") + (partial ? ' data-partial="1"' : "") +
       ' aria-label="' + esc((allDone ? "取消已跟進，回復提醒：" : "標記已跟進：") +
         (t.issuerCode || t.clientName) + " " + cardAlerts.map(function (a) { return a.label; }).join("、")) + '" />' +
@@ -2418,11 +2418,11 @@ function tradeCard(t, today) {
   if (delivered) {
     var ds = deliverySharesOf(t, delivered);
     var actual = actualDeliveryOf(t, delivered);
-    var actualBtn = '<button class="btn sm" data-action="edit-actual-delivery" data-id="' + t.id + '">' +
+    var actualBtn = '<button class="btn sm" data-action="edit-actual-delivery" data-id="' + esc(t.id) + '">' +
       (actual ? "更改實際接貨" : "輸入實際接貨") + "</button>";
     /* 有實際數字就唔再俾更改匯率掣：顯示以實際為準，匯率估算唔再出場 */
     var fxBtn = actual || (ds.fx && ds.fx.source === "same") ? ""
-      : '<button class="btn sm" data-action="edit-delivery-fx" data-id="' + t.id + '">' +
+      : '<button class="btn sm" data-action="edit-delivery-fx" data-id="' + esc(t.id) + '">' +
         (ds.pending === "fx" ? "輸入匯率" : "更改匯率") + "</button>";
     var main = "已接貨：<b>" + esc(deliveredLabel(delivered)) + "</b>";
     var sub = "";
@@ -2603,9 +2603,9 @@ function tradeCard(t, today) {
   }
 
   var actions = '<div class="card-actions">' +
-    '<button class="btn sm" data-action="edit-trade" data-id="' + t.id + '">編輯</button>' +
-    '<button class="btn sm" data-action="update-price" data-id="' + t.id + '">更新收市價</button>' +
-    '<button class="btn sm danger" data-action="delete-trade" data-id="' + t.id + '">刪除</button></div>';
+    '<button class="btn sm" data-action="edit-trade" data-id="' + esc(t.id) + '">編輯</button>' +
+    '<button class="btn sm" data-action="update-price" data-id="' + esc(t.id) + '">更新收市價</button>' +
+    '<button class="btn sm danger" data-action="delete-trade" data-id="' + esc(t.id) + '">刪除</button></div>';
 
   return '<article class="card" id="card-' + t.id + '">' + head + deliveredLine + table + dates + figs + pbe +
     flagHtml + schedWarn + '<p class="reason">' + esc(life.reason) + "</p>" +
@@ -2975,7 +2975,7 @@ function openPriceUpdate(id) {
   }).join("");
   openModal("<h3>更新收市價 — " + esc(t.clientName) + " · " + esc(t.issuerCode || "") + "</h3>" + rows +
     '<p class="small dim">當收市價達到 KO 障礙價時，會自動記錄「曾觸及 KO」（供 Memory Daily 使用）。Issue price 一經填妥，便不會再被覆寫。</p>' +
-    '<div class="fileline"><button class="btn goldbtn" data-action="auto-price-one" data-id="' + t.id + '">自動取得此記錄的收市價</button></div>' +
+    '<div class="fileline"><button class="btn goldbtn" data-action="auto-price-one" data-id="' + esc(t.id) + '">自動取得此記錄的收市價</button></div>' +
     '<div class="fileline"><button class="btn primary" data-action="save-price">儲存收市價</button>' +
     '<button class="btn" data-action="close-modal">取消</button></div>');
 }
