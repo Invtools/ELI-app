@@ -139,6 +139,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 "use strict";
 var CURS=["HKD","USD","EUR","GBP","AUD","NZD","JPY","CHF","CAD","CNH"];
 var PRIO={EUR:0,GBP:1,AUD:2,NZD:3,USD:4,CAD:5,CHF:6,JPY:7,CNH:8,HKD:9};
+var CLPGD_TYPES=["歐式看好","歐式看淡","歐式區間","一觸式美式看好","一觸式美式看淡","美式區間（雙不觸式）","定息系列"];
 var TYPES={plain:"Plain FX 直接買賣",clpd:"CLPD 外幣掛鉤存款",clpgd:"CLPGD 保本投資存款",switch:"定存貨幣活轉"};
 var KEY="fxRecordsEncV1";
 var records=[],rates=null,rateDate="",cnhProxy=false,filter="all",tileFilter="",editId=null,pwKey=null,saltB64=null;
@@ -174,6 +175,21 @@ function clpdPredict(r){
      掛鈎貨幣為base：現價<strike 為貶值；掛鈎貨幣為quote：現價>strike 為貶值 */
   var weak=(p.base===r.link)?p.rate<r.strike:p.rate>r.strike;
   return{spot:p,delivery:weak?r.link:r.dep,weak:weak};
+}
+/* CLPD 本息估算：利息 = 本金 × 息率 × 日數/365；接掛鈎貨幣時本息按議定匯率（行使價，配對方向）換算 */
+function clpdAmounts(r){
+  var days=(r.start&&r.maturity)?Math.round((new Date(r.maturity)-new Date(r.start))/86400000):null;
+  var interest=(r.amount&&r.coupon!=null&&days!=null&&days>0)?r.amount*r.coupon/100*days/365:null;
+  var total=(r.amount!=null)?r.amount+(interest||0):null;
+  var converted=null;
+  if(total!=null&&r.strike){
+    var p=pairRate(r.dep,r.link);
+    if(p){ /* 配對 base/quote：議定匯率為每1 base 兌 quote */
+      if(p.base===r.dep)converted=total*r.strike;      /* 存款=base → 掛鈎=quote，乘 */
+      else converted=total/r.strike;                    /* 存款=quote → 掛鈎=base，除 */
+    }
+  }
+  return{days:days,interest:interest,total:total,converted:converted};
 }
 /* ---------- 加密儲存 ---------- */
 function b64(buf){var s="";new Uint8Array(buf).forEach(function(b){s+=String.fromCharCode(b)});return btoa(s)}
@@ -256,6 +272,7 @@ function maturityText(r){
   if(d===0)return esc(r.maturity)+' <span class="bad">今日到期</span>';
   return esc(r.maturity)+'（剩 <span class="'+(d<=7?"bad":"hl")+'">'+d+' 日</span>）';
 }
+var latestSwitch={};
 function cardHtml(r){
   var alert=false,body="";
   if(r.type==="plain"){
@@ -272,17 +289,22 @@ function cardHtml(r){
     var d=daysTo(r.maturity);alert=d!=null&&d<=7;
     var pr=clpdPredict(r);
     body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
-    body+=kv("行使價（接貨價）",rateFmt(r.strike))+kv("息率（年）",r.coupon!=null?fmt(r.coupon)+"%":"—");
+    body+=kv("議定匯率（接貨價）",rateFmt(r.strike))+kv("息率（年）",r.coupon!=null?fmt(r.coupon)+"%":"—");
     if(pr){body+=kv("現價（"+pr.spot.pair+"）",'<span class="hl">'+rateFmt(pr.spot.rate)+"</span>");
-      body+=kv("距行使價",pct(dist(pr.spot.rate,r.strike)));
+      body+=kv("距議定匯率",pct(dist(pr.spot.rate,r.strike)));
       body+=kv("預判到期收取",'<span class="'+(pr.weak?"bad":"good")+'">'+esc(pr.delivery)+"</span>（按現價估算）");
     }else body+=kv("現價","匯率未載入");
-    body+=kv("起息日",esc(r.start||"—"))+kv("到期日",maturityText(r));
+    var ca=clpdAmounts(r);
+    if(ca.interest!=null)body+=kv("預計利息",esc(r.dep)+" "+fmt(ca.interest)+"（"+ca.days+" 日）");
+    if(ca.total!=null)body+=kv("到期本息（存款貨幣）",esc(r.dep)+" "+fmt(ca.total));
+    if(pr&&pr.weak&&ca.converted!=null)body+=kv("預計換算收取",'<span class="bad">'+esc(r.link)+" "+fmt(ca.converted)+"</span>（本息按議定匯率換算）");
+    body+=kv("起息日",esc(r.start||"—"))+kv("定價／到期日",maturityText(r)+"（銀行 14:00 公佈定價）");
   }else if(r.type==="clpgd"){
     var d2=daysTo(r.maturity);alert=d2!=null&&d2<=7;
     body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
+    body+=kv("類型",esc(r.clpgdType||"—"))+kv("參考貨幣對",esc(r.refPair||"—"));
     body+=kv("高息（年）",r.high!=null?fmt(r.high)+"%":"—")+kv("低息（年）",r.low!=null?fmt(r.low)+"%":"—");
-    body+=kv("到期保本貨幣",esc(r.dep))+kv("到期日",maturityText(r));
+    body+=kv("到期保本貨幣",esc(r.dep)+"（100% 保本）")+kv("到期日",maturityText(r));
   }else{
     var d3=daysTo(r.maturity);alert=d3!=null&&d3<=7;
     var p=pairRate(r.from,r.to);
@@ -291,6 +313,9 @@ function cardHtml(r){
     body+=kv("底層產品",r.underlying==="clpgd"?"CLPGD":"定期存款");
     body+=kv("轉換方式",r.underlying==="clpgd"?"只轉本金，利息到期以原貨幣收取":"本金連利息一併轉換");
     body+=kv("到期日",maturityText(r));
+    if(r.switchDate)body+=kv("活轉議定日期",esc(r.switchDate));
+    if(latestSwitch[r.id])body+=kv("狀態",'<span class="hl">最終生效</span>（以最後議定貨幣／匯率為準）');
+    else body+=kv("狀態","已被其後活轉取代");
   }
   if(r.note)body+=kv("備註",esc(r.note));
   return '<div class="card'+(alert&&!r.followed?" alert":"")+'"><h3><span>'+esc(r.client||"（未填客戶）")+'</span><span class="tag">'+esc(TYPES[r.type])+'</span></h3>'
@@ -308,6 +333,13 @@ function render(){
   var tabs=[["all","全部（"+records.length+"）"]].concat(Object.keys(TYPES).map(function(k){
     return[k,TYPES[k].split(" ")[0]+"（"+records.filter(function(r){return r.type===k}).length+"）"];}));
   $("tabs").innerHTML=tabs.map(function(t){return '<button type="button" class="chip'+(filter===t[0]?" on":"")+'" data-tab="'+t[0]+'">'+esc(t[1])+"</button>"}).join("");
+  latestSwitch={};
+  var swGroups={};
+  records.filter(function(r){return r.type==="switch"}).forEach(function(r){
+    var k=(r.client||"")+"|"+(r.maturity||"");
+    if(!swGroups[k]||(r.switchDate||"")>(swGroups[k].switchDate||""))swGroups[k]=r;
+  });
+  Object.keys(swGroups).forEach(function(k){latestSwitch[swGroups[k].id]=true});
   var q=($("search").value||"").trim().toLowerCase();
   var list=records.filter(function(r){
     return (filter==="all"||r.type===filter)&&inTile(r)&&(!q||(r.client||"").toLowerCase().indexOf(q)>=0);
@@ -345,7 +377,7 @@ function showForm(r){
       x+=field("存款貨幣",'<select name="dep">'+curOpts(r&&r.dep||"AUD")+"</select>");
       x+=field("掛鈎貨幣",'<select name="link">'+curOpts(r&&r.link||"USD")+"</select>");
       x+=field("存款額",inp("amount",r&&r.amount,"number","any"));
-      x+=field("行使價（接貨價，市場慣例配對）",inp("strike",r&&r.strike,"number","any"));
+      x+=field("議定匯率（接貨價，市場慣例配對）",inp("strike",r&&r.strike,"number","any"));
       x+=field("息率 %（年）",inp("coupon",r&&r.coupon,"number","any"));
       x+=field("起息日",inp("start",r&&r.start||new Date().toISOString().slice(0,10),"date"));
       x+=field("到期日",inp("maturity",r&&r.maturity,"date"));
@@ -353,6 +385,8 @@ function showForm(r){
       x+=field("存款貨幣",'<select name="dep">'+curOpts(r&&r.dep||"AUD")+"</select>");
       x+=field("掛鈎貨幣",'<select name="link">'+curOpts(r&&r.link||"USD")+"</select>");
       x+=field("存款額",inp("amount",r&&r.amount,"number","any"));
+      x+=field("類型",'<select name="clpgdType">'+CLPGD_TYPES.map(function(t){return '<option'+(r&&r.clpgdType===t?" selected":"")+">"+t+"</option>"}).join("")+"</select>");
+      x+=field("參考貨幣對（如 AUD/USD）",inp("refPair",r&&r.refPair));
       x+=field("高息 %（年）",inp("high",r&&r.high,"number","any"));
       x+=field("低息 %（年）",inp("low",r&&r.low,"number","any"));
       x+=field("到期日",inp("maturity",r&&r.maturity,"date"));
@@ -363,6 +397,7 @@ function showForm(r){
       x+=field("約定匯率（市場慣例配對）",inp("agreed",r&&r.agreed,"number","any"));
       x+=field("底層產品",'<select name="underlying"><option value="td"'+(r&&r.underlying!=="clpgd"?" selected":"")+'>定期存款（本加息一併轉）</option><option value="clpgd"'+(r&&r.underlying==="clpgd"?" selected":"")+'>CLPGD（只轉本金）</option></select>');
       x+=field("到期日",inp("maturity",r&&r.maturity,"date"));
+      x+=field("活轉議定日期",inp("switchDate",r&&r.switchDate||new Date().toISOString().slice(0,10),"date"));
     }
     $("typeFields").innerHTML=x;
   }
@@ -371,7 +406,7 @@ function showForm(r){
   $("recForm").onsubmit=function(e){
     e.preventDefault();
     var fd=new FormData(e.target),o={id:editId||("fx"+Date.now()+Math.floor(Math.random()*9999)),followed:r?!!r.followed:false};
-    ["type","client","note","buy","sell","dep","link","from","to","underlying","tradeDate","start","maturity"].forEach(function(k){var v=fd.get(k);if(v!=null&&v!=="")o[k]=v});
+    ["type","client","note","buy","sell","dep","link","from","to","underlying","tradeDate","start","maturity","clpgdType","refPair","switchDate"].forEach(function(k){var v=fd.get(k);if(v!=null&&v!=="")o[k]=v});
     ["amount","dealt","target","stop","strike","coupon","high","low","agreed"].forEach(function(k){var v=parseFloat(fd.get(k));if(isFinite(v))o[k]=v});
     if(!o.client){$("formErr").textContent="請填寫客戶名稱。";return}
     if(o.type!=="plain"&&!o.maturity){$("formErr").textContent="請填寫到期日。";return}
