@@ -300,6 +300,11 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
 
   <section id="news">
     <h2>外匯新聞<span class="en">FX NEWS</span></h2>
+    <div class="card" style="margin-top:4px">
+      <strong style="font-size:17px">本週重要經濟數據</strong>
+      <span class="calMeta">Forex Factory 經濟日曆 · 香港時間 · 只列中／高影響</span>
+      <div id="calBox" style="margin-top:6px">正在載入經濟日曆…</div>
+    </div>
     <p class="secNote">英文財經、中文財經及各央行官方消息共 20 個來源，附來源與香港時間，點按標題開啟原文，可按貨幣篩選，並按標題用詞分成對該貨幣看好、看淡或中性；交叉盤對照部分亦會按持有貨幣與對照貨幣顯示相關新聞。點按「新聞來源狀態」可展開各來源標籤，再點按標籤查看網站資料，桌面版將滑鼠停留於標籤上亦可查看網站名稱與網址。</p>
     <div class="newsTopBar">
       <button class="chip on" id="transToggleBtn" type="button" aria-pressed="true">中文標題翻譯：開</button>
@@ -309,11 +314,6 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
     <div class="chips" id="stanceChips" role="group" aria-label="按看好或看淡篩選"></div>
     <div class="newsStatus" id="newsStatus" aria-live="polite">正在載入新聞…</div>
     <div id="newsList"></div>
-    <div class="card" style="margin-top:14px">
-      <strong style="font-size:17px">本週重要經濟數據</strong>
-      <span class="calMeta">Forex Factory 經濟日曆 · 香港時間 · 只列中／高影響</span>
-      <div id="calBox" style="margin-top:6px">正在載入經濟日曆…</div>
-    </div>
     <div class="controls" style="margin-top:12px">
       <button class="chip" id="newsRefreshBtn" type="button">重新載入新聞</button>
       <a class="extLink" href="https://news.google.com/search?q=forex%20currency%20central%20bank&amp;hl=en-US&amp;gl=US&amp;ceid=US:en" target="_blank" rel="noopener noreferrer">在 Google News 搜尋更多外匯新聞 ›</a>
