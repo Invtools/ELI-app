@@ -69,19 +69,32 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 .pills{display:flex;flex-wrap:wrap;gap:6px}
 .pills i{font-style:normal;font-size:13px;font-weight:700;border:1px solid var(--border);border-radius:999px;padding:5px 10px;background:var(--surface)}
 .foot{margin-top:14px;color:var(--dim);font-size:13px;line-height:1.6}
+.brief{margin-top:14px}
+.brief h2{font-size:18px;font-weight:800;margin-top:16px}
+.view{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-top:8px}
+.view p{color:var(--dim);font-size:14px;line-height:1.65;margin-top:6px}
+.view b{color:var(--text)}
+.news a{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-top:8px}
+.news a strong{display:block;font-size:15px;line-height:1.45}
+.news a span{display:block;margin-top:4px;color:var(--dim);font-size:12px;font-weight:700}
+.tone{font-weight:800}
+.tone.up{color:var(--up,#32d583)}
+.tone.dn{color:var(--down,#f97066)}
+.brief .reload{margin-top:10px;border:1px solid var(--gold);background:transparent;color:var(--gold-ink);border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer}
 .homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:800;border-radius:999px;padding:10px 26px;bottom:calc(14px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>環球市場分析<span>GLOBAL MARKETS</span></h1>
-<p class="note">初版只排列結構，由上而下：先選資產類別，再選主要市場，最後打開經濟板塊。未填看好、看淡，亦未列建議基金。</p>
+<p class="note">先選資產類別同主要市場，再打開經濟板塊。下面的相關新聞跟住你選的市場；看法只按標題用詞整理，不是本行觀點。</p>
 <div class="bar">
   <div class="assets" id="assets"></div>
   <div class="markets" id="markets"></div>
 </div>
 <div class="path" id="path"></div>
 <div id="panel"></div>
+<div id="brief"></div>
 <p class="foot">中國與亞洲分開列。新興市場包括印度、拉丁美洲、中東歐、中東及非洲。債券的「本地貨幣」指以發行地貨幣計價，不是美元或歐元硬貨幣債。</p>
 </div>
 <a class="homePill" href="index.html">‹ 首頁</a>
@@ -152,7 +165,7 @@ var TREE={
     ]}
   ]}
 };
-var state={asset:"equity",market:"us",open:{}};
+var state={asset:"equity",market:"us",open:{},focus:""};
 try{
   var saved=JSON.parse(localStorage.getItem("eli-markets-nav")||"null");
   if(saved&&TREE[saved.asset]){state.asset=saved.asset;state.market=saved.market||TREE[saved.asset].markets[0].id;}
@@ -172,6 +185,131 @@ function marketOf(){
   return list[0];
 }
 function save(){try{localStorage.setItem("eli-markets-nav",JSON.stringify({asset:state.asset,market:state.market}));}catch(e){}}
+var Q={
+  "equity/us":["美股 股市","US stocks Wall Street"],
+  "equity/cn":["中國股市 A股 港股","China Hong Kong stocks"],
+  "equity/eu":["歐洲股市","European stocks"],
+  "equity/asia":["日本股市 南韓 台灣","Japan Korea Taiwan stocks"],
+  "equity/em":["新興市場 股市 印度","emerging market stocks India"],
+  "bond/ig":["投資級別債券 美國國債","investment grade bonds US Treasury"],
+  "bond/hy":["高收益債券","high yield bonds"],
+  "bond/lc":["新興市場 本地貨幣 債券","emerging market local currency bonds"]
+};
+var newsCache={},newsGen=0;
+var BULL=/看好|看漲|上漲|上升|反彈|創新高|強勢|上調|狂飆|大漲|利多|反攻|bullish|rally|surge|jumps|soars|outperform/i;
+var BEAR=/看淡|看跌|下跌|下挫|回落|疲弱|下調|承壓|暴跌|利空|bearish|slump|selloff|plunge|tumbles/i;
+function focusSector(m){
+  if(state.focus==="") return null;
+  var key=state.asset+"/"+m.id+"/"+state.focus;
+  if(!state.open[key]) return null;
+  return m.sectors[Number(state.focus)]||null;
+}
+function newsQuery(){
+  var m=marketOf(), pair=Q[state.asset+"/"+m.id]||[m.name,m.en], sec=focusSector(m);
+  return {zh:pair[0]+(sec?" "+sec.name:""),en:pair[1]+(sec?" "+sec.name:""),sec:sec};
+}
+function fetchText(url){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort();},12000):null;
+  return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+    return r.text().then(function(t){
+      if(timer) clearTimeout(timer);
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return t;
+    });
+  },function(e){ if(timer) clearTimeout(timer); throw e; });
+}
+function xmlText(el,names){
+  for(var n=0;n<names.length;n++){
+    for(var i=0;i<el.children.length;i++){
+      var c=el.children[i];
+      if(c.localName===names[n]&&(c.textContent||"").trim()) return c.textContent.trim();
+    }
+  }
+  return "";
+}
+function parseRss(text){
+  var doc=new DOMParser().parseFromString(text,"text/xml");
+  if(doc.querySelector("parsererror")) throw new Error("不是新聞清單");
+  var nodes=doc.querySelectorAll("item"), out=[];
+  for(var i=0;i<nodes.length&&out.length<12;i++){
+    var el=nodes[i], title=xmlText(el,["title"]), link=xmlText(el,["link"]);
+    if(!title||!/^https?:\/\//.test(link)) continue;
+    var when=xmlText(el,["pubDate","published","updated"]);
+    var dt=when?new Date(when):null;
+    if(dt&&isNaN(dt.getTime())) dt=null;
+    out.push({title:title,link:link,source:xmlText(el,["Source"])||"Bing 新聞",date:dt});
+  }
+  if(!out.length) throw new Error("沒有新聞");
+  return out;
+}
+function fetchRss(q,lang){
+  var feed="https://www.bing.com/news/search?q="+encodeURIComponent(q)+"&format=rss&setlang="+lang;
+  return fetchText("https://proxy.cors.dev/"+feed).then(parseRss).catch(function(){
+    return fetchText("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed)).then(function(t){
+      var j=JSON.parse(t);
+      if(!j.items||!j.items.length) throw new Error("沒有新聞");
+      return j.items.map(function(it){
+        var dt=it.pubDate?new Date(it.pubDate):null;
+        return {title:it.title,link:it.link,source:it.author||"Bing 新聞",date:(dt&&!isNaN(dt.getTime()))?dt:null};
+      }).filter(function(x){return x.title&&/^https?:\/\//.test(x.link);});
+    });
+  });
+}
+function toneOf(title){
+  var up=BULL.test(title), dn=BEAR.test(title);
+  if(up===dn) return "flat";
+  return up?"up":"dn";
+}
+function fmtWhen(d){
+  if(!d||isNaN(d.getTime())) return "";
+  try{return new Intl.DateTimeFormat("zh-HK",{timeZone:"Asia/Hong_Kong",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(d);}
+  catch(e){return "";}
+}
+function renderBrief(){
+  var box=document.getElementById("brief"), m=marketOf(), q=newsQuery();
+  var key=state.asset+"/"+m.id+"/"+(q.sec?q.sec.name:"");
+  var cached=newsCache[key];
+  var scope=q.sec?("已按「"+q.sec.name+"」收窄。"):("而家係「"+m.name+"」整體。打開上面一個板塊會再收窄。");
+  function paint(items,err,loading){
+    var up=0,dn=0,flat=0;
+    (items||[]).forEach(function(it){var t=toneOf(it.title); if(t==="up") up++; else if(t==="dn") dn++; else flat++;});
+    var lead="正在搜尋相關新聞…";
+    if(!loading&&items&&items.length) lead="今批 "+items.length+" 則標題：語氣偏多 "+up+"、偏空 "+dn+"、中性 "+flat+"。由標題用詞自動整理，不是本行觀點，亦不是買賣建議。";
+    else if(!loading&&err) lead="相關新聞暫時未能載入（"+err+"）。";
+    else if(!loading) lead="暫時未有相關標題。";
+    var opinions=(items||[]).filter(function(it){return toneOf(it.title)!=="flat";}).slice(0,4);
+    var list=(items||[]).slice(0,6);
+    function row(it){
+      var t=toneOf(it.title), lab=t==="up"?"偏多":t==="dn"?"偏空":"中性";
+      return '<a href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(it.title)+'</strong><span><b class="tone '+t+'">'+lab+'</b> · '+esc(it.source)+(it.date?" · "+esc(fmtWhen(it.date)):"")+"</span></a>";
+    }
+    var search="https://www.bing.com/news/search?q="+encodeURIComponent(q.zh);
+    box.innerHTML='<section class="brief"><h2>看法</h2><div class="view"><b>'+esc(m.name)+(q.sec?" · "+esc(q.sec.name):"")+'</b><p>'+esc(scope)+" "+esc(lead)+'</p></div>'+
+      (opinions.length?'<div class="news">'+opinions.map(row).join("")+"</div>":"")+
+      '<h2>相關新聞</h2><div class="news">'+(list.length?list.map(row).join(""):'<div class="view"><p>未有清單。</p></div>')+"</div>"+
+      '<button type="button" class="reload" id="newsReload">重新載入</button> <a class="reload" style="display:inline-block;text-decoration:none" href="'+esc(search)+'" target="_blank" rel="noopener noreferrer">在 Bing 開啟</a></section>';
+    var btn=document.getElementById("newsReload");
+    if(btn) btn.onclick=function(){delete newsCache[key]; renderBrief();};
+  }
+  if(cached&&Date.now()-cached.at<600000){paint(cached.items,cached.err,false);return;}
+  paint([],"",true);
+  var gen=++newsGen;
+  Promise.allSettled([fetchRss(q.zh,"zh-HK"),fetchRss(q.en,"en-US")]).then(function(results){
+    if(gen!==newsGen) return;
+    var items=[], seen={}, uniq=[];
+    results.forEach(function(r){if(r.status==="fulfilled") items=items.concat(r.value);});
+    items.forEach(function(it){
+      var k=it.title.replace(/\s+/g,"").toLowerCase();
+      if(seen[k]) return;
+      seen[k]=1; uniq.push(it);
+    });
+    uniq.sort(function(a,b){return ((b.date&&b.date.getTime())||0)-((a.date&&a.date.getTime())||0);});
+    var err=uniq.length?"":"兩個新聞通道都未有結果";
+    newsCache[key]={at:Date.now(),items:uniq.slice(0,8),err:err};
+    if(gen===newsGen) paint(newsCache[key].items,err,false);
+  });
+}
 function render(){
   var a=assetOf(), m=marketOf();
   state.market=m.id;
@@ -192,16 +330,18 @@ function render(){
         s.items.map(function(item){return "<i>"+esc(item)+"</i>";}).join("")+"</div></div></div>";
     }).join("")+"</section>";
   save();
+  renderBrief();
 }
 document.body.addEventListener("click",function(e){
   var asset=e.target.closest("[data-asset]");
-  if(asset){state.asset=asset.getAttribute("data-asset");state.market=TREE[state.asset].markets[0].id;render();return;}
+  if(asset){state.asset=asset.getAttribute("data-asset");state.market=TREE[state.asset].markets[0].id;state.focus="";render();return;}
   var market=e.target.closest("[data-market]");
-  if(market){state.market=market.getAttribute("data-market");render();return;}
+  if(market){state.market=market.getAttribute("data-market");state.focus="";render();return;}
   var open=e.target.closest("[data-open]");
   if(open){
     var key=state.asset+"/"+state.market+"/"+open.getAttribute("data-open");
     state.open[key]=!state.open[key];
+    state.focus=state.open[key]?open.getAttribute("data-open"):"";
     render();
   }
 });
