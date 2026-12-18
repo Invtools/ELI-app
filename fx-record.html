@@ -51,6 +51,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang 
 h1{font-size:32px;font-weight:800}h1 span{display:block;margin-top:4px;color:var(--gold-ink);font-size:12px;letter-spacing:2px}
 .note{margin-top:10px;color:var(--dim);font-size:14px;line-height:1.65}
 .homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:800;border-radius:999px;padding:10px 26px;bottom:calc(14px + env(safe-area-inset-bottom))}
+#secBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:122px;z-index:60;background:var(--gold);color:var(--on-gold);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
 #themeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:60;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
 #themeSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:70}
 #themeSheet.open{display:flex}@media(min-width:700px){#themeSheet{align-items:center;padding:24px}}
@@ -96,7 +97,7 @@ label.f{display:block;font-size:14px;font-weight:700;color:var(--dim)}label.f in
 .hidden{display:none!important}
 .lock{max-width:440px;margin:8vh auto 0;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px}
 .lock h2{font-size:22px;margin-bottom:10px}.lock p{color:var(--dim);line-height:1.65;font-size:15px}
-.lock input{margin-top:14px}.lock .btn{width:100%;margin-top:14px}
+.lock input{margin-top:6px}.lock label.f{margin-top:14px}.lock-divider{text-align:center;color:var(--dim);margin:16px 0 2px;font-size:14px}.lock h1{font-size:26px;margin-bottom:6px}.lock .btn{width:100%;margin-top:14px}
 .err{color:#f97066;font-weight:700;margin-top:12px;line-height:1.6}
 footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:24px}
 .empty{color:var(--dim);text-align:center;padding:36px 10px;line-height:1.7}
@@ -107,17 +108,24 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 </style>
 </head>
 <body>
+<button id="secBtn" type="button" class="hidden" aria-label="前往安全設定">安全設定</button>
 <button id="themeBtn" type="button">主題配色</button>
 <div id="themeSheet"><div class="panel"><h2>主題配色</h2><div id="themeOpts"></div></div></div>
 <div class="wrap">
 <div id="lockView" class="lock hidden">
+<h1>FX 記錄</h1>
 <h2 id="lockTitle">FX 記錄</h2>
 <p id="lockText"></p>
-<input id="pw1" type="password" autocomplete="current-password" placeholder="密碼">
-<input id="pw2" type="password" autocomplete="new-password" placeholder="再輸入一次密碼" class="hidden">
-<div id="lockErr" class="err"></div>
+<button class="btn hidden" id="bioBtn" type="button">使用 Face ID／Touch ID 解鎖</button>
+<div class="lock-divider hidden" id="lockDivider">或輸入密碼</div>
+<label class="f"><span id="pw1Label">密碼</span><input id="pw1" type="password" autocomplete="current-password"></label>
+<label class="f hidden" id="pw2Wrap"><span>再次輸入確認</span><input id="pw2" type="password" autocomplete="new-password"></label>
+<div id="lockErr" class="err" role="alert"></div>
 <button class="btn" id="lockBtn" type="button">開啟</button>
-<button class="btn ghost hidden" id="wipeBtn" type="button">忘記密碼，清除全部記錄重新開始</button>
+<button class="btn ghost hidden" id="wipeBtn" type="button">忘記密碼</button>
+<div id="forgotBox" class="hidden"><p style="margin-top:14px"><b>清除全部資料重來？</b><br><span class="bad">警告：本機所有記錄會立即刪除，無法挽回。</span>清除後須重新設定密碼；如你有先前匯出的備份，可再次匯入。已開啟的 Face ID／Touch ID 憑證會一併失效（系統內的該 passkey 不會自動刪除，可前往裝置設定的密碼／Passkey 內手動刪除）。</p>
+<button class="btn ghost" id="wipeConfirmBtn" type="button">確認清除全部資料</button>
+<button class="btn ghost" id="wipeCancelBtn" type="button">取消</button></div>
 </div>
 <div id="appView" class="hidden">
 <h1>FX 記錄<span>FX RECORD</span></h1>
@@ -142,6 +150,21 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <button class="btn ghost small" id="lockNowBtn" type="button">立即鎖定</button>
 </div>
 <p class="src">匯出檔案包含未加密記錄，請妥善保管。首頁「一鍵全備份」亦包含本頁加密資料。</p>
+<section class="card" id="security" aria-label="安全設定">
+<h3>安全設定</h3>
+<p class="note">記錄在本機以 App 密碼加密儲存，每次開啟 App 須輸入密碼，或使用已開啟的 Face ID／Touch ID 解鎖。密碼仍是主鑰及後備：如忘記密碼，將無法挽回本機記錄（只可清除後重新開始，或匯入先前的備份），請妥善記住密碼並定期匯出備份。</p>
+<h3 style="margin-top:16px">Face ID／Touch ID 解鎖</h3>
+<p class="note" id="bioStatus">未開啟。</p>
+<div class="row"><button class="btn" id="bioEnableBtn" type="button">開啟 Face ID／Touch ID 解鎖</button>
+<button class="btn ghost hidden" id="bioDisableBtn" type="button">關閉 Face ID／Touch ID 解鎖</button></div>
+<div id="bioPanel" class="hidden">
+<p class="note">輸入一次 App 密碼確認是你本人，其後裝置會要求你進行 Face ID／Touch ID 註冊（部分裝置須進行兩次）。密碼仍是主鑰及後備，不會以明文儲存；生物認證只會以 WebAuthn PRF 安全包裝同一把資料金鑰。如裝置不支援 PRF，系統會明確告知你並維持密碼解鎖，不會降低保安。</p>
+<label class="f"><span>App 密碼</span><input id="bioPw" type="password" autocomplete="current-password"></label>
+<div class="err" id="bioErr" role="alert"></div>
+<div class="row"><button class="btn" id="bioConfirmBtn" type="button">確認密碼並開啟</button>
+<button class="btn ghost" id="bioCancelBtn" type="button">取消</button></div></div>
+<p class="note">開啟時須輸入一次 App 密碼確認，其後鎖定畫面可使用 Face ID／Touch ID 解鎖；如取消或認證失敗，可隨時改為輸入密碼。生物認證憑證綁定你開啟時的網址，更換裝置或網址須在該處重新開啟。如裝置或瀏覽器不支援安全的 WebAuthn PRF 金鑰包裝，App 不會降低保安強行開啟，會維持密碼解鎖並明確告知你。</p>
+</section>
 <footer>免責聲明：本頁只供記錄及跟進參考，並不構成投資建議或買賣要約。匯率為公開參考價（Frankfurter／歐洲央行 ECB 每日參考匯率，人民幣為離岸 CNH），與銀行報價或有差異，並非銀行報價；到期接貨貨幣預判只按現價估算，一切以銀行確認書及到期定價為準。投資涉及風險，匯率可升可跌。</footer>
 </div>
 </div>
@@ -154,7 +177,7 @@ var REF_PAIRS=["AUD/USD","EUR/USD","GBP/USD","NZD/USD","USD/JPY","USD/CHF","USD/
 var CLPGD_TYPES=["歐式看好","歐式看淡","歐式區間"];
 var TYPES={plain:"Plain FX 直接買賣",clpd:"CLPD 外幣掛鉤存款",clpgd:"CLPGD 保本投資存款",switch:"定存貨幣活轉"};
 var KEY="fxRecordsEncV1";
-var records=[],rates=null,rateDate="",cnhProxy=false,ratesLoading=false,ratesFromCache=false,rateFetchedAt=null,filter="all",tileFilter="",editId=null,prefillChain=null,pwKey=null,saltB64=null;
+var records=[],rates=null,rateDate="",cnhProxy=false,ratesLoading=false,ratesFromCache=false,rateFetchedAt=null,filter="all",tileFilter="",editId=null,prefillChain=null,pwKey=null,saltB64=null,pwWrap=null,bioWrap=null;
 var groupChain=true,sortMode="maturity";try{groupChain=localStorage.getItem("fxGroupChain")!=="0";sortMode=localStorage.getItem("fxSortMode")||"maturity";if(sortMode==="latest")sortMode="tradeLatest";if(["maturity","chainActivity","tradeLatest","client","rm","amountDesc","plLossFirst"].indexOf(sortMode)<0)sortMode="maturity"}catch(e){}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -276,23 +299,178 @@ function b64(buf){var s="";new Uint8Array(buf).forEach(function(b){s+=String.fro
 function unb64(s){var bin=atob(s),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
 function derive(pw,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]).then(function(k){
   return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
+/* 金鑰包裝（同 ELI 記錄）：隨機資料金鑰 DEK 分別俾密碼 KEK 同
+   WebAuthn PRF KEK 包裝；舊 v1（密碼直接衍生）解鎖後自動遷移 v2。 */
+function deriveKek(pw,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]).then(function(k){
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["wrapKey","unwrapKey"])})}
+function genDek(){return crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"])}
+function wrapDek(kek,dek){var iv=crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.wrapKey("raw",dek,kek,{name:"AES-GCM",iv:iv}).then(function(buf){return{iv:b64(iv),data:b64(buf)}})}
+function unwrapDek(kek,w){return crypto.subtle.unwrapKey("raw",unb64(w.data),kek,{name:"AES-GCM",iv:unb64(w.iv)},{name:"AES-GCM",length:256},true,["encrypt","decrypt"])}
+function prfKek(out,salt){return crypto.subtle.importKey("raw",out,"HKDF",false,["deriveKey"]).then(function(k){
+  return crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:salt,info:new TextEncoder().encode("FX biometric wrap v1")},k,{name:"AES-GCM",length:256},false,["wrapKey","unwrapKey"])})}
+function b64url(buf){return b64(buf).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function unb64url(t){var x=String(t||"").replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";return unb64(x)}
+function decryptEnvWithPw(env,pw){
+  if(env.v===2&&env.wrap&&env.wrap.password)
+    return deriveKek(pw,unb64(env.salt)).then(function(kek){return unwrapDek(kek,env.wrap.password)})
+      .then(function(dek){return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(env.iv)},dek,unb64(env.ct))})
+      .then(function(pt){return new TextDecoder().decode(pt)});
+  return derive(pw,unb64(env.salt)).then(function(k){
+    return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(env.iv)},k,unb64(env.ct))})
+    .then(function(pt){return new TextDecoder().decode(pt)});
+}
 function save(){
   if(!pwKey)return Promise.resolve();
   var iv=crypto.getRandomValues(new Uint8Array(12));
   return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},pwKey,new TextEncoder().encode(JSON.stringify(records))).then(function(ct){
-    localStorage.setItem(KEY,JSON.stringify({v:1,salt:saltB64,iv:b64(iv),ct:b64(ct)}));
+    var env=pwWrap?{v:2,salt:saltB64,iterations:150000,wrap:{password:pwWrap},iv:b64(iv),ct:b64(ct)}
+                   :{v:1,salt:saltB64,iv:b64(iv),ct:b64(ct)};
+    if(pwWrap&&bioWrap)env.wrap.biometric=bioWrap;
+    localStorage.setItem(KEY,JSON.stringify(env));
   });
 }
 function unlock(pw){
   var raw=localStorage.getItem(KEY);
-  if(!raw){ /* 首次：設定密碼，空記錄 */
+  if(!raw){ /* 首次：設定密碼，生成 DEK 並以密碼包裝 */
     var salt=crypto.getRandomValues(new Uint8Array(16));saltB64=b64(salt);
-    return derive(pw,salt).then(function(k){pwKey=k;records=[];return save()});
+    return genDek().then(function(dek){pwKey=dek;records=[];
+      return deriveKek(pw,salt).then(function(kek){return wrapDek(kek,dek)})
+      .then(function(w){pwWrap=w;bioWrap=null;return save()})});
   }
   var o=JSON.parse(raw);saltB64=o.salt;
+  if(o.v===2&&o.wrap&&o.wrap.password){
+    return deriveKek(pw,unb64(o.salt)).then(function(kek){return unwrapDek(kek,o.wrap.password)})
+    .then(function(dek){return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv)},dek,unb64(o.ct))
+      .then(function(pt){pwKey=dek;pwWrap=o.wrap.password;bioWrap=o.wrap.biometric||null;
+        records=JSON.parse(new TextDecoder().decode(pt))||[]})});
+  }
+  /* 舊 v1：密碼解鎖後遷移至 DEK 包裝，驗證成功先取代，失敗回復舊版 */
   return derive(pw,unb64(o.salt)).then(function(k){
     return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv)},k,unb64(o.ct)).then(function(pt){
-      pwKey=k;records=JSON.parse(new TextDecoder().decode(pt))||[];
+      records=JSON.parse(new TextDecoder().decode(pt))||[];
+      var oldKey=k,oldSalt=saltB64;
+      var salt=crypto.getRandomValues(new Uint8Array(16));
+      return genDek().then(function(dek){
+        return deriveKek(pw,salt).then(function(kek){return wrapDek(kek,dek)}).then(function(w){
+          pwKey=dek;saltB64=b64(salt);pwWrap=w;bioWrap=null;
+          return save().then(function(){
+            return decryptEnvWithPw(JSON.parse(localStorage.getItem(KEY)),pw).then(function(txt){
+              if(JSON.parse(txt).length!==records.length)throw new Error("migrate verify");
+            });
+          });
+        });
+      }).catch(function(e){ /* 遷移失敗唔影響解鎖：回復 v1 */
+        pwKey=oldKey;saltB64=oldSalt;pwWrap=null;bioWrap=null;
+        try{localStorage.setItem(KEY,raw)}catch(e2){}
+      });
+    });
+  });
+}
+/* ---------- Face ID / Touch ID（WebAuthn PRF，同 ELI 記錄） ---------- */
+function prfUnsupported(forUnlock){var e=new Error("此裝置／瀏覽器不支援（或今次未有提供）WebAuthn PRF 安全金鑰包裝。為免降低保安，App 不會使用較弱方法"+(forUnlock?"解鎖；請輸入密碼解鎖，進入後可在「安全設定」再試開啟生物認證。":"開啟生物認證，亦沒有儲存任何密碼或金鑰明文；請維持使用密碼解鎖。"));e.isPrfUnsupported=true;return e}
+function bioErrText(e){
+  if(!e)return"未知錯誤，請輸入密碼解鎖。";
+  if(e.name==="NotAllowedError")return"生物認證已取消、逾時，或此頁面不允許使用生物認證。請輸入密碼解鎖，或再試一次。";
+  if(e.name==="InvalidStateError")return"此裝置已經有一張相同憑證。請先輸入密碼；如要重新開啟生物認證，可先在裝置設定的密碼／Passkey 內刪除舊憑證再試。";
+  if(e.name==="NotSupportedError")return"此裝置或瀏覽器不支援此種生物認證。請維持使用密碼解鎖。";
+  if(e.name==="SecurityError")return"此網址或嵌入環境不允許使用生物認證（憑證綁定網址）。請使用你平時開啟 App 的完整頁面／主畫面 App 再試，或輸入密碼解鎖。";
+  if(e.name==="AbortError")return"生物認證已取消。請輸入密碼解鎖，或再試一次。";
+  return e.message||"生物認證失敗。請輸入密碼解鎖，或再試一次。";
+}
+function webAuthnSupport(){
+  if(!window.isSecureContext)return Promise.resolve({ok:false,reason:"此頁面並非安全連線（HTTPS），瀏覽器不允許使用 Face ID／Touch ID。請以完整的 HTTPS 頁面開啟，密碼解鎖照常可用。"});
+  if(!window.PublicKeyCredential||!navigator.credentials||!navigator.credentials.create||!navigator.credentials.get)
+    return Promise.resolve({ok:false,reason:"此瀏覽器不支援 WebAuthn 生物認證。請維持使用密碼解鎖，或使用最新 Safari／Chrome 以完整頁面開啟。"});
+  var p=PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable():Promise.resolve(false);
+  return p.then(function(avail){
+    if(!avail)return{ok:false,reason:"此裝置找不到可用的 Face ID／Touch ID（或尚未設定）。請維持使用密碼解鎖。"};
+    if(PublicKeyCredential.getClientCapabilities)
+      return PublicKeyCredential.getClientCapabilities().then(function(caps){
+        if(caps&&caps.prf===false)return{ok:false,reason:"此裝置／瀏覽器不支援 WebAuthn PRF 安全金鑰包裝。為免降低保安，App 不會強行開啟生物認證，請維持使用密碼解鎖。"};
+        return{ok:true}}).catch(function(){return{ok:true}});
+    return{ok:true};
+  }).catch(function(){return{ok:false,reason:"未能檢查生物認證支援。請維持使用密碼解鎖。"}});
+}
+function updateBioUI(){
+  var st=$("bioStatus"),en=$("bioEnableBtn"),dis=$("bioDisableBtn");if(!st)return;
+  if(bioWrap){st.textContent="已開啟：鎖定畫面可使用 Face ID／Touch ID 解鎖，取消或失敗可改為輸入密碼。";
+    en.textContent="重新開啟／更換生物認證";dis.classList.remove("hidden");return}
+  dis.classList.add("hidden");en.textContent="開啟 Face ID／Touch ID 解鎖";
+  st.textContent="未開啟。正在檢查此裝置是否支援…";
+  webAuthnSupport().then(function(r){if(bioWrap)return;
+    st.textContent=r.ok?"未開啟。此裝置支援 Face ID／Touch ID，可以開啟；開啟時須輸入一次 App 密碼確認。":"未開啟。"+r.reason});
+}
+function enableBio(pw){
+  var err=$("bioErr");
+  return webAuthnSupport().then(function(sup){
+    if(!sup.ok)throw new Error(sup.reason);
+    var env=JSON.parse(localStorage.getItem(KEY)||"null");
+    if(!env||!pwWrap)throw new Error("找不到加密記錄，尚未開啟生物認證。");
+    return decryptEnvWithPw(env,pw).catch(function(){throw new Error("App 密碼不正確，尚未開啟生物認證。請重新輸入。")});
+  }).then(function(){
+    err.textContent="依照裝置提示完成 Face ID／Touch ID 註冊…";
+    var prfSalt=crypto.getRandomValues(new Uint8Array(32));
+    return navigator.credentials.create({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      rp:{name:"FX 記錄"},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"FX 記錄",displayName:"FX 記錄"},
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      timeout:120000,attestation:"none",
+      authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"preferred"},
+      extensions:{prf:{eval:{first:prfSalt}}}
+    }}).then(function(cred){
+      if(!cred)throw new Error("未能註冊生物認證憑證，尚未開啟。請維持使用密碼解鎖。");
+      var ext=cred.getClientExtensionResults?cred.getClientExtensionResults():{};
+      var out=ext.prf&&ext.prf.results?ext.prf.results.first:null;
+      var getOut=out?Promise.resolve(out):(ext.prf&&ext.prf.enabled===false?Promise.reject(prfUnsupported(false)):
+        (err.textContent="再完成一次 Face ID／Touch ID，確認安全金鑰…",
+         navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+          timeout:120000,userVerification:"required",
+          allowCredentials:[{type:"public-key",id:cred.rawId,transports:["internal"]}],
+          extensions:{prf:{eval:{first:prfSalt}}}}}).then(function(a){
+            var e2=a.getClientExtensionResults?a.getClientExtensionResults():{};
+            return e2.prf&&e2.prf.results?e2.prf.results.first:null})));
+      return getOut.then(function(prfOut){
+        if(!prfOut)throw prfUnsupported(false);
+        return prfKek(prfOut,prfSalt).then(function(kek){
+          return wrapDek(kek,pwKey).then(function(w){
+            var wrap={credentialId:b64url(cred.rawId),prfSalt:b64(prfSalt),createdAt:new Date().toISOString(),iv:w.iv,data:w.data};
+            return unwrapDek(kek,wrap).then(function(){ /* 寫入前驗證 */
+              var old=bioWrap,oldRaw=localStorage.getItem(KEY);bioWrap=wrap;
+              return save().then(function(){
+                return decryptEnvWithPw(JSON.parse(localStorage.getItem(KEY)),pw);
+              }).then(function(){updateBioUI()}).catch(function(e){
+                bioWrap=old;try{localStorage.setItem(KEY,oldRaw)}catch(e2){}throw e});
+            });
+          });
+        });
+      });
+    });
+  });
+}
+function bioUnlock(){
+  var env=null;try{env=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  var wrap=env&&env.wrap?env.wrap.biometric:null;
+  if(!wrap)return Promise.reject(new Error("尚未開啟生物認證，請輸入密碼解鎖。"));
+  return webAuthnSupport().then(function(sup){
+    if(!sup.ok)throw new Error(sup.reason+" 請輸入密碼解鎖。");
+    var prfSalt=unb64(wrap.prfSalt);
+    return navigator.credentials.get({publicKey:{
+      challenge:crypto.getRandomValues(new Uint8Array(32)),
+      timeout:120000,userVerification:"required",
+      allowCredentials:[{type:"public-key",id:unb64url(wrap.credentialId),transports:["internal"]}],
+      extensions:{prf:{eval:{first:prfSalt}}}
+    }}).then(function(a){
+      var ext=a.getClientExtensionResults?a.getClientExtensionResults():{};
+      var out=ext.prf&&ext.prf.results?ext.prf.results.first:null;
+      if(!out)throw prfUnsupported(true);
+      return prfKek(out,prfSalt).then(function(kek){return unwrapDek(kek,wrap)});
+    }).then(function(dek){
+      return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(env.iv)},dek,unb64(env.ct)).then(function(pt){
+        pwKey=dek;saltB64=env.salt;pwWrap=env.wrap.password;bioWrap=wrap;
+        records=JSON.parse(new TextDecoder().decode(pt))||[];
+      });
     });
   });
 }
@@ -803,31 +981,64 @@ $("importFile").onchange=function(){
 };
 $("lockNowBtn").onclick=function(){location.reload()};
 /* ---------- 鎖定畫面 ---------- */
+function enterApp(){
+  $("lockView").classList.add("hidden");$("appView").classList.remove("hidden");
+  $("secBtn").classList.remove("hidden");updateBioUI();render();loadRates();
+}
 function showLock(){
-  var exists=!!localStorage.getItem(KEY);
+  var raw=localStorage.getItem(KEY),exists=!!raw,hasBio=false;
+  try{var env=JSON.parse(raw||"null");hasBio=!!(env&&env.wrap&&env.wrap.biometric)}catch(e){}
   $("lockView").classList.remove("hidden");$("appView").classList.add("hidden");
-  $("lockTitle").textContent=exists?"FX 記錄已鎖定":"設定 FX 記錄密碼";
-  $("lockText").textContent=exists?"請輸入密碼開啟記錄。記錄只存於此裝置並已加密。":"首次使用，請設定密碼。記錄會以此密碼加密存於此裝置；忘記密碼將無法復原記錄，請先做好備份習慣。";
-  $("pw2").classList.toggle("hidden",exists);
+  $("lockTitle").textContent=!exists?"設定 App 密碼":(hasBio?"解鎖 FX 記錄":"請輸入密碼");
+  $("lockText").textContent=!exists?"第一次使用，請設定 App 密碼。記錄會加密儲存於本機，其後每次開啟 App 均須輸入密碼。如忘記密碼，將無法挽回本機記錄（無法重設，只可清除全部資料重新開始，或匯入先前的備份）。請妥善記住密碼，並定期匯出備份。進入 App 後，按主界面頂部的「安全設定」按鈕即可開啟 Face ID／Touch ID 解鎖，密碼仍是主鑰及後備。"
+    :(hasBio?"記錄已加密儲存於本機。可使用 Face ID／Touch ID 解鎖，或輸入密碼。"
+            :"記錄已加密儲存於本機，輸入正確密碼後才可開啟。進入 App 後，按主界面頂部的「安全設定」按鈕即可開啟 Face ID／Touch ID 解鎖。");
+  $("pw1Label").textContent=exists?"密碼":"密碼（至少 6 位，建議使用較長密碼，切勿只使用生日等容易猜測的數字）";
+  $("pw1").autocomplete=exists?"current-password":"new-password";
+  $("pw2Wrap").classList.toggle("hidden",exists);
   $("wipeBtn").classList.toggle("hidden",!exists);
-  $("lockBtn").textContent=exists?"開啟":"設定密碼並開始";
-  function lockSubmit(){ $("lockBtn").click(); }
-  ["pw1","pw2"].forEach(function(id){ $(id).onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); lockSubmit(); } }; });
+  $("forgotBox").classList.add("hidden");
+  $("bioBtn").classList.toggle("hidden",!hasBio);
+  $("lockDivider").classList.toggle("hidden",!hasBio);
+  $("lockBtn").textContent=exists?"使用密碼解鎖進入":"設定密碼並進入";
+  $("lockBtn").className=hasBio?"btn ghost":"btn";
+  ["pw1","pw2"].forEach(function(id){ $(id).onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); $("lockBtn").click(); } }; });
+  $("bioBtn").onclick=function(){
+    $("bioBtn").disabled=true;$("lockErr").textContent="正在等候 Face ID／Touch ID 認證…";
+    bioUnlock().then(enterApp).catch(function(e){
+      $("bioBtn").disabled=false;$("lockErr").textContent=bioErrText(e);$("pw1").focus();});
+  };
   $("lockBtn").onclick=function(){
     var pw=$("pw1").value;
-    if(pw.length<4){$("lockErr").textContent="密碼最少 4 個字元。";return}
-    if(!exists&&pw!==$("pw2").value){$("lockErr").textContent="兩次輸入的密碼不一致。";return}
-    $("lockErr").textContent="處理中…";
-    unlock(pw).then(function(){
-      $("lockView").classList.add("hidden");$("appView").classList.remove("hidden");
-      render();loadRates();
-    }).catch(function(){$("lockErr").textContent="密碼不正確，請再試。"});
+    if(!exists&&pw.length<6){$("lockErr").textContent="密碼至少須為 6 位。";return}
+    if(exists&&!pw){$("lockErr").textContent="請輸入密碼。";return}
+    if(!exists&&pw!==$("pw2").value){$("lockErr").textContent="兩次輸入的密碼不一致，請重新輸入。";return}
+    $("lockErr").textContent=exists?"正在解密，請稍候…":"正在加密記錄，請稍候…";
+    unlock(pw).then(enterApp).catch(function(){$("lockErr").textContent="密碼不正確，請再試。";$("pw1").value="";$("pw1").focus()});
   };
-  $("wipeBtn").onclick=function(){
-    if(confirm("確定清除全部 FX 記錄重新開始？此操作無法復原。")){
-      localStorage.removeItem(KEY);location.reload();}
-  };
+  $("wipeBtn").onclick=function(){$("forgotBox").classList.remove("hidden")};
+  $("wipeCancelBtn").onclick=function(){$("forgotBox").classList.add("hidden")};
+  $("wipeConfirmBtn").onclick=function(){localStorage.removeItem(KEY);location.reload()};
+  if(!hasBio)setTimeout(function(){try{$("pw1").focus()}catch(e){}},60);
 }
+$("secBtn").onclick=function(){var el=$("security");if(el)el.scrollIntoView({behavior:"smooth"});updateBioUI()};
+$("bioEnableBtn").onclick=function(){$("bioPanel").classList.remove("hidden");$("bioErr").textContent="";setTimeout(function(){try{$("bioPw").focus()}catch(e){}},60)};
+$("bioCancelBtn").onclick=function(){$("bioPanel").classList.add("hidden");$("bioPw").value=""};
+$("bioPw").onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();$("bioConfirmBtn").click()}};
+$("bioConfirmBtn").onclick=function(){
+  var pw=$("bioPw").value;
+  if(!pw){$("bioErr").textContent="請輸入 App 密碼確認。";return}
+  $("bioErr").textContent="正在檢查裝置支援…";$("bioConfirmBtn").disabled=true;
+  enableBio(pw).then(function(){
+    $("bioConfirmBtn").disabled=false;$("bioPw").value="";$("bioPanel").classList.add("hidden");
+    alert("Face ID／Touch ID 解鎖已開啟。下次鎖定時按「使用 Face ID／Touch ID 解鎖」即可；密碼仍是後備，請妥善記住。");
+  }).catch(function(e){$("bioConfirmBtn").disabled=false;$("bioErr").textContent=bioErrText(e)});
+};
+$("bioDisableBtn").onclick=function(){
+  if(!confirm("關閉 Face ID／Touch ID 解鎖？關閉後鎖定畫面只可使用密碼解鎖，記錄及密碼不受影響，其後可再次開啟。裝置系統內的該 passkey 不會自動刪除，可前往裝置設定的密碼／Passkey 內手動刪除。"))return;
+  var old=bioWrap,oldRaw=localStorage.getItem(KEY);bioWrap=null;
+  save().then(updateBioUI).catch(function(){bioWrap=old;try{localStorage.setItem(KEY,oldRaw)}catch(e){}alert("關閉失敗，生物認證維持開啟。請再試一次。")});
+};
 showLock();loadRates();
 </script>
 <script>(function(){var TH=[["system","跟隨系統"],["eva","初號機（期間限定）"],["holiday","節日限定（自動）"],["navy","深藍金"],["grey","深灰"],["black","純黑"],["light","淺色"]];var KEY="eli-fenxiang-theme-v1";
