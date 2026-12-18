@@ -310,7 +310,7 @@ function cardHtml(r){
   }else if(r.type==="clpgd"){
     var d2=daysTo(r.maturity);alert=d2!=null&&d2<=7;
     body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
-    body+=kv("參考貨幣對",esc(r.refPair||"—")+(r.refRate!=null?" @ "+rateFmt(r.refRate):""));
+    body+=kv("類型",esc(r.clpgdType||"—"))+kv("參考貨幣對",esc(r.refPair||"—")+(r.refRate!=null?" @ "+rateFmt(r.refRate):""));
     body+=kv("高息（年）",r.high!=null?fmt(r.high)+"%":"—")+kv("低息（年）",r.low!=null?fmt(r.low)+"%":"—");
     body+=kv("到期保本貨幣",esc(r.dep)+"（100% 保本）")+kv("交易日期／起息日",esc(r.start||"—"))+kv("到期日",maturityText(r));
   }else{
@@ -395,6 +395,7 @@ function showForm(r){
       x+=field("存款貨幣",'<select name="dep">'+curOpts(r&&r.dep||"AUD")+"</select>");
       x+=field("掛鈎貨幣",'<select name="link">'+curOpts(r&&r.link||"USD")+"</select>");
       x+=field("存款額",inp("amount",r&&r.amount,"number","any"));
+      x+=field("類型",'<select name="clpgdType">'+CLPGD_TYPES.map(function(t){return '<option'+(r&&r.clpgdType===t?" selected":"")+">"+t+"</option>"}).join("")+"</select>");
       x+=field("參考貨幣對",'<select name="refPair">'+REF_PAIRS.map(function(p){return '<option'+(r&&r.refPair===p?" selected":"")+">"+p+"</option>"}).join("")+"</select>");
       x+=field("參考匯率（可選）",inp("refRate",r&&r.refRate,"number","any"));
       x+=field("高息 %（年）",inp("high",r&&r.high,"number","any"));
