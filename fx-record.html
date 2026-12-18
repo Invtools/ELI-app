@@ -155,14 +155,14 @@ function fmt(n,d){if(n==null||!isFinite(n))return"—";return Number(n).toLocale
 function rateFmt(n){if(n==null||!isFinite(n))return"—";return n>=100?fmt(n,2):n>=10?fmt(n,3):fmt(n,4)}
 function pct(n){if(n==null||!isFinite(n))return"—";return (n>=0?"+":"")+n.toFixed(2)+"%"}
 function today0(){var d=new Date();d.setHours(0,0,0,0);return d}
-function daysTo(ds){if(!ds)return null;var d=new Date(ds+"T00:00:00");if(isNaN(d))return null;return Math.round((d-today0())/86400000)} function obsPassed(r){var d=daysTo(r.obsDate||r.maturity);return d!=null&&d<0} function obsPassedHtml(r){return (!r.actual&&obsPassed(r)&&!r.fixingEst)?kv("結算狀態",'<span class="hl">已過觀察日・待輸入實際結算</span>'):""}
+function daysTo(ds){if(!ds)return null;var d=new Date(ds+"T00:00:00");if(isNaN(d))return null;return Math.round((d-today0())/86400000)} function obsPassed(r){var d=daysTo(r.obsDate||r.maturity);return d!=null&&d<0} function obsPassedHtml(r){if(r.actual||!obsPassed(r)||r.fixingEst)return "";return kv("結算狀態",fixingFailed[r.id]?'<span class="hl">已過觀察日・待輸入實際結算</span>':'<span class="hl">定價估算載入中…</span>')}
 /* 過觀察日：自動拎觀察日歷史參考價估算定價結果（非銀行定價），cache 入記錄 fixingEst */
-var fixingTried={};
+var fixingTried={},fixingFailed={};
 function pairFromRates(rm,a,b){if(!rm||a===b)return null;var base=PRIO[a]<PRIO[b]?a:b,quote=base===a?b:a;if(!rm[base]||!rm[quote])return null;return{pair:base+"/"+quote,base:base,quote:quote,rate:rm[quote]/rm[base]}}
 function fixingPairCcys(r){if(r.type==="clpd")return[r.dep,r.link];if(r.type==="clpgd"&&r.refPair)return r.refPair.split("/");return null}
 function fetchFixing(r){
   var obs=r.obsDate||r.maturity,ccys=fixingPairCcys(r);
-  if(!obs||!ccys||fixingTried[r.id])return;fixingTried[r.id]=true;
+  if(fixingTried[r.id])return;fixingTried[r.id]=true;if(!obs||!ccys){fixingFailed[r.id]=true;return}fixingFailed[r.id]=false;
   var needCnh=ccys.indexOf("CNH")>=0;
   fetch("https://api.frankfurter.dev/v1/"+obs+"?base=USD&symbols=EUR,JPY,GBP,AUD,NZD,CAD,CHF,CNY,HKD")
   .then(function(x){if(!x.ok)throw new Error("HTTP "+x.status);return x.json()})
@@ -181,9 +181,9 @@ function fetchFixing(r){
       }).catch(function(){done()});
     }
     done();
-  }).catch(function(){/* 失敗保留待輸入實際結算 */});
+  }).catch(function(){fixingFailed[r.id]=true;render()});
 }
-function ensureFixings(){records.forEach(function(r){if((r.type==="clpd"||r.type==="clpgd")&&!r.actual&&obsPassed(r)&&!r.fixingEst)fetchFixing(r)})}
+function ensureFixings(){records.forEach(function(r){if((r.type==="clpd"||r.type==="clpgd")&&!r.actual&&obsPassed(r)){if(r.fixingEst&&r.fixingEst.obsDate!==(r.obsDate||r.maturity)){r.fixingEst=null;delete fixingTried[r.id]}if(!r.fixingEst)fetchFixing(r)}})}
 function fixingEstHtml(r){
   if(r.actual||!obsPassed(r)||!r.fixingEst)return "";
   var f=r.fixingEst,h=kv("觀察日參考價（"+f.pair+"）",'<span class="hl">'+rateFmt(f.rate)+"</span>（"+esc(f.rateDate)+" "+esc(f.src)+"）");
