@@ -124,7 +124,7 @@ table.p .sub{display:block;font-weight:700;margin-top:1px}
 <body>
 <div class="wrap">
 <h1>央行利率<span>POLICY RATES</span></h1>
-<p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期已四捨五入至最接近的 0.25 厘。下一行是加息或減息機會：掉期隱含利率與現在政策利率的差距，除以 0.25 厘。例如高 0.15 厘，加息機會約 60%。美元用區間中間值。機會不足 5% 視作不變。沒有短端報價就留空。</p>
+<p class="note">十種主流貨幣：現在利率、下次議息預期、今年底預期。預期已四捨五入至最接近的 0.25 厘。下一行是加息或減息機率：掉期隱含利率與現在政策利率的差距，除以 0.25 厘。例如高 0.15 厘，加息機率約 60%。美元用區間中間值。機率不足 5% 視作不變。沒有短端報價就留空。</p>
 <div class="chart">
 <h2>主流貨幣</h2>
 <div id="chart"></div>
@@ -360,7 +360,7 @@ function cellRate(v, base, policy){
     var pct=Math.round(Math.abs(p)*100);
     if(pct>100) pct=100;
     if(pct>=5){
-      delta=(p>0?"加息 ":"減息 ")+pct+"%";
+      delta=(p>0?"加息機率 ":"減息機率 ")+pct+"%";
       dcls=p>0?" up":" dn";
     }
     var d=Math.round((show-base)*1000)/1000;
