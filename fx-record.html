@@ -474,7 +474,7 @@ function showForm(r){
   editId=(r&&r.id&&!r._prefill)?r.id:null;
   var t=r?r.type:(filter!=="all"?filter:"plain");
   var h='<form class="card" id="recForm"><h3>'+(editId?"修改記錄":"新增記錄")+'</h3><div class="grid">';
-  h+=field("產品類別",'<select name="type" id="fType">'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(k===t?" selected":"")+">"+TYPES[k]+"</option>"}).join("")+"</select>");
+  h+=field("產品類別（承接可改其他產品）",'<select name="type" id="fType">'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(k===t?" selected":"")+">"+TYPES[k]+"</option>"}).join("")+"</select>");
   h+=field("客戶名稱",inp("client",r&&r.client));
   h+=field("負責 RM（可選）",inp("rm",r&&r.rm));
 
@@ -569,9 +569,16 @@ $("list").onclick=function(e){
   if(roll){var src=records.filter(function(x){return x.id===roll.dataset.roll})[0];
     if(src){var p=JSON.parse(JSON.stringify(src));p._prefill=true;p._chainFrom=src.id;delete p.id;p.followed=false;
       var val=legValue(src);
-      if(src.type==="plain"){p.sell=src.buy;p.buy=src.sell;if(val)p.amount=Math.round(val.amount*100)/100;p.dealt=null;p.target=null;p.stop=null;p.tradeDate=new Date().toISOString().slice(0,10)}
-      else if(src.type==="switch"){p.from=src.to;p.to=src.from;if(val)p.amount=Math.round(val.amount*100)/100;p.agreed=null;p.switchDate=new Date().toISOString().slice(0,10)}
-      else{if(val){p.dep=val.ccy;p.amount=Math.round(val.amount*100)/100}p.start=new Date().toISOString().slice(0,10);p.maturity=null;p.obsDate=null}
+      var recv=val?val.ccy:(src.buy||src.to||src.dep);
+      if(val)p.amount=Math.round(val.amount*100)/100;
+      /* 跨產品承接：預填各產品欄位，RM 可自由改產品類別 */
+      p.sell=recv;p.buy=src.type==="plain"?src.sell:"HKD";if(p.buy===p.sell)p.buy="USD";
+      p.from=recv;p.to=src.type==="switch"?src.from:"USD";if(p.to===p.from)p.to="HKD";
+      p.dep=recv;p.link=recv==="USD"?"AUD":"USD";
+      p.dealt=null;p.target=null;p.stop=null;p.agreed=null;p.strike=null;
+      p.tradeDate=new Date().toISOString().slice(0,10);
+      p.switchDate=new Date().toISOString().slice(0,10);
+      p.start=new Date().toISOString().slice(0,10);p.maturity=null;p.obsDate=null;
       showForm(p);return}}
   if(ed){showForm(records.filter(function(r){return r.id===ed.dataset.edit})[0])}
   if(del){var r=records.filter(function(x){return x.id===del.dataset.del})[0];
