@@ -119,7 +119,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <p class="src" id="rateSrc">正在載入匯率…</p>
 <div class="tabs" id="tabs"></div>
 <div class="row">
-<input class="search" id="search" type="search" placeholder="搜尋客戶名稱">
+<input class="search" id="search" type="search" placeholder="搜尋客戶名稱或 RM">
 <button class="btn" id="addBtn" type="button">＋ 新增記錄</button>
 </div>
 <div id="formBox"></div>
@@ -159,6 +159,12 @@ function pairRate(a,b){
 }
 /* 距離%：現價相對參考價 */
 function dist(spot,ref){if(!spot||!ref)return null;return (spot/ref-1)*100}
+/* Plain FX：賣出額（原貨幣）按成交價換算買入額。配對 base/quote，成交價為每1 base 兌 quote */
+function plainBuyAmount(r){
+  if(r.amount==null||!r.dealt||!r.buy||!r.sell||r.buy===r.sell)return null;
+  var base=PRIO[r.buy]<PRIO[r.sell]?r.buy:r.sell;
+  return r.sell===base?r.amount*r.dealt:r.amount/r.dealt;
+}
 /* Plain FX 是否到目標：買入貨幣升至目標（以配對方向計，目標價同成交價同方向輸入） */
 function plainStatus(r){
   var p=pairRate(r.buy,r.sell);if(!p)return{spot:null,at:false,near:false};
@@ -277,8 +283,9 @@ function cardHtml(r){
   var alert=false,body="";
   if(r.type==="plain"){
     var s=plainStatus(r);alert=s.at||s.near;
-    body+=kv("買入／沽出",esc(r.buy)+" ／ "+esc(r.sell))+kv("金額",esc(r.buy)+" "+fmt(r.amount));
-    body+=kv("成交價",rateFmt(r.dealt))+kv("目標價",r.target?rateFmt(r.target):"—")+(r.stop?kv("止蝕位",rateFmt(r.stop)):"");
+    var buyAmt=plainBuyAmount(r);
+    body+=kv("賣出（原貨幣）",esc(r.sell)+" "+fmt(r.amount))+kv("買入（按成交價）",esc(r.buy)+" "+fmt(buyAmt));
+    body+=kv("成交價",rateFmt(r.dealt))+(r.target?kv("目標價",rateFmt(r.target)):"")+(r.stop?kv("止蝕位",rateFmt(r.stop)):"");
     if(s.spot){body+=kv("現價（"+s.spot.pair+"）",'<span class="hl">'+rateFmt(s.spot.rate)+"</span>");
       body+=kv("距成交價",pct(dist(s.spot.rate,r.dealt)));
       if(r.target)body+=kv("距目標價",'<span class="'+(alert?"bad":"")+'">'+pct(dist(s.spot.rate,r.target))+(s.at?" 已到目標價":s.near?" 接近目標價":"")+"</span>");
@@ -317,6 +324,7 @@ function cardHtml(r){
     if(latestSwitch[r.id])body+=kv("狀態",'<span class="hl">最終生效</span>（以最後議定貨幣／匯率為準）');
     else body+=kv("狀態","已被其後活轉取代");
   }
+  if(r.rm)body+=kv("負責 RM",esc(r.rm));
   if(r.note)body+=kv("備註",esc(r.note));
   return '<div class="card'+(alert&&!r.followed?" alert":"")+'"><h3><span>'+esc(r.client||"（未填客戶）")+'</span><span class="tag">'+esc(TYPES[r.type])+'</span></h3>'
     +'<div class="kv">'+body+'</div><div class="acts">'
@@ -342,7 +350,7 @@ function render(){
   Object.keys(swGroups).forEach(function(k){latestSwitch[swGroups[k].id]=true});
   var q=($("search").value||"").trim().toLowerCase();
   var list=records.filter(function(r){
-    return (filter==="all"||r.type===filter)&&inTile(r)&&(!q||(r.client||"").toLowerCase().indexOf(q)>=0);
+    return (filter==="all"||r.type===filter)&&inTile(r)&&(!q||(r.client||"").toLowerCase().indexOf(q)>=0||(r.rm||"").toLowerCase().indexOf(q)>=0);
   }).sort(function(a,b){
     var da=a.maturity?daysTo(a.maturity):9999,db=b.maturity?daysTo(b.maturity):9999;return da-db;
   });
@@ -358,6 +366,7 @@ function showForm(r){
   var h='<form class="card" id="recForm"><h3>'+(r?"修改記錄":"新增記錄")+'</h3><div class="grid">';
   h+=field("產品類別",'<select name="type" id="fType">'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(k===t?" selected":"")+">"+TYPES[k]+"</option>"}).join("")+"</select>");
   h+=field("客戶名稱",inp("client",r&&r.client));
+  h+=field("負責 RM",inp("rm",r&&r.rm));
   h+='<div id="typeFields" style="display:contents"></div>';
   h+=field("備註",inp("note",r&&r.note));
   h+='</div><div class="err" id="formErr"></div><div class="acts" style="display:flex;gap:8px;margin-top:14px">'
@@ -368,9 +377,9 @@ function showForm(r){
     if(tt==="plain"){
       x+=field("買入貨幣",'<select name="buy">'+curOpts(r&&r.buy||"AUD")+"</select>");
       x+=field("沽出貨幣",'<select name="sell">'+curOpts(r&&r.sell||"HKD")+"</select>");
-      x+=field("買入額",inp("amount",r&&r.amount,"number","any"));
+      x+=field("賣出額（原貨幣）",inp("amount",r&&r.amount,"number","any"));
       x+=field("成交價（市場慣例配對）",inp("dealt",r&&r.dealt,"number","any"));
-      x+=field("目標價（同方向）",inp("target",r&&r.target,"number","any"));
+      x+=field("目標價（可選，同方向）",inp("target",r&&r.target,"number","any"));
       x+=field("止蝕位（可選）",inp("stop",r&&r.stop,"number","any"));
       x+=field("交易日期",inp("tradeDate",r&&r.tradeDate||new Date().toISOString().slice(0,10),"date"));
     }else if(tt==="clpd"){
@@ -406,7 +415,7 @@ function showForm(r){
   $("recForm").onsubmit=function(e){
     e.preventDefault();
     var fd=new FormData(e.target),o={id:editId||("fx"+Date.now()+Math.floor(Math.random()*9999)),followed:r?!!r.followed:false};
-    ["type","client","note","buy","sell","dep","link","from","to","underlying","tradeDate","start","maturity","clpgdType","refPair","switchDate"].forEach(function(k){var v=fd.get(k);if(v!=null&&v!=="")o[k]=v});
+    ["type","client","rm","note","buy","sell","dep","link","from","to","underlying","tradeDate","start","maturity","clpgdType","refPair","switchDate"].forEach(function(k){var v=fd.get(k);if(v!=null&&v!=="")o[k]=v});
     ["amount","dealt","target","stop","strike","coupon","high","low","agreed"].forEach(function(k){var v=parseFloat(fd.get(k));if(isFinite(v))o[k]=v});
     if(!o.client){$("formErr").textContent="請填寫客戶名稱。";return}
     if(o.type!=="plain"&&!o.maturity){$("formErr").textContent="請填寫到期日。";return}
