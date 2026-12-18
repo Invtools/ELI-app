@@ -370,11 +370,7 @@ function cellRate(v, base, policy){
   return '<td class="'+cls+'">'+show.toFixed(2)+'%<span class="bp'+dcls+'">'+delta+"</span></td>";
 }
 function renderChart(){
-  var by={};
-  BANKS.forEach(function(b){ by[b.ccy]=b; });
-  var body=SHOW.map(function(c){
-    var b=by[c];
-    if(!b) return "";
+  var body=BANKS.slice().sort(byDate).map(function(b){
     var slot=b.noMeet?null:nextSlot(b);
     var when=b.noMeet?"無獨立議息":(slot?fmtDate(slot.at):"已公布");
     var cells;
