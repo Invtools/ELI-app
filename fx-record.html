@@ -127,7 +127,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <div class="tabs" id="tabs"></div>
 <div class="row">
 <input class="search" id="search" type="search" placeholder="搜尋客戶名稱或 RM">
-<select class="sortsel" id="sortSel" aria-label="排序"><option value="maturity">到期日最近</option><option value="latest">最新交易</option><option value="client">客戶名稱</option></select>
+<select class="sortsel" id="sortSel" aria-label="排序"><option value="maturity">到期日最近</option><option value="chainActivity">資金鏈最新活動</option><option value="tradeLatest">交易日期最新</option><option value="client">客戶名</option><option value="rm">RM名</option><option value="amountDesc">金額大至細</option><option value="plLossFirst">資金鏈盈虧（輸先）</option></select>
 <button class="btn ghost" id="groupBtn" type="button">取消資金鏈分組</button>
 <button class="btn" id="addBtn" type="button">＋ 新增記錄</button>
 </div>
@@ -153,7 +153,7 @@ var CLPGD_TYPES=["歐式看好","歐式看淡","歐式區間"];
 var TYPES={plain:"Plain FX 直接買賣",clpd:"CLPD 外幣掛鉤存款",clpgd:"CLPGD 保本投資存款",switch:"定存貨幣活轉"};
 var KEY="fxRecordsEncV1";
 var records=[],rates=null,rateDate="",cnhProxy=false,filter="all",tileFilter="",editId=null,prefillChain=null,pwKey=null,saltB64=null;
-var groupChain=true,sortMode="maturity";try{groupChain=localStorage.getItem("fxGroupChain")!=="0";sortMode=localStorage.getItem("fxSortMode")||"maturity";if(["maturity","latest","client"].indexOf(sortMode)<0)sortMode="maturity"}catch(e){}
+var groupChain=true,sortMode="maturity";try{groupChain=localStorage.getItem("fxGroupChain")!=="0";sortMode=localStorage.getItem("fxSortMode")||"maturity";if(sortMode==="latest")sortMode="tradeLatest";if(["maturity","chainActivity","tradeLatest","client","rm","amountDesc","plLossFirst"].indexOf(sortMode)<0)sortMode="maturity"}catch(e){}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function fmt(n,d){if(n==null||!isFinite(n))return"—";return Number(n).toLocaleString("en-US",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}
@@ -507,10 +507,15 @@ function cardHtml(r){
 }
 
 function activityDate(r){var legs=chainOf(r);return legDate(legs[legs.length-1])||legDate(r)||""}
+function amountHkd(r){var init=legInitial(r);if(!init||init.amount==null)return null;var v=convertAmt(init.amount,init.ccy,"HKD");return v==null?init.amount:v}
 function sortRecords(list,mode){
   return list.slice().sort(function(a,b){
     if(mode==="client"){var c=String(a.client||"").localeCompare(String(b.client||""),"zh-Hant");if(c)return c;return String(activityDate(b)).localeCompare(String(activityDate(a)))}
-    if(mode==="latest"){var d=String(activityDate(b)).localeCompare(String(activityDate(a)));if(d)return d;return String(b.id).localeCompare(String(a.id))}
+    if(mode==="rm"){var c2=String(a.rm||"￿").localeCompare(String(b.rm||"￿"),"zh-Hant");if(c2)return c2;var c3=String(a.client||"").localeCompare(String(b.client||""),"zh-Hant");if(c3)return c3;return String(activityDate(b)).localeCompare(String(activityDate(a)))}
+    if(mode==="chainActivity"){var d=String(activityDate(b)).localeCompare(String(activityDate(a)));if(d)return d;return String(b.id).localeCompare(String(a.id))}
+    if(mode==="tradeLatest"){var d2=String(legDate(b)).localeCompare(String(legDate(a)));if(d2)return d2;return String(b.id).localeCompare(String(a.id))}
+    if(mode==="amountDesc"){var va=amountHkd(a),vb=amountHkd(b);if(va==null&&vb==null)return 0;if(va==null)return 1;if(vb==null)return -1;return vb-va}
+    if(mode==="plLossFirst"){var pa=chainPL(a),pb=chainPL(b);var xa=(pa&&!pa.unknown)?pa.pct:null,xb=(pb&&!pb.unknown)?pb.pct:null;if(xa==null&&xb==null)return String(activityDate(b)).localeCompare(String(activityDate(a)));if(xa==null)return 1;if(xb==null)return -1;return xa-xb}
     var da=a.maturity?daysTo(a.maturity):null,db=b.maturity?daysTo(b.maturity):null;
     if(da==null&&db==null)return String(activityDate(b)).localeCompare(String(activityDate(a)));
     if(da==null)return 1;if(db==null)return -1;
