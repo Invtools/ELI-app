@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b1522">
+<link rel="icon" type="image/png" href="image.png">
+<title>FX 記錄 · Invtools</title>
+<script>
+function __holId(){
+  var L={2025:["01-29","05-31","10-06"],2026:["02-17","06-19","09-25"],2027:["02-06","06-09","09-15"],2028:["01-26","05-28","10-03"],2029:["02-13","06-16","09-22"],2030:["02-03","06-05","09-12"]};
+  var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),list=[];
+  for(var y=now.getFullYear()-1;y<=now.getFullYear()+1;y++){
+    var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),em=Math.floor((h+l-7*m+114)/31),ed=((h+l-7*m+114)%31)+1;
+    list.push(["newyear",y,1,1],["valentine",y,2,14],["easter",y,em,ed],["halloween",y,10,31],["christmas",y,12,25]);
+    if(L[y]){var ids=["cny","dragonboat","midautumn"];for(var j=0;j<3;j++){var pp=L[y][j].split("-");list.push([ids[j],y,Number(pp[0]),Number(pp[1])]);}}
+  }
+  var best=null,next=null;
+  list.forEach(function(x){var diff=Math.round((new Date(x[1],x[2]-1,x[3])-today)/86400000);
+    if(diff<=14&&diff>=-3){if(!best||Math.abs(diff)<Math.abs(best[1]))best=[x[0],diff];}
+    else if(diff>0&&(!next||diff<next[1]))next=[x[0],diff];});
+  return (best||next||["christmas"])[0];
+}
+try{
+  var __t=localStorage.getItem("eli-fenxiang-theme-v1");
+  if(__t==="green"||__t==="burgundy")__t="navy";
+  if(__t==="holiday")__t="hol-"+__holId();
+  if(__t&&__t!=="system")document.documentElement.setAttribute("data-theme",__t);
+}catch(e){}
+</script>
+<style>
+:root{--bg:#0b1522;--surface:#152238;--surface2:#1b2c47;--text:#eef2f7;--dim:#93a3b8;--border:#263650;--gold:#d9b45c;--gold-ink:#d9b45c;--on-gold:#10243e}
+@media (prefers-color-scheme: light){:root{--bg:#f4f6f9;--surface:#ffffff;--surface2:#eef2f7;--text:#16283f;--dim:#5b6b7f;--border:#dde3ec;--gold:#b98a2f;--gold-ink:#8a6414;--on-gold:#10243e}}
+[data-theme="navy"]{--bg:#0b1522;--surface:#152238;--surface2:#1b2c47;--text:#eef2f7;--dim:#93a3b8;--border:#263650;--gold:#d9b45c;--gold-ink:#d9b45c;--on-gold:#10243e}
+[data-theme="grey"]{--bg:#17181a;--surface:#222428;--surface2:#2c2f34;--text:#f2f3f5;--dim:#a7adb8;--border:#3a3e45;--gold:#c9a86a;--gold-ink:#dcc08a;--on-gold:#1a1408}
+[data-theme="black"]{--bg:#000;--surface:#0d0d0f;--surface2:#17171a;--text:#f5f5f7;--dim:#a1a1aa;--border:#2c2c30;--gold:#d9b45c;--gold-ink:#e3c878;--on-gold:#141003}
+[data-theme="light"]{--bg:#f4f6f9;--surface:#fff;--surface2:#eef2f7;--text:#16283f;--dim:#5b6b7f;--border:#dde3ec;--gold:#b98a2f;--gold-ink:#8a6414;--on-gold:#10243e}
+[data-theme="eva"]{--bg:#1a0b2e;--surface:#2b1650;--surface2:#3a1f68;--text:#f5f0ff;--dim:#c9b8e8;--border:#5a3a8a;--gold:#8cff00;--gold-ink:#a6ff4d;--on-gold:#102500}
+[data-theme="hol-christmas"]{--bg:#0a2418;--surface:#123524;--surface2:#17452f;--text:#f2f7f0;--dim:#b9d2c0;--border:#2c5f43;--gold:#e3b341;--gold-ink:#f0c75e;--on-gold:#241a00}
+[data-theme="hol-newyear"]{--bg:#14100a;--surface:#211a10;--surface2:#2a2115;--text:#faf3e3;--dim:#d8c9a8;--border:#4d3d22;--gold:#f2c14e;--gold-ink:#f6cd6b;--on-gold:#241a00}
+[data-theme="hol-cny"]{--bg:#3d0a0a;--surface:#571111;--surface2:#671818;--text:#fff5e6;--dim:#f0c9a8;--border:#8a3434;--gold:#ffd166;--gold-ink:#ffd166;--on-gold:#3d0a0a}
+[data-theme="hol-valentine"]{--bg:#2b0f1e;--surface:#3f1730;--surface2:#4d1e3b;--text:#fff0f6;--dim:#eec2d6;--border:#7a3a5c;--gold:#ffb3c9;--gold-ink:#ffc2d4;--on-gold:#3f0f24}
+[data-theme="hol-easter"]{--bg:#f6f1fb;--surface:#fff;--surface2:#faf6ff;--text:#3d2b52;--dim:#6f5b8a;--border:#ddd0ee;--gold:#d98a1f;--gold-ink:#9a5b00;--on-gold:#2b1a00}
+[data-theme="hol-dragonboat"]{--bg:#06231f;--surface:#0b352e;--surface2:#0f443b;--text:#eafff8;--dim:#a9d8cb;--border:#1f6657;--gold:#e8c95a;--gold-ink:#f0d67c;--on-gold:#241d00}
+[data-theme="hol-midautumn"]{--bg:#0a1633;--surface:#12224d;--surface2:#182c61;--text:#f4f7ff;--dim:#b3c2e8;--border:#2c447e;--gold:#ffd166;--gold-ink:#ffd98a;--on-gold:#2b1d00}
+[data-theme="hol-halloween"]{--bg:#0d0a08;--surface:#1c1510;--surface2:#261c15;--text:#fff4e6;--dim:#d8bfa8;--border:#4d3822;--gold:#b388ff;--gold-ink:#c9a8ff;--on-gold:#1e0a33}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:calc(64px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+.wrap{max-width:920px;margin:0 auto}
+h1{font-size:32px;font-weight:800}h1 span{display:block;margin-top:4px;color:var(--gold-ink);font-size:12px;letter-spacing:2px}
+.note{margin-top:10px;color:var(--dim);font-size:14px;line-height:1.65}
+.homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:800;border-radius:999px;padding:10px 26px;bottom:calc(14px + env(safe-area-inset-bottom))}
+#themeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:60;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
+#themeSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:70}
+#themeSheet.open{display:flex}@media(min-width:700px){#themeSheet{align-items:center;padding:24px}}
+#themeSheet .panel{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:18px;padding:20px;width:min(440px,92vw);max-height:80dvh;overflow:auto}
+#themeSheet h2{margin:0 0 14px;font-size:19px}
+.themeOpt{display:block;width:100%;text-align:left;background:var(--surface2,var(--surface));color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px 16px;font-size:16px;margin-bottom:10px;cursor:pointer}
+.themeOpt.sel{border-color:var(--gold);color:var(--gold-ink);font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;text-align:left;color:var(--text);cursor:pointer;font:inherit}
+.tile.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.tile .n{font-size:26px;font-weight:800}.tile .l{color:var(--dim);font-size:13px;margin-top:2px;line-height:1.4}
+.tile.hot{border-color:#f97066}.tile.hot .n{color:#f97066}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:999px;padding:9px 15px;font-weight:800;font-size:15px;cursor:pointer}
+.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--gold)}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+input,select,textarea{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px;width:100%}
+.search{flex:1;min-width:180px}
+.btn{background:var(--gold);color:var(--on-gold);border:none;border-radius:12px;padding:12px 20px;font-size:16px;font-weight:800;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold)}
+.btn.small{padding:8px 14px;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:14px}
+.card.alert{border-color:#f97066}
+.card h3{font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:800;color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:3px 10px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:12px;font-size:15px;line-height:1.55}
+@media(min-width:700px){.kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kv .k{color:var(--dim);font-size:13px}
+.hl{color:var(--gold-ink);font-weight:800}.bad{color:#f97066;font-weight:800}.good{color:#32d583;font-weight:800}
+.card .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.follow{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:700;cursor:pointer}
+.follow input{width:22px;height:22px;accent-color:var(--gold)}
+.banner{display:none;margin-top:14px;background:#f7d774;color:#4a3500;border:1px solid #d9a400;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;line-height:1.6}
+.banner.show{display:block}
+.src{margin-top:10px;color:var(--dim);font-size:13px;line-height:1.6}
+form .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:560px){form .grid{grid-template-columns:1fr}}
+label.f{display:block;font-size:14px;font-weight:700;color:var(--dim)}label.f input,label.f select,label.f textarea{margin-top:6px}
+.hidden{display:none!important}
+.lock{max-width:440px;margin:8vh auto 0;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px}
+.lock h2{font-size:22px;margin-bottom:10px}.lock p{color:var(--dim);line-height:1.65;font-size:15px}
+.lock input{margin-top:14px}.lock .btn{width:100%;margin-top:14px}
+.err{color:#f97066;font-weight:700;margin-top:12px;line-height:1.6}
+footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:24px}
+.empty{color:var(--dim);text-align:center;padding:36px 10px;line-height:1.7}
+</style>
+</head>
+<body>
+<button id="themeBtn" type="button">主題配色</button>
+<div id="themeSheet"><div class="panel"><h2>主題配色</h2><div id="themeOpts"></div></div></div>
+<div class="wrap">
+<div id="lockView" class="lock hidden">
+<h2 id="lockTitle">FX 記錄</h2>
+<p id="lockText"></p>
+<input id="pw1" type="password" autocomplete="current-password" placeholder="密碼">
+<input id="pw2" type="password" autocomplete="new-password" placeholder="再輸入一次密碼" class="hidden">
+<div id="lockErr" class="err"></div>
+<button class="btn" id="lockBtn" type="button">開啟</button>
+<button class="btn ghost hidden" id="wipeBtn" type="button">忘記密碼，清除全部記錄重新開始</button>
+</div>
+<div id="appView" class="hidden">
+<h1>FX 記錄<span>FX RECORD</span></h1>
+<p class="note">記錄客戶 Plain FX、CLPD 外幣掛鉤存款、CLPGD 保本投資存款及定存貨幣活轉，監察匯率距離與到期日。資料只存於此裝置並以密碼加密。</p>
+<div class="tiles" id="tiles"></div>
+<div class="banner" id="rateBanner"></div>
+<p class="src" id="rateSrc">正在載入匯率…</p>
+<div class="tabs" id="tabs"></div>
+<div class="row">
+<input class="search" id="search" type="search" placeholder="搜尋客戶名稱">
+<button class="btn" id="addBtn" type="button">＋ 新增記錄</button>
+</div>
+<div id="formBox"></div>
+<div id="list"></div>
+<div class="row">
+<button class="btn ghost small" id="exportBtn" type="button">匯出備份 JSON</button>
+<button class="btn ghost small" id="importBtn" type="button">匯入備份 JSON</button>
+<input type="file" id="importFile" accept=".json,application/json" class="hidden">
+<button class="btn ghost small" id="lockNowBtn" type="button">立即鎖定</button>
+</div>
+<p class="src">匯出檔案包含未加密記錄，請妥善保管。首頁「一鍵全備份」亦包含本頁加密資料。</p>
+<footer>免責聲明：本頁只供記錄及跟進參考，並不構成投資建議或買賣要約。匯率為公開參考價（Frankfurter／歐洲央行 ECB 每日參考匯率，人民幣為離岸 CNH），與銀行報價或有差異，並非銀行報價；到期接貨貨幣預判只按現價估算，一切以銀行確認書及到期定價為準。投資涉及風險，匯率可升可跌。</footer>
+</div>
+</div>
+<a class="homePill" href="index.html">‹ 首頁</a>
+<script>
+"use strict";
+var CURS=["HKD","USD","EUR","GBP","AUD","NZD","JPY","CHF","CAD","CNH"];
+var PRIO={EUR:0,GBP:1,AUD:2,NZD:3,USD:4,CAD:5,CHF:6,JPY:7,CNH:8,HKD:9};
+var TYPES={plain:"Plain FX 直接買賣",clpd:"CLPD 外幣掛鉤存款",clpgd:"CLPGD 保本投資存款",switch:"定存貨幣活轉"};
+var KEY="fxRecordsEncV1";
+var records=[],rates=null,rateDate="",cnhProxy=false,filter="all",tileFilter="",editId=null,pwKey=null,saltB64=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(n,d){if(n==null||!isFinite(n))return"—";return Number(n).toLocaleString("en-US",{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?2:d})}
+function rateFmt(n){if(n==null||!isFinite(n))return"—";return n>=100?fmt(n,2):n>=10?fmt(n,3):fmt(n,4)}
+function pct(n){if(n==null||!isFinite(n))return"—";return (n>=0?"+":"")+n.toFixed(2)+"%"}
+function today0(){var d=new Date();d.setHours(0,0,0,0);return d}
+function daysTo(ds){if(!ds)return null;var d=new Date(ds+"T00:00:00");if(isNaN(d))return null;return Math.round((d-today0())/86400000)}
+/* 市場慣例配對：回傳 {pair:"EUR/USD",rate:每1單位base兌quote} */
+function pairRate(a,b){
+  if(!rates||a===b)return null;
+  var base=PRIO[a]<PRIO[b]?a:b,quote=base===a?b:a;
+  var r=rates[quote]/rates[base];
+  return {pair:base+"/"+quote,base:base,quote:quote,rate:r};
+}
+/* 距離%：現價相對參考價 */
+function dist(spot,ref){if(!spot||!ref)return null;return (spot/ref-1)*100}
+/* Plain FX 是否到目標：買入貨幣升至目標（以配對方向計，目標價同成交價同方向輸入） */
+function plainStatus(r){
+  var p=pairRate(r.buy,r.sell);if(!p)return{spot:null,at:false,near:false};
+  var at=false,near=false;
+  if(r.target){var d=Math.abs(dist(p.rate,r.target));near=d<=0.5;
+    /* 買入貨幣為base：升穿目標為到價；買入貨幣為quote：跌穿目標即買入貨幣升值 */
+    at=(p.base===r.buy)?p.rate>=r.target:p.rate<=r.target;}
+  return{spot:p,at:at,near:near};
+}
+/* CLPD 預判：掛鈎貨幣貶值穿行使價 → 接掛鈎貨幣 */
+function clpdPredict(r){
+  var p=pairRate(r.dep,r.link);if(!p||!r.strike)return null;
+  /* strike 以配對方向輸入。掛鈎貨幣貶值穿行使價 → 到期收取掛鈎貨幣；
+     掛鈎貨幣為base：現價<strike 為貶值；掛鈎貨幣為quote：現價>strike 為貶值 */
+  var weak=(p.base===r.link)?p.rate<r.strike:p.rate>r.strike;
+  return{spot:p,delivery:weak?r.link:r.dep,weak:weak};
+}
+/* ---------- 加密儲存 ---------- */
+function b64(buf){var s="";new Uint8Array(buf).forEach(function(b){s+=String.fromCharCode(b)});return btoa(s)}
+function unb64(s){var bin=atob(s),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
+function derive(pw,salt){return crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]).then(function(k){
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:150000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
+function save(){
+  if(!pwKey)return Promise.resolve();
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},pwKey,new TextEncoder().encode(JSON.stringify(records))).then(function(ct){
+    localStorage.setItem(KEY,JSON.stringify({v:1,salt:saltB64,iv:b64(iv),ct:b64(ct)}));
+  });
+}
+function unlock(pw){
+  var raw=localStorage.getItem(KEY);
+  if(!raw){ /* 首次：設定密碼，空記錄 */
+    var salt=crypto.getRandomValues(new Uint8Array(16));saltB64=b64(salt);
+    return derive(pw,salt).then(function(k){pwKey=k;records=[];return save()});
+  }
+  var o=JSON.parse(raw);saltB64=o.salt;
+  return derive(pw,unb64(o.salt)).then(function(k){
+    return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv)},k,unb64(o.ct)).then(function(pt){
+      pwKey=k;records=JSON.parse(new TextDecoder().decode(pt))||[];
+    });
+  });
+}
+/* ---------- 匯率 ---------- */
+function loadRates(){
+  $("rateSrc").textContent="正在載入匯率…";$("rateBanner").classList.remove("show");
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},12000):null;
+  fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR,JPY,GBP,AUD,NZD,CAD,CHF,CNY,HKD",ctrl?{signal:ctrl.signal}:undefined)
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+  .then(function(j){
+    if(timer)clearTimeout(timer);
+    rates={USD:1};Object.keys(j.rates).forEach(function(c){rates[c]=j.rates[c]});
+    rates.CNH=j.rates.CNY;cnhProxy=true;rateDate=j.date;
+    /* 離岸 CNH 真價（東方財富 USD/CNH 日線） */
+    var end=rateDate.replace(/-/g,"");
+    return fetch("https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=133.USDCNH&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55&klt=101&fqt=1&beg=20200101&end="+end)
+      .then(function(r){return r.json()}).then(function(ej){
+        var ks=(ej.data&&ej.data.klines)||[];if(!ks.length)throw new Error("no cnh");
+        var last=ks[ks.length-1].split(",");rates.CNH=parseFloat(last[2]);cnhProxy=false;
+      }).catch(function(){});
+  })
+  .then(function(){
+    $("rateSrc").textContent="匯率來源：Frankfurter／歐洲央行 ECB 每日參考匯率（"+rateDate+"）"+(cnhProxy?"；人民幣暫以在岸 CNY 參考":"；人民幣為離岸 CNH（東方財富）")+"。非銀行報價，只供參考。";
+    render();
+  })
+  .catch(function(e){
+    rates=null;
+    var b=$("rateBanner");b.innerHTML="匯率暫時未能載入（"+esc(e.message||e)+"），現價距離暫不顯示，記錄不受影響。 <button class=\"btn small\" id=\"retryRate\" type=\"button\">重新載入匯率</button>";
+    b.classList.add("show");$("rateSrc").textContent="";
+    var rb=$("retryRate");if(rb)rb.onclick=loadRates;
+    render();
+  });
+}
+/* ---------- 提醒計算 ---------- */
+function reminders(){
+  var soon=0,expired=0,atTarget=0;
+  records.forEach(function(r){
+    if(r.followed)return;
+    if(r.type!=="plain"&&r.maturity){var d=daysTo(r.maturity);if(d!=null&&d<0)expired++;else if(d!=null&&d<=7)soon++;}
+    if(r.type==="plain"){var s=plainStatus(r);if(s.at||s.near)atTarget++;}
+  });
+  return{soon:soon,expired:expired,atTarget:atTarget};
+}
+function inTile(r){
+  if(!tileFilter)return true;if(r.followed)return false;
+  if(tileFilter==="soon")return r.type!=="plain"&&r.maturity&&daysTo(r.maturity)>=0&&daysTo(r.maturity)<=7;
+  if(tileFilter==="expired")return r.type!=="plain"&&r.maturity&&daysTo(r.maturity)<0;
+  if(tileFilter==="target"){if(r.type!=="plain")return false;var s=plainStatus(r);return s.at||s.near;}
+  return true;
+}
+/* ---------- 顯示 ---------- */
+function kv(k,v){return '<div><div class="k">'+esc(k)+'</div><div>'+v+'</div></div>'}
+function maturityText(r){
+  var d=daysTo(r.maturity);if(d==null)return esc(r.maturity||"—");
+  if(d<0)return esc(r.maturity)+' <span class="bad">已到期 '+(-d)+' 日</span>';
+  if(d===0)return esc(r.maturity)+' <span class="bad">今日到期</span>';
+  return esc(r.maturity)+'（剩 <span class="'+(d<=7?"bad":"hl")+'">'+d+' 日</span>）';
+}
+function cardHtml(r){
+  var alert=false,body="";
+  if(r.type==="plain"){
+    var s=plainStatus(r);alert=s.at||s.near;
+    body+=kv("買入／沽出",esc(r.buy)+" ／ "+esc(r.sell))+kv("金額",esc(r.buy)+" "+fmt(r.amount));
+    body+=kv("成交價",rateFmt(r.dealt))+kv("目標價",r.target?rateFmt(r.target):"—")+(r.stop?kv("止蝕位",rateFmt(r.stop)):"");
+    if(s.spot){body+=kv("現價（"+s.spot.pair+"）",'<span class="hl">'+rateFmt(s.spot.rate)+"</span>");
+      body+=kv("距成交價",pct(dist(s.spot.rate,r.dealt)));
+      if(r.target)body+=kv("距目標價",'<span class="'+(alert?"bad":"")+'">'+pct(dist(s.spot.rate,r.target))+(s.at?" 已到目標價":s.near?" 接近目標價":"")+"</span>");
+      if(r.stop)body+=kv("距止蝕位",pct(dist(s.spot.rate,r.stop)));
+    }else body+=kv("現價","匯率未載入");
+    body+=kv("交易日期",esc(r.tradeDate||"—"));
+  }else if(r.type==="clpd"){
+    var d=daysTo(r.maturity);alert=d!=null&&d<=7;
+    var pr=clpdPredict(r);
+    body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
+    body+=kv("行使價（接貨價）",rateFmt(r.strike))+kv("息率（年）",r.coupon!=null?fmt(r.coupon)+"%":"—");
+    if(pr){body+=kv("現價（"+pr.spot.pair+"）",'<span class="hl">'+rateFmt(pr.spot.rate)+"</span>");
+      body+=kv("距行使價",pct(dist(pr.spot.rate,r.strike)));
+      body+=kv("預判到期收取",'<span class="'+(pr.weak?"bad":"good")+'">'+esc(pr.delivery)+"</span>（按現價估算）");
+    }else body+=kv("現價","匯率未載入");
+    body+=kv("起息日",esc(r.start||"—"))+kv("到期日",maturityText(r));
+  }else if(r.type==="clpgd"){
+    var d2=daysTo(r.maturity);alert=d2!=null&&d2<=7;
+    body+=kv("存款／掛鈎貨幣",esc(r.dep)+" ／ "+esc(r.link))+kv("金額",esc(r.dep)+" "+fmt(r.amount));
+    body+=kv("高息（年）",r.high!=null?fmt(r.high)+"%":"—")+kv("低息（年）",r.low!=null?fmt(r.low)+"%":"—");
+    body+=kv("到期保本貨幣",esc(r.dep))+kv("到期日",maturityText(r));
+  }else{
+    var d3=daysTo(r.maturity);alert=d3!=null&&d3<=7;
+    var p=pairRate(r.from,r.to);
+    body+=kv("原貨幣 → 新貨幣",esc(r.from)+" → "+esc(r.to))+kv("金額",esc(r.from)+" "+fmt(r.amount));
+    body+=kv("約定匯率",rateFmt(r.agreed))+(p?kv("現價（"+p.pair+"）",'<span class="hl">'+rateFmt(p.rate)+"</span> 距約定 "+pct(dist(p.rate,r.agreed))):kv("現價","匯率未載入"));
+    body+=kv("底層產品",r.underlying==="clpgd"?"CLPGD":"定期存款");
+    body+=kv("轉換方式",r.underlying==="clpgd"?"只轉本金，利息到期以原貨幣收取":"本金連利息一併轉換");
+    body+=kv("到期日",maturityText(r));
+  }
+  if(r.note)body+=kv("備註",esc(r.note));
+  return '<div class="card'+(alert&&!r.followed?" alert":"")+'"><h3><span>'+esc(r.client||"（未填客戶）")+'</span><span class="tag">'+esc(TYPES[r.type])+'</span></h3>'
+    +'<div class="kv">'+body+'</div><div class="acts">'
+    +'<label class="follow"><input type="checkbox" data-follow="'+r.id+'"'+(r.followed?" checked":"")+'>已跟進</label>'
+    +'<button class="btn ghost small" data-edit="'+r.id+'" type="button">修改</button>'
+    +'<button class="btn ghost small" data-del="'+r.id+'" type="button">刪除</button></div></div>';
+}
+function render(){
+  var rem=reminders();
+  var tiles=[["soon",rem.soon,"7 日內到期"],["expired",rem.expired,"已到期未跟進"],["target",rem.atTarget,"Plain FX 到／近目標價"]];
+  $("tiles").innerHTML=tiles.map(function(t){
+    return '<button type="button" class="tile'+(t[1]>0?" hot":"")+(tileFilter===t[0]?" on":"")+'" data-tile="'+t[0]+'"><div class="n">'+t[1]+'</div><div class="l">'+t[2]+'</div></button>';
+  }).join("");
+  var tabs=[["all","全部（"+records.length+"）"]].concat(Object.keys(TYPES).map(function(k){
+    return[k,TYPES[k].split(" ")[0]+"（"+records.filter(function(r){return r.type===k}).length+"）"];}));
+  $("tabs").innerHTML=tabs.map(function(t){return '<button type="button" class="chip'+(filter===t[0]?" on":"")+'" data-tab="'+t[0]+'">'+esc(t[1])+"</button>"}).join("");
+  var q=($("search").value||"").trim().toLowerCase();
+  var list=records.filter(function(r){
+    return (filter==="all"||r.type===filter)&&inTile(r)&&(!q||(r.client||"").toLowerCase().indexOf(q)>=0);
+  }).sort(function(a,b){
+    var da=a.maturity?daysTo(a.maturity):9999,db=b.maturity?daysTo(b.maturity):9999;return da-db;
+  });
+  $("list").innerHTML=list.length?list.map(cardHtml).join(""):'<div class="empty">暫時沒有記錄。按「＋ 新增記錄」加入第一筆。</div>';
+}
+/* ---------- 表格 ---------- */
+function curOpts(sel){return CURS.map(function(c){return '<option'+(c===sel?" selected":"")+">"+c+"</option>"}).join("")}
+function field(label,inner){return '<label class="f">'+esc(label)+inner+"</label>"}
+function inp(name,val,type,step){return '<input name="'+name+'" type="'+(type||"text")+'"'+(step?' step="'+step+'"':"")+' value="'+esc(val==null?"":val)+'">'}
+function showForm(r){
+  editId=r?r.id:null;
+  var t=r?r.type:(filter!=="all"?filter:"plain");
+  var h='<form class="card" id="recForm"><h3>'+(r?"修改記錄":"新增記錄")+'</h3><div class="grid">';
+  h+=field("產品類別",'<select name="type" id="fType">'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(k===t?" selected":"")+">"+TYPES[k]+"</option>"}).join("")+"</select>");
+  h+=field("客戶名稱",inp("client",r&&r.client));
+  h+='<div id="typeFields" style="display:contents"></div>';
+  h+=field("備註",inp("note",r&&r.note));
+  h+='</div><div class="err" id="formErr"></div><div class="acts" style="display:flex;gap:8px;margin-top:14px">'
+    +'<button class="btn" type="submit">儲存</button><button class="btn ghost" type="button" id="cancelForm">取消</button></div></form>';
+  $("formBox").innerHTML=h;
+  function typeFields(){
+    var tt=$("fType").value,x="";
+    if(tt==="plain"){
+      x+=field("買入貨幣",'<select name="buy">'+curOpts(r&&r.buy||"AUD")+"</select>");
+      x+=field("沽出貨幣",'<select name="sell">'+curOpts(r&&r.sell||"HKD")+"</select>");
+      x+=field("買入額",inp("amount",r&&r.amount,"number","any"));
+      x+=field("成交價（市場慣例配對）",inp("dealt",r&&r.dealt,"number","any"));
+      x+=field("目標價（同方向）",inp("target",r&&r.target,"number","any"));
+      x+=field("止蝕位（可選）",inp("stop",r&&r.stop,"number","any"));
+      x+=field("交易日期",inp("tradeDate",r&&r.tradeDate||new Date().toISOString().slice(0,10),"date"));
+    }else if(tt==="clpd"){
+      x+=field("存款貨幣",'<select name="dep">'+curOpts(r&&r.dep||"AUD")+"</select>");
+      x+=field("掛鈎貨幣",'<select name="link">'+curOpts(r&&r.link||"USD")+"</select>");
+      x+=field("存款額",inp("amount",r&&r.amount,"number","any"));
+      x+=field("行使價（接貨價，市場慣例配對）",inp("strike",r&&r.strike,"number","any"));
+      x+=field("息率 %（年）",inp("coupon",r&&r.coupon,"number","any"));
+      x+=field("起息日",inp("start",r&&r.start||new Date().toISOString().slice(0,10),"date"));
+      x+=field("到期日",inp("maturity",r&&r.maturity,"date"));
+    }else if(tt==="clpgd"){
+      x+=field("存款貨幣",'<select name="dep">'+curOpts(r&&r.dep||"AUD")+"</select>");
+      x+=field("掛鈎貨幣",'<select name="link">'+curOpts(r&&r.link||"USD")+"</select>");
+      x+=field("存款額",inp("amount",r&&r.amount,"number","any"));
+      x+=field("高息 %（年）",inp("high",r&&r.high,"number","any"));
+      x+=field("低息 %（年）",inp("low",r&&r.low,"number","any"));
+      x+=field("到期日",inp("maturity",r&&r.maturity,"date"));
+    }else{
+      x+=field("原貨幣",'<select name="from">'+curOpts(r&&r.from||"AUD")+"</select>");
+      x+=field("新貨幣",'<select name="to">'+curOpts(r&&r.to||"USD")+"</select>");
+      x+=field("金額（原貨幣）",inp("amount",r&&r.amount,"number","any"));
+      x+=field("約定匯率（市場慣例配對）",inp("agreed",r&&r.agreed,"number","any"));
+      x+=field("底層產品",'<select name="underlying"><option value="td"'+(r&&r.underlying!=="clpgd"?" selected":"")+'>定期存款（本加息一併轉）</option><option value="clpgd"'+(r&&r.underlying==="clpgd"?" selected":"")+'>CLPGD（只轉本金）</option></select>');
+      x+=field("到期日",inp("maturity",r&&r.maturity,"date"));
+    }
+    $("typeFields").innerHTML=x;
+  }
+  $("fType").onchange=typeFields;typeFields();
+  $("cancelForm").onclick=function(){$("formBox").innerHTML="";editId=null};
+  $("recForm").onsubmit=function(e){
+    e.preventDefault();
+    var fd=new FormData(e.target),o={id:editId||("fx"+Date.now()+Math.floor(Math.random()*9999)),followed:r?!!r.followed:false};
+    ["type","client","note","buy","sell","dep","link","from","to","underlying","tradeDate","start","maturity"].forEach(function(k){var v=fd.get(k);if(v!=null&&v!=="")o[k]=v});
+    ["amount","dealt","target","stop","strike","coupon","high","low","agreed"].forEach(function(k){var v=parseFloat(fd.get(k));if(isFinite(v))o[k]=v});
+    if(!o.client){$("formErr").textContent="請填寫客戶名稱。";return}
+    if(o.type!=="plain"&&!o.maturity){$("formErr").textContent="請填寫到期日。";return}
+    if(editId){records=records.map(function(x){return x.id===editId?o:x})}else records.push(o);
+    save().then(function(){$("formBox").innerHTML="";editId=null;render()});
+  };
+  $("formBox").scrollIntoView({behavior:"smooth"});
+}
+/* ---------- 事件 ---------- */
+$("tiles").onclick=function(e){var b=e.target.closest("[data-tile]");if(!b)return;tileFilter=tileFilter===b.dataset.tile?"":b.dataset.tile;render()};
+$("tabs").onclick=function(e){var b=e.target.closest("[data-tab]");if(!b)return;filter=b.dataset.tab;render()};
+$("search").oninput=render;
+$("addBtn").onclick=function(){showForm(null)};
+$("list").onclick=function(e){
+  var ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]");
+  if(ed){showForm(records.filter(function(r){return r.id===ed.dataset.edit})[0])}
+  if(del){var r=records.filter(function(x){return x.id===del.dataset.del})[0];
+    if(confirm("確定刪除「"+(r.client||"")+"」呢筆 "+TYPES[r.type]+" 記錄？")){
+      records=records.filter(function(x){return x.id!==del.dataset.del});save().then(render);}}
+};
+$("list").onchange=function(e){
+  var f=e.target.closest("[data-follow]");if(!f)return;
+  records.forEach(function(r){if(r.id===f.dataset.follow)r.followed=f.checked});
+  save().then(render);
+};
+$("exportBtn").onclick=function(){
+  var blob=new Blob([JSON.stringify({app:"invtools-fx-record",exportedAt:new Date().toISOString(),records:records},null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="fx-record-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+};
+$("importBtn").onclick=function(){$("importFile").click()};
+$("importFile").onchange=function(){
+  var f=this.files[0];if(!f)return;
+  f.text().then(function(t){
+    var o=JSON.parse(t),arr=Array.isArray(o)?o:o.records;
+    if(!Array.isArray(arr))throw new Error("格式不正確");
+    if(!confirm("匯入 "+arr.length+" 筆記錄並取代現有 "+records.length+" 筆？"))return;
+    records=arr;return save().then(render);
+  }).catch(function(e){alert("匯入失敗："+e.message)});
+  this.value="";
+};
+$("lockNowBtn").onclick=function(){location.reload()};
+/* ---------- 鎖定畫面 ---------- */
+function showLock(){
+  var exists=!!localStorage.getItem(KEY);
+  $("lockView").classList.remove("hidden");$("appView").classList.add("hidden");
+  $("lockTitle").textContent=exists?"FX 記錄已鎖定":"設定 FX 記錄密碼";
+  $("lockText").textContent=exists?"請輸入密碼開啟記錄。記錄只存於此裝置並已加密。":"首次使用，請設定密碼。記錄會以此密碼加密存於此裝置；忘記密碼將無法復原記錄，請先做好備份習慣。";
+  $("pw2").classList.toggle("hidden",exists);
+  $("wipeBtn").classList.toggle("hidden",!exists);
+  $("lockBtn").textContent=exists?"開啟":"設定密碼並開始";
+  $("lockBtn").onclick=function(){
+    var pw=$("pw1").value;
+    if(pw.length<4){$("lockErr").textContent="密碼最少 4 個字元。";return}
+    if(!exists&&pw!==$("pw2").value){$("lockErr").textContent="兩次輸入的密碼不一致。";return}
+    $("lockErr").textContent="處理中…";
+    unlock(pw).then(function(){
+      $("lockView").classList.add("hidden");$("appView").classList.remove("hidden");
+      render();loadRates();
+    }).catch(function(){$("lockErr").textContent="密碼不正確，請再試。"});
+  };
+  $("wipeBtn").onclick=function(){
+    if(confirm("確定清除全部 FX 記錄重新開始？此操作無法復原。")){
+      localStorage.removeItem(KEY);location.reload();}
+  };
+}
+showLock();
+</script>
+<script>(function(){var TH=[["system","跟隨系統"],["eva","初號機（期間限定）"],["holiday","節日限定（自動）"],["navy","深藍金"],["grey","深灰"],["black","純黑"],["light","淺色"]];var KEY="eli-fenxiang-theme-v1";
+function cur(){try{return localStorage.getItem(KEY)||"system"}catch(e){return"system"}}
+function render(){var c=cur();document.getElementById("themeOpts").innerHTML=TH.map(function(t){return '<button type="button" class="themeOpt'+(t[0]===c?" sel":"")+'" data-t="'+t[0]+'">'+t[1]+"</button>"}).join("")}
+document.getElementById("themeBtn").onclick=function(){render();document.getElementById("themeSheet").classList.add("open")};
+document.getElementById("themeSheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
+document.getElementById("themeOpts").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;try{localStorage.setItem(KEY,b.dataset.t)}catch(x){}location.reload()};
+})();</script>
+</body>
+</html>
