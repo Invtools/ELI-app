@@ -114,6 +114,7 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 #themeSheet h2{margin:0 0 14px;font-size:19px}
 .themeOpt{display:block;width:100%;text-align:left;background:var(--surface2,var(--surface));color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px 16px;font-size:16px;margin-bottom:10px;cursor:pointer}
 .themeOpt.sel{border-color:var(--gold);color:var(--gold-ink);font-weight:800}
+.hl{color:var(--gold,#d8b25c);font-weight:800}
 </style>
 </head>
 <body><button id="themeBtn" type="button">主題配色</button>
@@ -223,6 +224,7 @@ function esc(s){
     return "&"+"quot;";
   });
 }
+function hl(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b class="hl">$1</b>');}
 function assetOf(){return TREE[state.asset];}
 function marketOf(){
   var list=assetOf().markets, i;
@@ -434,7 +436,7 @@ var VIEWS={
 "equity/em/拉丁美洲":"商品同利率見頂預期有利，巴西墨西哥分化大。政治同匯率波動是主要風險。",
 "equity/em/中東歐、中東及非洲":"能源同資源國受惠商品價格，地緣風險同時推高波動。流動性較低，倉位宜細。",
 "equity/em/其他新興亞洲":"供應鏈轉移同內需支持增長，外部需求放緩是逆風。個別市場估值合理。",
-"bond/ig/美國國債":"政策利率高企，長債息率易升難跌，短債息率吸引。存續期宜短，鎖定高息。",
+"bond/ig/美國國債":"政策利率高企，**長債息率易升難跌**，短債息率吸引。存續期宜短，鎖定高息。",
 "bond/ig/其他已發展市場政府債":"歐洲同日本央行加息，債價受壓。對沖成本高，吸引力有限。",
 "bond/ig/投資級別公司債 · 美國":"息差合理，發行人質素穩。基準利率高，總回報靠票息。",
 "bond/ig/投資級別公司債 · 歐洲":"歐洲央行加息壓低債價，優質發行人息差有補償。匯率對沖成本要計。",
@@ -466,7 +468,7 @@ function renderBrief(){
   var key=state.asset+"/"+m.id+"/"+(q.sec?q.sec.name:"");
   var cached=newsCache[key];
   function paint(items,err,loading){
-    var article="<p>"+esc((VIEWS[state.asset+"/"+m.id+"/"+(q.sec?q.sec.name:"")]||""))+"</p>";
+    var article="<p>"+hl((VIEWS[state.asset+"/"+m.id+"/"+(q.sec?q.sec.name:"")]||""))+"</p>";
     var list=(items||[]).slice(0,6);
     function row(it){
       var t=toneOf(it.title), lab=t==="up"?"偏多":t==="dn"?"偏空":"中性";
@@ -542,38 +544,38 @@ document.getElementById("sectorSel").addEventListener("change",function(){
 });
 var OUTLOOK=[
   {title:"股票",rows:[
-    {name:"美國",stance:"中性",cls:"",text:"美股連續兩日強力反彈，標普500升逾3%、納斯達克升逾4%，晶片股領漲，短倉回補放大升勢。惟兩月跌勢後估值未算便宜，聯儲局政策仍偏緊，反彈能否延續要看盈利跟上。升勢與限制相抵，方向未定。"},
-    {name:"歐元區",stance:"中性",cls:"",text:"歐洲央行再加息至2.75%，為今年第三次，借貸成本續升壓抑內需。大型資管對歐洲配置偏高、盈利未全面轉差，提供一定支持。政策收緊與配置需求相抵，維持中性。"},
-    {name:"日本",stance:"中性",cls:"",text:"日本央行加息至1.5%，為1995年以來最高，日經仍能造好，反映市場接受正常化步伐。惟利率上行對高估值股份同日圓融資盤的壓力未散。基本面支持與政策收緊相抵，轉為中性。"},
+    {name:"美國",stance:"中性",cls:"",text:"美股連續兩日強力反彈，**標普500升逾3%、納斯達克升逾4%**，晶片股領漲，短倉回補放大升勢。惟兩月跌勢後估值未算便宜，聯儲局政策仍偏緊，反彈能否延續要看盈利跟上。升勢與限制相抵，方向未定。"},
+    {name:"歐元區",stance:"中性",cls:"",text:"歐洲央行再**加息至2.75%**，為今年第三次，借貸成本續升壓抑內需。大型資管對歐洲配置偏高、盈利未全面轉差，提供一定支持。政策收緊與配置需求相抵，維持中性。"},
+    {name:"日本",stance:"中性",cls:"",text:"日本央行**加息至1.5%**，為1995年以來最高，日經仍能造好，反映市場接受正常化步伐。惟利率上行對高估值股份同日圓融資盤的壓力未散。基本面支持與政策收緊相抵，轉為中性。"},
     {name:"香港",stance:"中性",cls:"",text:"港股受惠美股反彈同晶片股回穩，科技股氣氛改善。本地樓市同消費復甦仍慢，南向資金方向反覆。外圍改善與本地基本面偏弱相抵，維持中性。"},
     {name:"中國內地",stance:"中性",cls:"",text:"政策支持預期仍在，科技同先進製造有資金關注。惟內需同房地產拖累未除，出口面對外圍需求放緩。支持因素與結構壓力相抵，方向未定。"},
-    {name:"其他亞洲市場",stance:"偏多",cls:"up",text:"韓國、台灣受惠晶片股全球反彈，人工智能資本開支主線未變，出口訂單能見度較高。估值雖不便宜，但盈利動能仍領先區內其他市場。有利一面仍大於限制。"},
+    {name:"其他亞洲市場",stance:"偏多",cls:"up",text:"韓國、台灣受惠晶片股全球反彈，**人工智能資本開支主線未變**，出口訂單能見度較高。估值雖不便宜，但盈利動能仍領先區內其他市場。有利一面仍大於限制。"},
     {name:"其他新興市場",stance:"中性",cls:"",text:"美股反彈帶動風險胃納回升，新興市場資金流出壓力紓緩。惟美元同美息仍高，個別國家財政同政治風險突出。氣氛改善與外部限制相抵，維持中性。"}
   ]},
   {title:"債券",rows:[
-    {name:"主權",stance:"偏淡",cls:"down",text:"歐洲央行同日本央行先後加息，全球政策利率中樞上移，長債息率易升難跌。避險需求雖在，但存續期風險回報不吸引。結論偏淡，宜短不宜長。"},
+    {name:"主權",stance:"偏淡",cls:"dn",text:"歐洲央行同日本央行先後加息，全球政策利率中樞上移，長債息率易升難跌。避險需求雖在，但存續期風險回報不吸引。結論偏淡，**宜短不宜長**。"},
     {name:"投資級別企業",stance:"中性",cls:"",text:"企業盈利同資產負債表整體穩健，信貸息差未見失控擴闊。惟基準利率高企壓低債價，新增發行供應不少。質素支持與利率壓力相抵，維持中性。"},
-    {name:"高收益",stance:"偏淡",cls:"down",text:"借貸成本高企，再融資壓力集中在低評級發行人，違約風險上升。息差補償未必足夠覆蓋下行風險。結論偏淡，選債要嚴。"},
+    {name:"高收益",stance:"偏淡",cls:"dn",text:"借貸成本高企，再融資壓力集中在低評級發行人，**違約風險上升**。息差補償未必足夠覆蓋下行風險。結論偏淡，選債要嚴。"},
     {name:"本地貨幣",stance:"中性",cls:"",text:"部分新興市場貨幣受惠風險胃納回升，但美元強勢同本地通脹限制減息空間。息差吸引力與匯率波動相抵，維持中性。"}
   ]},
   {title:"商品",rows:[
-    {name:"黃金",stance:"中性",cls:"",text:"金價高位整固，央行買盤同避險需求提供底，油輪襲擊等消息不時推高避險情緒。惟實質利率高企同美元偏強限制升幅。支持與限制相抵，維持中性。"},
-    {name:"原油",stance:"中性",cls:"",text:"霍爾木茲海峽航運受襲推高供應風險溢價，油價獲支持。惟全球需求增長放緩、庫存不低，限制升勢。地緣風險與需求疲弱相抵，維持中性。"},
-    {name:"白銀",stance:"偏淡",cls:"down",text:"銀價波動大於金價，工業需求前景未明，投機持倉擁擠時回吐急。金銀比高企反映相對弱勢。結論偏淡，追價風險高。"},
-    {name:"銅",stance:"偏淡",cls:"down",text:"銅價受數據中心需求憧憬支持，但中國需求同全球製造業景氣未見強勁復甦。庫存同供應消息反覆，價格已反映不少樂觀預期。結論偏淡。"}
+    {name:"黃金",stance:"中性",cls:"",text:"金價高位整固，**央行買盤同避險需求提供底**，油輪襲擊等消息不時推高避險情緒。惟實質利率高企同美元偏強限制升幅。支持與限制相抵，維持中性。"},
+    {name:"原油",stance:"中性",cls:"",text:"霍爾木茲海峽航運受襲推高**供應風險溢價**，油價獲支持。惟全球需求增長放緩、庫存不低，限制升勢。地緣風險與需求疲弱相抵，維持中性。"},
+    {name:"白銀",stance:"偏淡",cls:"dn",text:"銀價波動大於金價，工業需求前景未明，**投機持倉擁擠**時回吐急。金銀比高企反映相對弱勢。結論偏淡，追價風險高。"},
+    {name:"銅",stance:"偏淡",cls:"dn",text:"銅價受數據中心需求憧憬支持，但中國需求同全球製造業景氣未見強勁復甦。庫存同供應消息反覆，價格已反映不少樂觀預期。結論偏淡。"}
   ]},
   {title:"數碼資產",rows:[
-    {name:"比特幣 BTC",stance:"偏淡",cls:"down",text:"比特幣反彈至約45,000美元水平，但美國現貨ETF連續錄得資金流出，恐懼貪婪指數處於極度恐懼。流動性被央行加息抽走，買盤基礎未穩。結論偏淡。"},
-    {name:"以太幣 ETH",stance:"中性",cls:"",text:"以太幣受惠美國證監會對部分DeFi借貸池的表態，監管不確定性下降，表現跑贏比特幣。惟整體加密流動性仍緊，ETF資金流未轉強。利好與限制相抵，維持中性。"},
+    {name:"比特幣 BTC",stance:"偏淡",cls:"dn",text:"比特幣反彈至約45,000美元水平，但美國現貨**ETF連續錄得資金流出**，恐懼貪婪指數處於**極度恐懼**。流動性被央行加息抽走，買盤基礎未穩。結論偏淡。"},
+    {name:"以太幣 ETH",stance:"中性",cls:"",text:"以太幣受惠美國證監會對部分DeFi借貸池的表態，**監管不確定性下降**，表現跑贏比特幣。惟整體加密流動性仍緊，ETF資金流未轉強。利好與限制相抵，維持中性。"},
     {name:"BNB",stance:"中性",cls:"",text:"BNB跟隨大市反彈，交易所生態同鏈上活動提供基本需求。監管同競爭壓力仍在，缺乏獨立催化劑。維持中性。"},
     {name:"XRP",stance:"中性",cls:"",text:"XRP受惠監管明朗化預期同支付應用消息，但實際採用增長仍需驗證。價格對消息敏感，波動大。利好與不確定性相抵，維持中性。"},
-    {name:"Solana SOL",stance:"偏淡",cls:"down",text:"Solana反彈幅度不及以太幣，網絡活動同費用收入未見突破。風險胃納回落時高貝塔代幣首當其衝。結論偏淡。"}
+    {name:"Solana SOL",stance:"偏淡",cls:"dn",text:"Solana反彈幅度不及以太幣，網絡活動同費用收入未見突破。風險胃納回落時**高貝塔代幣首當其衝**。結論偏淡。"}
   ]}
 ];
 function renderOutlook(){
   document.getElementById("outlook").innerHTML=OUTLOOK.map(function(group){
     var rows=group.rows.map(function(r){
-      return '<div class="orow"><b>'+esc(r.name)+'</b><div><span class="pill'+(r.cls?" "+r.cls:"")+'">'+esc(r.stance)+'</span></div><div><p>'+esc(r.text)+'</p></div></div>';
+      return '<div class="orow"><b>'+esc(r.name)+'</b><div><span class="pill'+(r.cls?" "+r.cls:"")+'">'+esc(r.stance)+'</span></div><div><p>'+hl(r.text)+'</p></div></div>';
     }).join("");
     return '<section class="sheet"><h3>'+esc(group.title)+'</h3>'+rows+"</section>";
   }).join("");
