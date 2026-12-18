@@ -97,7 +97,7 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 .orow p+p{margin-top:6px}
 .orow strong{color:var(--text)}
 .more{margin-top:18px;border:1px solid var(--border);border-radius:16px;padding:12px;background:var(--surface)}
-.more summary{cursor:pointer;font-weight:800}
+.more>h2{margin:0 0 4px;font-size:20px}
 .homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:800;border-radius:999px;padding:10px 26px;bottom:calc(14px + env(safe-area-inset-bottom))}
 #themeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:60;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
 #themeSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:70}
@@ -142,8 +142,8 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
   <div class="stale" id="staleBanner" role="alert">⚠️ 本頁展望更新時間已超過約兩個交易日，內容可能已經過時，請勿直接按此與客戶溝通，請先核實最新市場情況。</div>
   <div id="outlook"></div>
 </section>
-<details class="more">
-<summary>板塊觀點</summary>
+<section class="more">
+<h2>板塊觀點</h2>
 <p class="srcLine">板塊觀點每週更新（逢星期一隨每日批量更新刷新），更新於2026年12月18日；立場為相對強弱整理，並非買賣指示。點按格仔展開詳情及相關新聞。</p>
 <div class="filterRow" id="tileFilter">
 <button type="button" class="chip on" data-filter="all">全部</button>
@@ -153,7 +153,7 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 </div>
 <div id="tileGroups"></div>
 <div id="brief"></div>
-</details>
+</section>
 <p class="foot">中國與亞洲分開列。新興市場包括印度、拉丁美洲、中東歐、中東及非洲。債券的「本地貨幣」指以發行地貨幣計價，不是美元或歐元硬貨幣債。</p>
 </div>
 <a class="homePill" href="index.html">‹ 首頁</a>
@@ -502,10 +502,7 @@ var UPDATED_AT=new Date("2026-12-18T19:10:00+08:00");
   if(trading>2) document.getElementById("staleBanner").classList.add("show");
 })();
 renderOutlook();
-var viewsLoaded=false;
-document.querySelector("details.more").addEventListener("toggle",function(){
-  if(this.open&&!viewsLoaded){viewsLoaded=true;renderTiles();}
-});
+renderTiles();
 </script>
 <script>(function(){var TH=[["system","跟隨系統"],["eva","初號機（期間限定）"],["holiday","節日限定（自動）"],["navy","深藍金"],["grey","深灰"],["black","純黑"],["light","淺色"]];var KEY="eli-fenxiang-theme-v1";
 function cur(){try{return localStorage.getItem(KEY)||"system"}catch(e){return"system"}}
