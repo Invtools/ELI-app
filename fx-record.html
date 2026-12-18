@@ -96,6 +96,7 @@ label.f{display:block;font-size:14px;font-weight:700;color:var(--dim)}label.f in
 .err{color:#f97066;font-weight:700;margin-top:12px;line-height:1.6}
 footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:24px}
 .empty{color:var(--dim);text-align:center;padding:36px 10px;line-height:1.7}
+.filterbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;margin:14px 0 4px;font-size:14px}
 </style>
 </head>
 <body>
@@ -354,7 +355,13 @@ function render(){
   }).sort(function(a,b){
     var da=a.maturity?daysTo(a.maturity):9999,db=b.maturity?daysTo(b.maturity):9999;return da-db;
   });
-  $("list").innerHTML=list.length?list.map(cardHtml).join(""):'<div class="empty">暫時沒有記錄。按「＋ 新增記錄」加入第一筆。</div>';
+  var tileNames={soon:"7 日內到期",expired:"已到期未跟進",target:"Plain FX 到／近目標價"};
+  var bar=tileFilter?'<div class="filterbar"><span>只顯示：<b>'+tileNames[tileFilter]+'</b>（'+list.length+' 筆）</span><button type="button" class="btn small" data-clear="1">顯示全部</button></div>':"";
+  var emptyMsg=!records.length?'暫時沒有記錄。按「＋ 新增記錄」加入第一筆。'
+    :tileFilter?'呢個提醒類別暫時沒有記錄。按「顯示全部」睇返所有記錄。'
+    :q?'搜尋不到符合的記錄。'
+    :'呢個類別暫時沒有記錄。';
+  $("list").innerHTML=bar+(list.length?list.map(cardHtml).join(""):'<div class="empty">'+emptyMsg+'</div>');
 }
 /* ---------- 表格 ---------- */
 function curOpts(sel){return CURS.map(function(c){return '<option'+(c===sel?" selected":"")+">"+c+"</option>"}).join("")}
@@ -426,10 +433,11 @@ function showForm(r){
 }
 /* ---------- 事件 ---------- */
 $("tiles").onclick=function(e){var b=e.target.closest("[data-tile]");if(!b)return;tileFilter=tileFilter===b.dataset.tile?"":b.dataset.tile;render()};
-$("tabs").onclick=function(e){var b=e.target.closest("[data-tab]");if(!b)return;filter=b.dataset.tab;render()};
+$("tabs").onclick=function(e){var b=e.target.closest("[data-tab]");if(!b)return;filter=b.dataset.tab;tileFilter="";render()};
 $("search").oninput=render;
 $("addBtn").onclick=function(){showForm(null)};
 $("list").onclick=function(e){
+  if(e.target.closest("[data-clear]")){tileFilter="";render();return}
   var ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]");
   if(ed){showForm(records.filter(function(r){return r.id===ed.dataset.edit})[0])}
   if(del){var r=records.filter(function(x){return x.id===del.dataset.del})[0];
