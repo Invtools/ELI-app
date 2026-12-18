@@ -47,7 +47,7 @@ try{
 [data-theme="hol-halloween"]{--bg:#0d0a08;--surface:#1c1510;--surface2:#261c15;--text:#fff4e6;--dim:#d8bfa8;--border:#4d3822;--gold:#b388ff;--gold-ink:#c9a8ff;--on-gold:#1e0a33}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:28px 16px calc(88px + env(safe-area-inset-bottom))}
-.wrap{max-width:760px;margin:0 auto}
+.wrap{max-width:920px;margin:0 auto}
 h1{font-size:32px;font-weight:800;letter-spacing:.3px}
 h1 span{display:block;margin-top:4px;color:var(--gold-ink);font-size:12px;letter-spacing:2px}
 .note{margin-top:12px;color:var(--dim);font-size:14px;line-height:1.65}
@@ -90,13 +90,35 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 .tone.up{color:var(--up,#32d583)}
 .tone.dn{color:var(--down,#f97066)}
 .brief .reload{margin-top:10px;border:1px solid var(--gold);background:transparent;color:var(--gold-ink);border-radius:999px;padding:7px 12px;font-weight:800;cursor:pointer}
+.outHead{margin-top:18px}
+.outHead h2{font-size:22px;font-weight:800}
+.outMeta{margin-top:6px;color:var(--dim);font-size:13px;line-height:1.6}
+.sheet{margin-top:12px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface)}
+.sheet h3{margin:0;padding:10px 12px;background:var(--surface2);font-size:16px;letter-spacing:1px}
+.orow{display:grid;grid-template-columns:92px 76px 1fr;gap:10px;padding:12px;border-top:1px solid var(--border)}
+.orow b{font-size:15px}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:4px 8px;border:1px solid var(--border)}
+.pill.up{color:var(--up,#32d583);border-color:var(--up,#32d583)}
+.pill.dn{color:var(--down,#f97066);border-color:var(--down,#f97066)}
+.orow p{color:var(--dim);font-size:14px;line-height:1.65}
+.orow p+p{margin-top:6px}
+.orow strong{color:var(--text)}
+.more{margin-top:18px;border:1px solid var(--border);border-radius:16px;padding:12px;background:var(--surface)}
+.more summary{cursor:pointer;font-weight:800}
 .homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:800;border-radius:999px;padding:10px 26px;bottom:calc(14px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>環球市場分析<span>GLOBAL MARKETS</span></h1>
-<p class="note">股票先選地區，再用下拉選行業。債券同樣先選類別（投資級別、非投資級別、本地貨幣），再用下拉選分類。情緒仍按該項的相關標題整理，不是本行觀點。</p>
+<p class="note">上面是資產類別的觀點及展望，每列都寫展望、支持、風險同注視。這是 2026-12-18 的討論初稿，不是本行正式觀點，亦不是買賣建議。下面先收起板塊新聞。</p>
+<section class="outHead">
+  <h2>資產類別投資觀點及展望</h2>
+  <p class="outMeta">初稿取態可以再改。內容比單段展望再拆開支持、風險同之後要看的事，方便內部討論。</p>
+  <div id="outlook"></div>
+</section>
+<details class="more">
+<summary>板塊新聞同標題摘要</summary>
 <div class="bar">
   <div class="lvl">1 · 資產</div>
   <div class="assets" id="assets"></div>
@@ -108,6 +130,7 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 <div class="path" id="path"></div>
 <div id="panel"></div>
 <div id="brief"></div>
+</details>
 <p class="foot">中國與亞洲分開列。新興市場包括印度、拉丁美洲、中東歐、中東及非洲。債券的「本地貨幣」指以發行地貨幣計價，不是美元或歐元硬貨幣債。</p>
 </div>
 <a class="homePill" href="index.html">‹ 首頁</a>
@@ -466,6 +489,46 @@ document.getElementById("sectorSel").addEventListener("change",function(){
   state.sector=this.value;
   render();
 });
+var OUTLOOK=[
+  {title:"股票",rows:[
+    {name:"美國",stance:"中性",cls:"",bits:["展望：人工智能資本開支仍然支持部分大型企業盈利，但估值不便宜，利率若再偏緊，指數進一步上升的空間會受限制。","支持：企業盈利尚未轉弱，與人工智能相關的資本開支仍是主要增長來源。","風險：市場對人工智能的定價若轉趨謹慎，加上政策利率再升，中短線波動會放大。","注視：盈利能否跟上資本開支，以及下次議息是否再偏向收緊。"]},
+    {name:"歐元區",stance:"偏多",cls:"up",bits:["展望：能源價格同個別國家財政仍會帶來波動，但區內經濟與企業盈利暫時未見全面轉差，股市有基本面支持。","支持：內需與企業盈利前景仍正，國防與工業開支對部分股份有利。","風險：能源價格維持高位、歐洲央行再收緊，以及法國等國的財政不確定性。","注視：通脹是否回落得夠快，讓利率壓力不至於蓋過盈利。"]},
+    {name:"日本",stance:"偏多",cls:"up",bits:["展望：日本股市受惠人工智能供應鏈與企業改革，但國債孳息上升、日圓政策若再收緊，會壓着金融股估值同整體股市。","支持：出口企業與半導體設備仍受全球人工智能投資帶動。","風險：日本央行進一步加息，以及估值已經不便宜。","注視：孳息升勢會否開始損害金融股以外的風險胃納。"]},
+    {name:"香港",stance:"中性",cls:"",bits:["展望：港股仍受內地政策與南向資金影響。估值不高是支持，但上升空間取決於內地增長與利率，而不是單靠本地因素。","支持：估值相對主要市場仍有折讓，南向資金仍是重要買盤。","風險：內地增長若只是平穩、刺激空間有限，港股難有趨勢性上升。","注視：內地政策是否落到企業盈利，以及美元利率對本地流動性的影響。"]},
+    {name:"中國內地",stance:"中性",cls:"",bits:["展望：政策仍希望穩定增長，人工智能與部分製造業有題材，但房地產、地方財政同企業盈利質素仍限制指數空間。","支持：若人工智能應用或產業政策出現實質進展，成長板塊會有階段性支持。","風險：內需修復慢、房地產拖累，以及企業盈利未能跟上股價預期。","注視：政策會否由口號變成訂單與盈利，尤其是消費同平台企業。"]},
+    {name:"其他亞洲市場",stance:"偏多",cls:"up",bits:["展望：台灣與南韓仍受高端晶片同記憶體需求支持，印度看內需，東盟則要分開看旅遊、銀行同商品價格。","支持：人工智能硬件鏈的訂單仍是北亞股市的主要動力。","風險：能源價格、個別國家關稅或稅務，以及全球科技股一旦回吐的連帶影響。","注視：晶片價格與資本開支指引，還有印度同東盟的內需數據。"]},
+    {name:"其他新興市場",stance:"中性",cls:"",bits:["展望：表現會很分散。商品價格支持部分拉美市場，中東地緣與個別國家選舉則會主導短期波幅。","支持：商品出口國在油價同金屬價格偏高時有盈利支持。","風險：地緣衝突、選舉結果同美元偏強，都會壓着資金流。","注視：巴西等主要市場的政策延續性，以及原油價格會否突然轉向。"]}
+  ]},
+  {title:"債券",rows:[
+    {name:"主權",stance:"中性",cls:"",bits:["展望：已發展市場政府債仍有票息，但如果政策利率再升，價格上升空間有限，不宜當成單邊看好。","支持：孳息已高於前幾年，持有到期的收入比低息年代高。","風險：聯儲局或其他央行再收緊，會先壓長年期價格。","注視：下次議息路徑，以及政府發債量會否推高期限溢價。"]},
+    {name:"投資級別企業",stance:"中性",cls:"",bits:["展望：信用質素整體仍穩，但息差已經不寬，回報主要來自票息，而不是價差再收窄。","支持：違約風險暫時低於高收益，適合作為核心持有。","風險：大型企業集中發債，以及利率再升，都會限制價格表現。","注視：新債供應量，同企業會否開始消耗現金。"]},
+    {name:"高收益",stance:"偏淡",cls:"dn",bits:["展望：高收益的息差補償相對有限，再融資同個別受壓行業的風險比票息更值得先看。","支持：在違約率未明顯上升前，票息仍然吸引一部分資金。","風險：息差偏緊、再融資成本高，一旦增長轉慢，價格回吐會快過投資級別。","注視：違約率、受壓發行人的再融資窗口，以及一級市場是否突然停頓。"]},
+    {name:"本地貨幣",stance:"中性",cls:"",bits:["展望：新興市場本地貨幣債的票息較高，但回報很大程度取決於該國匯率，不是只看債息。","支持：部分市場實質利率仍高，對願意承受匯率波動的資金有吸引力。","風險：美元偏強或個別國家政策失準，可以一次過抵消票息。","注視：美元走向，以及中國、巴西、墨西哥等權重市場的匯率。"]}
+  ]},
+  {title:"商品",rows:[
+    {name:"黃金",stance:"偏多",cls:"up",bits:["展望：黃金不完全跟增長，實際利率若再升會限制金價，但避險同央行需求仍是支持。","支持：地緣不確定性同官方部門買盤，令回調時仍有承接。","風險：美國實際利率明顯上升，或美元再走強，金價會受壓。","注視：實質孳息同美元，而不是只看風險事件的標題。"]},
+    {name:"原油",stance:"中性",cls:"",bits:["展望：供應同地緣可以同時把油價拉向兩個方向，需求亦未強到足以單邊看好，較合理是在偏高水平波動。","支持：地緣風險溢價仍在，主要產油國沒有明顯增產意願時，價格不易跌深。","風險：需求若轉弱，或供應中斷的憂慮降溫，高位油價難以維持。","注視：庫存、主要產油國的產量決定，以及全球工業需求。"]}
+  ]},
+  {title:"貨幣",rows:[
+    {name:"美元",stance:"偏多",cls:"up",bits:["展望：在其他主要央行未更具方向、而美國利率仍有偏緊可能時，美元短線仍有支持，但不是沒有回吐。","支持：利差同避險需求仍傾向美元。","風險：若美國數據轉弱、加息預期回落，美元的支持會很快收窄。","注視：美國數據同下次議息定價，相對歐元區同日本。"]},
+    {name:"歐元兌美元",stance:"偏淡",cls:"dn",bits:["展望：歐元區增長未差到要大貶，但財政同能源的不確定性，加上美元利差，限制歐元兌美元的上升空間。","支持：若歐洲經濟數據保持韌性，歐元有技術性反彈。","風險：能源價格、個別成員國財政，以及美國利率再升。","注視：歐美利差，同歐洲央行會否比市場預期更鷹。"]},
+    {name:"日圓",stance:"偏淡",cls:"dn",bits:["展望：息差仍然不利日圓，但日本央行若繼續收緊，加上當局在乎過快貶值，日圓是雙向而不是單邊。","支持：若日本利率再升，或環球風險資產回吐，日圓可以快速反彈。","風險：在利差未明顯收窄前，融資買日圓仍易被軋。","注視：日本央行步伐，以及美元兌日圓是否再近市場認為的干預區。"]},
+    {name:"人民幣",stance:"中性",cls:"",bits:["展望：人民幣主要看內地增長、中美利差同中間價取向，短線更宜視為區間，而不是趨勢貶值或升值。","支持：若出口與政策穩定，中間價會限制過快貶值。","風險：美元偏強、內需偏弱，或資金流出增加。","注視：中間價、出口數據，以及美元利率。"]}
+  ]}
+];
+function renderOutlook(){
+  document.getElementById("outlook").innerHTML=OUTLOOK.map(function(group){
+    var rows=group.rows.map(function(r){
+      return '<div class="orow"><b>'+esc(r.name)+'</b><div><span class="pill '+esc(r.cls)+'">'+esc(r.stance)+'</span></div><div>'+
+        r.bits.map(function(bit){
+          var i=bit.indexOf("：");
+          return "<p><strong>"+esc(bit.slice(0,i))+"</strong>"+esc(bit.slice(i))+"</p>";
+        }).join("")+"</div></div>";
+    }).join("");
+    return '<section class="sheet"><h3>'+esc(group.title)+'</h3>'+rows+"</section>";
+  }).join("");
+}
+renderOutlook();
 render();
 </script>
 </body>
