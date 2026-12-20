@@ -148,7 +148,7 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 </div>
 <a class="homePill" href="index.html">‹ 首頁</a>
 <script>
-var REPORTS=[{date:"2026-12-19",label:"2026年12月19日（星期六）",file:"reports/2026-12-19.html?v=1"},{date:"2026-12-18",label:"2026年12月18日（星期五）",file:"reports/2026-12-18.html?v=3"}];
+var REPORTS=[{date:"2026-12-20",label:"2026年12月20日（星期日）・本週回顧＋下週前瞻",file:"reports/2026-12-20.html?v=1"},{date:"2026-12-19",label:"2026年12月19日（星期六）",file:"reports/2026-12-19.html?v=1"},{date:"2026-12-18",label:"2026年12月18日（星期五）",file:"reports/2026-12-18.html?v=3"}];
 var list=document.getElementById("reportList");
 if(!REPORTS.length){list.innerHTML='<div class="empty">暫時未有報告，下一份將於下一個交易日早上上載。</div>';}
 else{list.innerHTML=REPORTS.slice(0,30).map(function(r){return '<a class="rcard" href="'+r.file+'"><div><b>'+r.label+'</b><span>市場事件・美股・港股・外匯・投資部署・產品建議</span></div><i>開啟 ›</i></a>';}).join("");}
