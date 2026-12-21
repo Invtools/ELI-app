@@ -485,11 +485,17 @@
       label.f input, label.f select, label.f textarea {
         /* min-width:0 好重要：iOS 日期欄有內建最小闊度，唔壓住會撐出
            fieldset 造成橫向溢出，連帶捲動手勢都亂 */
-        width: 100%; min-width: 0; max-width: 100%;
+        width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
         padding: 8px 10px; border: 1px solid var(--border);
         border-radius: 9px; background: var(--surface);
       }
-      fieldset { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin: 14px 0 0; background: var(--surface); min-width: 0; }
+      /* iOS Safari 日期欄：appearance:none 先肯跟 width，否則內建最小闊度撐出卡邊 */
+      input[type="date"] {
+        -webkit-appearance: none; appearance: none;
+        width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
+      }
+      input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+      fieldset { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin: 14px 0 0; background: var(--surface); min-width: 0; min-inline-size: 0; }
       legend { font-weight: 700; font-size: 14px; padding: 0 6px; }
       .checkline { display: flex; align-items: center; gap: 8px; min-height: 2.25rem; font-size: 13.5px; }
       .checkline input { width: 20px; height: 20px; }
