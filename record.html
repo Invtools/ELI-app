@@ -6145,5 +6145,42 @@ setInterval(function () {
   if(document.readyState!=="loading")sync();else document.addEventListener("DOMContentLoaded",sync);
 })();
 </script>
+<!-- Invtools 新用戶三步教學（未設定密碼先顯示） -->
+<style>
+#invTut{position:fixed;inset:0;z-index:9999;background:rgba(3,8,18,.88);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+#invTut .box{background:#0b1522;border:1px solid #c9a227;border-radius:20px;max-width:420px;width:100%;max-height:94vh;overflow:auto;padding:18px;box-sizing:border-box;color:#f5eeda}
+#invTut h2{margin:0 32px 12px 0;color:#e8c766;font-size:20px}
+#invTut .x{float:right;background:none;border:0;color:#f5eeda;font-size:22px;cursor:pointer}
+#invTut img{display:block;margin:0 auto;width:min(190px,52vw);aspect-ratio:380/822;object-fit:cover;object-position:top;border:2px solid #c9a227;border-radius:28px;background:#0b1522}
+#invTut h3{text-align:center;margin:14px 0 6px;font-size:19px}
+#invTut p{line-height:1.65;margin:0 0 10px}
+#invTut .dots{text-align:center;letter-spacing:8px;color:#c9a227;margin:8px 0}
+#invTut .row{display:flex;gap:10px}
+#invTut .row button{flex:1;padding:13px;border-radius:12px;border:1px solid #c9a227;font-size:16px;cursor:pointer}
+#invTut .skip{background:transparent;color:#f5eeda}
+#invTut .next{background:#e8c766;color:#14100a;font-weight:700}
+</style>
+<script>
+(function(){try{
+ if(localStorage.getItem("invtoolsTutorialDoneV1")==="1")return;
+ var eli=false;try{var o=JSON.parse(localStorage.getItem("eli-fenxiang-trades-v1")||"null");eli=!!(o&&o.format==="eli-encrypted-vault-v1")}catch(e){}
+ var fx=!!localStorage.getItem("fxRecordsEncV1");
+ var page=location.pathname.split("/").pop()||"index.html";
+ var show=(page==="record.html")?!eli:(page==="fx-record.html")?!fx:(!eli&&!fx);
+ if(!show)return;
+ var steps=[
+  ["tutorial/step1-home.jpg","第 1 步：加入主畫面","iPhone 用 Safari 撳「分享」→「加入主畫面」；Android 用 Chrome 選單→「加到主畫面」。之後好似 App 咁一撳就開。"],
+  ["tutorial/step2-password.jpg","第 2 步：設定密碼","第一次入記錄頁，設定 App 密碼，記錄加密存喺你部裝置。忘記密碼無法重設，請記住；之後可開 Face ID／Touch ID 解鎖。"],
+  ["tutorial/step3-backup.jpg","第 3 步：定期備份","首頁撳「一鍵全備份」儲存檔案。換電話或清除瀏覽器資料之前先備份，新裝置用「還原備份」就攞得返。"]],i=0;
+ var d=document.createElement("div");d.id="invTut";d.setAttribute("role","dialog");d.setAttribute("aria-label","歡迎使用 Invtools");
+ function done(){try{localStorage.setItem("invtoolsTutorialDoneV1","1")}catch(e){}d.remove()}
+ function render(){
+  d.innerHTML='<div class="box"><button class="x" aria-label="關閉">×</button><h2>歡迎使用 Invtools</h2><img alt="實機畫面" src="'+steps[i][0]+'"><h3>'+steps[i][1]+'</h3><p>'+steps[i][2]+'</p><div class="dots">'+steps.map(function(_,j){return j===i?"●":"○"}).join("")+'</div><div class="row"><button class="skip">跳過</button><button class="next">'+(i===2?"完成，開始使用":"下一步")+'</button></div></div>';
+  d.querySelector(".x").onclick=done;d.querySelector(".skip").onclick=done;
+  d.querySelector(".next").onclick=function(){if(i<2){i++;render()}else done()};
+ }
+ render();document.body.appendChild(d);
+}catch(e){}})();
+</script>
 </body>
 </html>
