@@ -174,7 +174,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <button class="btn ghost" id="bioCancelBtn" type="button">取消</button></div></div>
 <p class="note">開啟時須輸入一次 App 密碼確認，其後鎖定畫面可使用 Face ID／Touch ID 解鎖；如取消或認證失敗，可隨時改為輸入密碼。生物認證憑證綁定你開啟時的網址，更換裝置或網址須在該處重新開啟。如裝置或瀏覽器不支援安全的 WebAuthn PRF 金鑰包裝，App 不會降低保安強行開啟，會維持密碼解鎖並明確告知你。</p>
 </section>
-<footer>免責聲明：本頁只供記錄及跟進參考，並不構成投資建議或買賣要約。匯率為公開參考價（Frankfurter／歐洲央行 ECB 每日參考匯率，人民幣為離岸 CNH），與銀行報價或有差異，並非銀行報價；到期接貨貨幣預判只按現價估算，一切以銀行確認書及到期定價為準。投資涉及風險，匯率可升可跌。</footer>
+<footer>免責聲明：本頁只供內部同事記錄及跟進參考，請勿轉發客戶，並不構成投資建議或買賣要約。匯率為公開參考價（Frankfurter／歐洲央行 ECB 每日參考匯率，人民幣為離岸 CNH），與銀行報價或有差異，並非銀行報價；到期接貨貨幣預判只按現價估算，一切以銀行確認書及到期定價為準。投資涉及風險，匯率可升可跌。</footer>
 </div>
 </div>
 <div class="popwrap" id="fxPop"><div class="pop" role="dialog" aria-modal="true" aria-label="FX 提醒"><h3>🔔 FX 提醒</h3><p class="note" id="fxPopNote"></p><div id="fxPopList"></div><div class="row" style="margin-top:14px"><button class="btn" id="fxPopClose" type="button">知道了</button><button class="btn ghost" id="fxPopLater" type="button">稍後再提</button></div></div></div>
@@ -272,7 +272,7 @@ function plainBuyAmount(r){
   var base=PRIO[r.buy]<PRIO[r.sell]?r.buy:r.sell;
   return r.sell===base?r.amount*r.dealt:r.amount/r.dealt;
 }
-/* Plain FX 是否到目標：買入貨幣升至目標（以配對方向計，目標價同成交價同方向輸入） */
+/* Plain FX 是否到提示價：買入貨幣升至提示價（以配對方向計，到價提示價同成交價同方向輸入） */
 function targetStatus(buyCcy,sellCcy,target){
   var p=pairRate(buyCcy,sellCcy);if(!p)return{spot:null,at:false,near:false};
   var at=false,near=false;
@@ -607,7 +607,7 @@ function fxPopupCandidates(){
     if((r.type==="plain"||r.type==="switch")&&r.target){
       var st=r.type==="plain"?plainStatus(r):switchStatus(r);
       if(st.spot&&(st.at||st.near)){var k2=r.id+"|tgt|"+r.target;
-        if(seen[k2]!==today)out.push({key:k2,id:r.id,tile:"target",html:"<b>"+(st.at?"已到目標價":"接近目標價")+"</b> "+esc(r.client||"（未填客戶）")+" · "+esc(TYPES[r.type])+" · "+esc(amtTxt)+" · "+esc(st.spot.pair)+" 現價 "+rateFmt(st.spot.rate)+"／目標 "+rateFmt(r.target)});}}
+        if(seen[k2]!==today)out.push({key:k2,id:r.id,tile:"target",html:"<b>"+(st.at?"已到提示價":"接近提示價")+"</b> "+esc(r.client||"（未填客戶）")+" · "+esc(TYPES[r.type])+" · "+esc(amtTxt)+" · "+esc(st.spot.pair)+" 現價 "+rateFmt(st.spot.rate)+"／提示 "+rateFmt(r.target)});}}
   });
   return out;
 }
@@ -730,10 +730,10 @@ function cardHtml(r){
     var s=plainStatus(r);alert=s.at||s.near;
     var buyAmt=plainBuyAmount(r);
     body+=kv("賣出（原貨幣）",esc(r.sell)+" "+fmt(r.amount))+kv("買入（按成交價）",esc(r.buy)+" "+fmt(buyAmt));
-    body+=kv("成交價",rateFmt(r.dealt))+(r.target?kv("目標價",rateFmt(r.target)):"")+(r.stop?kv("止蝕位",rateFmt(r.stop)):"");
+    body+=kv("成交價",rateFmt(r.dealt))+(r.target?kv("到價提示價",rateFmt(r.target)):"")+(r.stop?kv("止蝕位",rateFmt(r.stop)):"");
     if(s.spot){body+=kv("現價（"+s.spot.pair+"）",'<span class="hl">'+rateFmt(s.spot.rate)+"</span>");
       body+=kv("距成交價",pct(dist(s.spot.rate,r.dealt)));
-      if(r.target)body+=kv("距目標價",'<span class="'+(alert?"bad":"")+'">'+pct(dist(s.spot.rate,r.target))+(s.at?" 已到目標價":s.near?" 接近目標價":"")+"</span>");
+      if(r.target)body+=kv("距提示價",'<span class="'+(alert?"bad":"")+'">'+pct(dist(s.spot.rate,r.target))+(s.at?" 已到提示價":s.near?" 接近提示價":"")+"</span>");
       if(r.stop)body+=kv("距止蝕位",pct(dist(s.spot.rate,r.stop)));
     }else body+=kv("現價","匯率未載入");
     body+=kv("交易日期",esc(r.tradeDate||"—"));
@@ -787,7 +787,7 @@ function cardHtml(r){
     var p=pairRate(r.from,r.to);
     body+=kv("原貨幣 → 新貨幣",esc(r.from)+" → "+esc(r.to))+kv("金額",esc(r.from)+" "+fmt(r.amount));
     body+=kv("約定匯率",rateFmt(r.agreed))+(p?kv("現價（"+p.pair+"）",'<span class="hl">'+rateFmt(p.rate)+"</span> 距約定 "+pct(dist(p.rate,r.agreed))):kv("現價","匯率未載入"));
-    if(r.target)body+=kv("目標價（到價提示）",rateFmt(r.target)+(ss.spot?' <span class="'+(ss.at||ss.near?"bad":"")+'">距目標 '+pct(dist(ss.spot.rate,r.target))+(ss.at?" 已到目標價":ss.near?" 接近目標價":"")+"</span>":""));
+    if(r.target)body+=kv("到價提示價",rateFmt(r.target)+(ss.spot?' <span class="'+(ss.at||ss.near?"bad":"")+'">距提示 '+pct(dist(ss.spot.rate,r.target))+(ss.at?" 已到提示價":ss.near?" 接近提示價":"")+"</span>":""));
     body+=kv("底層產品",r.underlying==="clpgd"?"CLPGD":"定期存款");
     body+=kv("轉換方式",r.underlying==="clpgd"?"只轉本金，利息到期以原貨幣收取":"本金連利息一併轉換");
     body+=kv("到期日",maturityText(r));
@@ -838,7 +838,7 @@ function pickShown(list,group,tile){
 }
 function render(keepScroll){var _sy=keepScroll?window.scrollY:null;renumberChains();ensureFixings();
   var rem=reminders();
-  var tiles=[["soon",rem.soon,"7 日內到期"],["expired",rem.expired,"已到期未跟進"],["target",rem.atTarget,"Plain FX／活轉 到／近目標價"]];
+  var tiles=[["soon",rem.soon,"7 日內到期"],["expired",rem.expired,"已到期未跟進"],["target",rem.atTarget,"Plain FX／活轉 到／近提示價"]];
   $("tiles").innerHTML=tiles.map(function(t){
     return '<button type="button" class="tile'+(t[1]>0?" hot":"")+(tileFilter===t[0]?" on":"")+'" data-tile="'+t[0]+'"><div class="n">'+t[1]+'</div><div class="l">'+t[2]+'</div></button>';
   }).join("");
@@ -857,7 +857,7 @@ function render(keepScroll){var _sy=keepScroll?window.scrollY:null;renumberChain
     return (filter==="all"||r.type===filter)&&inTile(r)&&(!q||(r.client||"").toLowerCase().indexOf(q)>=0||(r.rm||"").toLowerCase().indexOf(q)>=0||(r.productCode||"").toLowerCase().indexOf(q)>=0);
   });
   list=sortRecords(list,sortMode);
-  var tileNames={soon:"7 日內到期",expired:"已到期未跟進",target:"Plain FX／活轉 到／近目標價"};
+  var tileNames={soon:"7 日內到期",expired:"已到期未跟進",target:"Plain FX／活轉 到／近提示價"};
   var bar=tileFilter?'<div class="filterbar"><span>只顯示：<b>'+tileNames[tileFilter]+'</b>（'+list.length+' 筆）</span><button type="button" class="btn small" data-clear="1">顯示全部</button></div>':"";
   var emptyMsg=!records.length?'暫時沒有記錄。按「＋ 新增記錄」加入第一筆。':tileFilter?'呢個提醒類別暫時沒有記錄。按「顯示全部」睇返所有記錄。':q?'搜尋不到符合的記錄。':'呢個類別暫時沒有記錄。';
   var shown=sortRecords(pickShown(list,groupChain,tileFilter),sortMode);
@@ -899,7 +899,7 @@ function showForm(r){
       x+=field("沽出貨幣",'<select name="sell">'+curOpts(r&&r.sell||"HKD")+"</select>");
       x+=field("賣出額（原貨幣）",inp("amount",r&&r.amount,"number","any"));
       x+=field("成交價（市場慣例配對）",inp("dealt",r&&r.dealt,"number","any"));
-      x+=field("目標價（可選，同方向）",inp("target",r&&r.target,"number","any"));
+      x+=field("到價提示價（可選，同方向）",inp("target",r&&r.target,"number","any"));
       x+=field("止蝕位（可選）",inp("stop",r&&r.stop,"number","any"));
       x+=field("交易日期",inp("tradeDate",r&&r.tradeDate||new Date().toISOString().slice(0,10),"date"));
     }else if(tt==="clpd"){
@@ -934,7 +934,7 @@ function showForm(r){
       x+=field("新貨幣",'<select name="to">'+curOpts(r&&r.to||"USD")+"</select>");
       x+=field("金額（原貨幣）",inp("amount",r&&r.amount,"number","any"));
       x+=field("約定匯率（市場慣例配對）",inp("agreed",r&&r.agreed,"number","any"));
-      x+=field("目標價（可選，新貨幣升至此價提示，同方向）",inp("target",r&&r.target,"number","any"));
+      x+=field("到價提示價（可選，新貨幣升至此價提示，同方向）",inp("target",r&&r.target,"number","any"));
       x+=field("底層產品",'<select name="underlying"><option value="td"'+(r&&r.underlying!=="clpgd"?" selected":"")+'>定期存款（本加息一併轉）</option><option value="clpgd"'+(r&&r.underlying==="clpgd"?" selected":"")+'>CLPGD（只轉本金）</option></select>');
       x+=field("到期日",inp("maturity",r&&r.maturity,"date"));
       x+=field("交易日期（活轉議定日）",inp("switchDate",r&&r.switchDate||new Date().toISOString().slice(0,10),"date"));

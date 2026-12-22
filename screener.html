@@ -446,14 +446,14 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </div>
   </div>
   <nav class="shortcutbar" aria-label="快速前往">
-    <button type="button" class="shortcut" data-shortcut="suggestPanel">建議推薦</button>
+    <button type="button" class="shortcut" data-shortcut="suggestPanel">組合篩選</button>
     <button type="button" class="shortcut" data-shortcut="lookupPanel">即時查股</button>
     <button type="button" class="shortcut" data-shortcut="screener">候選池</button>
     <button type="button" class="shortcut" data-shortcut="basketPanel">自選 Basket</button>
     <button type="button" class="shortcut" data-shortcut="termsView">製作 Terms 圖</button>
   </nav>
-  <p class="snapshot">主要用途：<b>挑選哪些股票適合用作 ELI underlying</b> —— IV／波幅高（票息潛力大）＋相對有利好因素（趨勢向好、並非持續陰跌的弱勢股），並由程式<b>自動建議推薦</b>，無需自行逐隻組合。<br>
-  <b>每日自動更新數據</b>：開啟程式時會自動檢查，如數據並非最新交易日收市數據（或已相隔一個曆日／已有新收市數據），程式會自動向公開來源（東方財富優先，無法連接時以騰訊作後備，兩者均無法連接時再試第三後備渠道——美股及美股指數用新浪財經，港股用騰訊備用域名，邊個通就用邊個，卡上標明實際來源）取得最新約一年日線數據，更新全部候選股（港股＋美股）及指數，重新計算波幅（IV 代理）、MA、RSI、評級、十個策略推薦及圖表；同一日重新開啟會使用本機快取，不會重複取得。港股與美股收市時間不同，數據日期逐個市場標明；週末／假期會顯示最近交易日收市。免費公開報價可能延遲，並非交易所即時授權報價。</p>
+  <p class="snapshot">主要用途：<b>挑選哪些股票適合用作 ELI underlying</b> —— IV／波幅高（票息潛力大）＋相對有利好因素（趨勢向好、並非持續陰跌的弱勢股），並由程式<b>自動組合篩選</b>，無需自行逐隻組合。<br>
+  <b>每日自動更新數據</b>：開啟程式時會自動檢查，如數據並非最新交易日收市數據（或已相隔一個曆日／已有新收市數據），程式會自動向公開來源（東方財富優先，無法連接時以騰訊作後備，兩者均無法連接時再試第三後備渠道——美股及美股指數用新浪財經，港股用騰訊備用域名，邊個通就用邊個，卡上標明實際來源）取得最新約一年日線數據，更新全部候選股（港股＋美股）及指數，重新計算波幅（IV 代理）、MA、RSI、評級、十個策略組合及圖表；同一日重新開啟會使用本機快取，不會重複取得。港股與美股收市時間不同，數據日期逐個市場標明；週末／假期會顯示最近交易日收市。免費公開報價可能延遲，並非交易所即時授權報價。</p>
   <div class="databar" id="dataBar">
     <div class="dstat" id="dataStatus" aria-live="polite">正在檢查數據日期…</div>
     <button type="button" class="ghost" id="refreshDataBtn">立即更新</button>
@@ -465,17 +465,17 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
   <div class="indices" id="indices" aria-label="主要指數"></div>
 
-  <button type="button" class="terms-cta" id="openTermsBtn">輸入 Issuer Terms／製作客戶圖 ›</button>
+  <button type="button" class="terms-cta" id="openTermsBtn">輸入 Issuer Terms／製作條款圖 ›</button>
 
   <section class="panel suggest" id="suggestPanel">
     <h2>建議：單頭／Basket（程式自動組合）</h2>
-    <p class="sub">無需自行逐隻挑選：選擇<b>市場、策略、隻數</b>，程式會即時按所選策略重新評分，提供首三個推薦供您選擇（<b>港股與美股分開</b>，不會混合組合）。組合 Basket 時並非只挑選評分最高的幾隻股票——會以 worst-of 邏輯檢查<b>最弱一環不可太弱、成員相關性、板塊是否過於集中</b>，並說明取捨。選定後點擊「複製組合」，即可貼上並向 issuer 索取報價；或點擊「以此組合輸入 Terms」製作客戶圖；程式<b>不會估算 coupon</b>，實際票息及能否以整籃形式出價，以 issuer 報價為準。您自行加入的股票加入候選池後，如評級達標，會自動納入重新計算。</p>
+    <p class="sub">無需自行逐隻挑選：選擇<b>市場、策略、隻數</b>，程式會即時按所選策略重新評分，提供首三個組合供您選擇（<b>港股與美股分開</b>，不會混合組合）。組合 Basket 時並非只挑選評分最高的幾隻股票——會以 worst-of 邏輯檢查<b>最弱一環不可太弱、成員相關性、板塊是否過於集中</b>，並說明取捨。選定後點擊「複製組合」，即可貼上並向 issuer 索取報價；或點擊「以此組合輸入 Terms」製作條款圖；程式<b>不會估算 coupon</b>，實際票息及能否以整籃形式出價，以 issuer 報價為準。您自行加入的股票加入候選池後，如評級達標，會自動納入重新計算。</p>
     <div class="suggest-controls">
       <div class="control-row">
         <span class="control-lab" id="suggestMarketLab">市場</span>
         <div class="seg" role="group" aria-labelledby="suggestMarketLab">
-          <button type="button" data-suggest-market="HK" aria-pressed="true">港股推薦</button>
-          <button type="button" data-suggest-market="US" aria-pressed="false">美股推薦</button>
+          <button type="button" data-suggest-market="HK" aria-pressed="true">港股組合</button>
+          <button type="button" data-suggest-market="US" aria-pressed="false">美股組合</button>
         </div>
       </div>
       <div class="control-row">
@@ -516,15 +516,15 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     <div id="suggestOut"></div>
     <p class="msg" id="suggestMsg" aria-live="polite"></p>
     <details class="method">
-      <summary>策略與隻數如何選擇？推薦如何組合？（並非只挑選最高分）</summary>
+      <summary>策略與隻數如何選擇？組合如何組合？（並非只挑選最高分）</summary>
       <div>
         <b>十個策略</b>（首五個為基本策略，後五個為主題策略）：<b>高票息進取</b> IV／波幅優先，適合追求票息、接受接貨風險的客戶；<b>平衡</b>波幅與趨勢並重，適合大多數客戶；<b>保守穩健</b>趨勢平穩、波幅不過高、最弱一環須較強，適合保守型客戶，票息通常較低；<b>利好趨勢</b>趨勢向好及相對有利好因素優先（站上均線、近 3 個月有動力、RSI 未超買），適合重視 KO 機會與安全邊際的客戶，須防範追高後回吐；<b>安全邊際</b>股價位置偏低、距離 52 週高位有折讓、與支持位有緩衝者優先，適合希望買貨價相對便宜的客戶，但低位可能屬於弱勢，須查看趨勢有否轉差；<b>同板塊組合</b>全籃同一板塊（可自行選擇板塊，或由程式挑選最強板塊），相關性通常較高、同升同跌，票息通常較低，但一隻股票甩隊拖累全籃的機會亦較低，代價是板塊下跌時全籃同時受壓、沒有分散；<b>傳統股</b>只選傳統藍籌／舊經濟穩健股（候選池現以銀行、保險、能源及交易所為主，尚未有地產、公用、電訊預設股），趨勢穩陣與最弱一環優先，票息通常較低；<b>收息股組合</b>只選已知收息股名單（標示「高息」／「穩定派息」），適合即使接貨亦不介意持有收息的客戶——程式未有可靠的公開股息率數據來源，不會估算股息率，實際股息率以公司最新派息公布為準，下單前須查閱；<b>熱門活躍股</b>以近 20 日平均成交額排名優先（成交額來自東方財富／騰訊／第三後備公開日線，數據日期逐隻標明），成交活躍、客人熟悉的大牌股為主，流動性高，發行商對沖較容易，定價通常較好，但熱門股波幅及估值可以偏高；<b>科技主題股</b>只選 AI、半導體、互聯網平台等科技主題股，波幅高、票息潛力大，但科技股回吐及業績波動風險亦最高。轉換策略會即時重新評分及重新組合，同一隻股票在不同策略下的排名可以相差甚遠。<br>
-        <b>入圍門檻</b>：成員策略評分須達門檻（一般 55 分或以上；利好趨勢 45 分，另加趨勢分 40 或以上）、日均成交額至少約 0.5 億；進取型另外要求 60 日歷史波幅（IV 代理）達 32% 或以上，保守型波幅不超過 55%，安全邊際策略不會挑選貼近 52 週高位或波幅超過 85% 的股票；同板塊策略因同一板塊內選擇有限，門檻為 36 分，最弱一環評分偏低時警告欄會特別標明，須慎選；傳統股、收息股及科技主題策略門檻分別為 40、42 及 40 分，並只限於已分類名單內的股票，自行加入的股票須先在查詢卡或「自行加入的股票」清單揀板塊／傳統／收息／科技分類，分類後會納入此四個策略；熱門活躍股以近 20 日平均成交額在該市場候選池的排名計分，排名須在前列（百分位 55 或以上）且策略評分達 50 分，沒有成交額數據的股票不會入圍，程式不會估算成交額。合格股票不足以組成所選隻數時，會放寬評分，仍給出最接近的組合，不會留空。如合資格股票不足，程式寧願顯示未有合適推薦，也不會勉強將弱勢股加入組合。<br>
-        <b>worst-of 計算方法</b>：先取策略評分最高的合資格股票，窮舉該隻數的所有組合逐一評分：平均評分與<b>最弱一隻評分</b>佔最大比重（最弱的一隻決定整籃的 KO 與接貨風險，保守策略再加重最弱一環），再考慮平均波幅是否適合該策略、相關性是否貼近該策略目標；同板塊成員（同板塊策略除外，該策略反而以高相關性換取一致性）、趨勢下跌、RSI 超買、貼近一年低位、短期波幅急升都會扣分。首三個推薦之間如有重疊成員會被扣分，使三個推薦確實為不同選擇，而非同一組合更換一隻股票。<br>
+        <b>入圍門檻</b>：成員策略評分須達門檻（一般 55 分或以上；利好趨勢 45 分，另加趨勢分 40 或以上）、日均成交額至少約 0.5 億；進取型另外要求 60 日歷史波幅（IV 代理）達 32% 或以上，保守型波幅不超過 55%，安全邊際策略不會挑選貼近 52 週高位或波幅超過 85% 的股票；同板塊策略因同一板塊內選擇有限，門檻為 36 分，最弱一環評分偏低時警告欄會特別標明，須慎選；傳統股、收息股及科技主題策略門檻分別為 40、42 及 40 分，並只限於已分類名單內的股票，自行加入的股票須先在查詢卡或「自行加入的股票」清單揀板塊／傳統／收息／科技分類，分類後會納入此四個策略；熱門活躍股以近 20 日平均成交額在該市場候選池的排名計分，排名須在前列（百分位 55 或以上）且策略評分達 50 分，沒有成交額數據的股票不會入圍，程式不會估算成交額。合格股票不足以組成所選隻數時，會放寬評分，仍給出最接近的組合，不會留空。如合資格股票不足，程式寧願顯示未有合適組合，也不會勉強將弱勢股加入組合。<br>
+        <b>worst-of 計算方法</b>：先取策略評分最高的合資格股票，窮舉該隻數的所有組合逐一評分：平均評分與<b>最弱一隻評分</b>佔最大比重（最弱的一隻決定整籃的 KO 與接貨風險，保守策略再加重最弱一環），再考慮平均波幅是否適合該策略、相關性是否貼近該策略目標；同板塊成員（同板塊策略除外，該策略反而以高相關性換取一致性）、趨勢下跌、RSI 超買、貼近一年低位、短期波幅急升都會扣分。首三個組合之間如有重疊成員會被扣分，使三個組合確實為不同選擇，而非同一組合更換一隻股票。<br>
         <b>隻數取捨</b>：<b>單頭</b>沒有 worst-of 拖累，KO 與接貨只取決於一隻股票，條款通常簡單，但風險全部集中於一隻股票，該股如出現問題，沒有其他成員分擔；<b>2 隻</b>少一隻成分股，拖累較小，票息通常較低；<b>3 隻</b>是常見的平衡點；<b>4 隻</b>多一隻 worst-of 成分股，票息潛力通常最高，但一隻股票表現落後而拖累全籃的機會亦最高，選擇前須接受此取捨。<br>
         <b>相關性取捨</b>：相關性低，發行商通常可提供較高票息，但成員中容易有一隻表現落後，在 worst-of 機制下拖累全籃；相關性高，同升同跌、KO 較為一致、較為穩健，但票息通常較低，大市或板塊下跌時全籃亦會受壓。進取型偏好以低相關性換取票息，保守型偏好以較高相關性換取一致性。<br>
         <b>板塊</b>：預設候選股按主要業務分板塊（銀行、保險、互聯網、半導體、電動車等），同板塊成員會扣分（同板塊組合策略除外，該策略全籃同一板塊），避免全籃同一板塊風險疊加；自行加入的股票可自行揀板塊分類，未分類會標示「未分類」，集中度須人手核實。<br>
-        推薦只是篩選起點：下單前請查閱業績公佈日期及消息面；實際 coupon、KO／KI 條款及哪些股票可用作 underlying，以 BNP／GS／UBS／HSBC 當日定價及名單為準。
+        組合只是篩選起點：下單前請查閱業績公佈日期及消息面；實際 coupon、KO／KI 條款及哪些股票可用作 underlying，以 BNP／GS／UBS／HSBC 當日定價及名單為準。
       </div>
     </details>
   </section>
@@ -581,7 +581,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
   <section class="panel" id="basketPanel">
     <h2>自選 Basket 組合檢查（進階 · worst-of）</h2>
-    <p class="sub">如希望自行組合或修改上方的建議，可使用此處：在下方直接輸入港股代號或美股 ticker 加入 Basket，或在建議推薦點擊「載入自選檢查」，或在候選卡點擊「加入自選 Basket」，選擇 2–4 隻股票組成一籃。直接輸入的股票如尚未在候選池，查得數據後會直接加入 Basket，並同時加入候選池、標示「自行加入」。FCN 多數採用 worst-of：一隻股票拖累，全籃均受影響，因此亦須查看相關性及最弱的一隻。</p>
+    <p class="sub">如希望自行組合或修改上方的篩選結果，可使用此處：在下方直接輸入港股代號或美股 ticker 加入 Basket，或在組合篩選點擊「載入自選檢查」，或在候選卡點擊「加入自選 Basket」，選擇 2–4 隻股票組成一籃。直接輸入的股票如尚未在候選池，查得數據後會直接加入 Basket，並同時加入候選池、標示「自行加入」。FCN 多數採用 worst-of：一隻股票拖累，全籃均受影響，因此亦須查看相關性及最弱的一隻。</p>
     <div class="basket-add">
       <div class="basket-add-head"><span>自行輸入股票加入 Basket</span><span class="count" id="basketAddCount"></span></div>
       <form id="basketAddForm">
@@ -618,7 +618,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
           <label>股票<select id="alertSymbol"></select></label>
           <div class="row">
             <label>條件<select id="alertDir"><option value="above">升穿／到達</option><option value="below">跌穿／到達</option></select></label>
-            <label>目標價<input id="alertPrice" type="number" step="any" min="0" required placeholder="例如 90"></label>
+            <label>到價提示價<input id="alertPrice" type="number" step="any" min="0" required placeholder="例如 90"></label>
           </div>
           <button class="primary" type="submit">加入提示</button>
         </form>
@@ -637,7 +637,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </section>
     <section class="panel" style="margin-top:0">
       <h2>匯出／匯入（備份及轉換裝置）</h2>
-      <p class="sub">記錄會自動儲存於本機裝置，無需每次匯出。此處的 JSON 匯出／匯入保留作備份及轉換裝置之用：內容包括自選股、到價提示、Basket、自行加入的股票（連日線數據）、Issuer Terms 輸入內容、客戶圖技術指標開關、升跌顏色選擇（預設綠升紅跌）及建議推薦的市場／策略／隻數選擇。匯入後會取代現有清單，並自動儲存於本機裝置。</p>
+      <p class="sub">記錄會自動儲存於本機裝置，無需每次匯出。此處的 JSON 匯出／匯入保留作備份及轉換裝置之用：內容包括自選股、到價提示、Basket、自行加入的股票（連日線數據）、Issuer Terms 輸入內容、條款圖技術指標開關、升跌顏色選擇（預設綠升紅跌）及組合篩選的市場／策略／隻數選擇。匯入後會取代現有清單，並自動儲存於本機裝置。</p>
       <div class="btnrow">
         <button class="primary" id="exportBtn" type="button">下載 JSON</button>
         <button class="ghost" id="copyBtn" type="button">複製 JSON</button>
@@ -664,14 +664,14 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
 <div id="termsView" hidden>
   <div class="top">
-    <button type="button" class="ghost" id="backToMainBtn">← 返回選股／建議推薦</button>
+    <button type="button" class="ghost" id="backToMainBtn">← 返回選股／組合篩選</button>
   </div>
-  <h1 style="margin-top:14px">輸入 Issuer Terms<span class="tag">製作客戶圖</span></h1>
-  <p class="snapshot">取得 issuer 報價後，將條款全部輸入下方，下方會即時生成一張簡潔的客戶圖（按 Excel 模板欄位及中英標籤，深藍金版本）。正在輸入的條款及 underlying 會自動儲存於本機裝置，返回選股頁或重新整理後再進入仍會保留；生成客戶圖後仍建議下載圖片或截圖保存。</p>
+  <h1 style="margin-top:14px">輸入 Issuer Terms<span class="tag">製作條款圖</span></h1>
+  <p class="snapshot">取得 issuer 報價後，將條款全部輸入下方，下方會即時生成一張簡潔的條款圖（按 Excel 模板欄位及中英標籤，深藍金版本）。正在輸入的條款及 underlying 會自動儲存於本機裝置，返回選股頁或重新整理後再進入仍會保留；生成條款圖後仍建議下載圖片或截圖保存。</p>
 
   <section class="panel" style="margin-top:14px">
     <h2>1. 產品與條款</h2>
-    <p class="sub">KO／Coupon Barrier、Strike、KI 及 Tenor <b>一開始留空</b>，須按 issuer 報價逐項填寫；未填齊不可生成／下載客戶圖，避免誤用預設數字。欄位內的灰色數字只是格式例子，並非預設值。</p>
+    <p class="sub">KO／Coupon Barrier、Strike、KI 及 Tenor <b>一開始留空</b>，須按 issuer 報價逐項填寫；未填齊不可生成／下載條款圖，避免誤用預設數字。欄位內的灰色數字只是格式例子，並非預設值。</p>
     <div class="toolbar" style="margin-top:0">
       <div class="seg" role="group" aria-label="產品類型">
         <button type="button" data-terms-product="FCN" aria-pressed="true">FCN（ELI）</button>
@@ -680,7 +680,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     </div>
     <div class="strategy-note" id="pbeExplain" hidden style="margin-bottom:12px">
       <span class="now">PBE 派付方式：到期一次性收取，並非每月派息。</span><br>
-      到期回報<b>取高</b>：Flat Bonus Coupon 下限 %，或表現最差（升幅最小）掛鈎股票的升幅，以較高者為準收取（按發行商條款觸發條件為準，並非保證回報）。Potential Bonus Enhancement Amount 只是按 Flat % 計算的<b>下限金額，並非封頂</b>——如最差股票升幅高於 Flat，到期便按該升幅收取，升幅愈大，收取金額愈高。下方計算說明及客戶圖會按您輸入的本金與 Flat % 即時計算例子。
+      到期回報<b>取高</b>：Flat Bonus Coupon 下限 %，或表現最差（升幅最小）掛鈎股票的升幅，以較高者為準收取（按發行商條款觸發條件為準，並非保證回報）。Potential Bonus Enhancement Amount 只是按 Flat % 計算的<b>下限金額，並非封頂</b>——如最差股票升幅高於 Flat，到期便按該升幅收取，升幅愈大，收取金額愈高。下方計算說明及條款圖會按您輸入的本金與 Flat % 即時計算例子。
     </div>
     <div class="terms-grid">
       <label id="koTypeWrap">Knock-out Type 自動贖回機制
@@ -721,14 +721,14 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
   <section class="panel">
     <h2>2. Underlying 參考掛鈎股票（最多 4 隻）</h2>
-    <p class="sub">可由建議推薦／即時查詢一鍵帶入，亦可自行輸入代號，<b>輸入後須點擊金色按鈕「按此：查詢並帶入」</b>（或按鍵盤 Enter；港股為純數字、美股為英文代號）。Initial spot 會自動帶入收市價，可手動修改（例如 issuer 採用另一定價日收市價）；52 週高低、MA50、MA200、RSI 會自動計算供參考，客戶圖預設不顯示該幾行數字，改為採用綜合走勢圖，如希望顯示可在下方開啟開關。不使用的欄位請留空，客戶圖只會顯示已輸入的股票。</p>
+    <p class="sub">可由組合篩選／即時查詢一鍵帶入，亦可自行輸入代號，<b>輸入後須點擊金色按鈕「按此：查詢並帶入」</b>（或按鍵盤 Enter；港股為純數字、美股為英文代號）。Initial spot 會自動帶入收市價，可手動修改（例如 issuer 採用另一定價日收市價）；52 週高低、MA50、MA200、RSI 會自動計算供參考，條款圖預設不顯示該幾行數字，改為採用綜合走勢圖，如希望顯示可在下方開啟開關。不使用的欄位請留空，條款圖只會顯示已輸入的股票。</p>
     <div id="termsSlots"></div>
     <p class="msg" id="termsMsg" aria-live="polite"></p>
   </section>
 
   <section class="panel">
-    <h2>3. 客戶圖預覽</h2>
-    <p class="sub">下方卡片即為供客戶查看的版本：沒有輸入框、沒有評級，卡頂及卡底均標明「只供內部訓練用」（下載／分享的圖片亦同樣標明）。主體為一張綜合走勢圖：所有 underlying 以 Initial spot＝100% 正規化並置於同一圖表，KO／Coupon Barrier、Strike、KI（如有）水平線會按上方設定的 % 即時移動。手機儲存方法見下方三個按鈕：<b>分享／儲存</b>、<b>生成圖片再長按儲存</b>、或<b>下載 PNG</b>；亦可直接截圖此卡並經 WhatsApp 轉發。</p>
+    <h2>3. 條款圖預覽</h2>
+    <p class="sub">下方卡片即為供內部查看的版本：沒有輸入框、沒有評級，卡頂及卡底均標明「只供內部訓練用」（下載／分享的圖片亦同樣標明）。主體為一張綜合走勢圖：所有 underlying 以 Initial spot＝100% 正規化並置於同一圖表，KO／Coupon Barrier、Strike、KI（如有）水平線會按上方設定的 % 即時移動。手機儲存方法見下方三個按鈕：<b>分享／儲存</b>、<b>生成圖片再長按儲存</b>、或<b>下載 PNG</b>；</p>
     <div class="toolbar" style="margin:6px 0 0">
       <div class="seg" role="group" aria-label="走勢圖時段">
         <button type="button" data-terms-range="64" aria-pressed="false">近3個月</button>
@@ -736,7 +736,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
         <button type="button" data-terms-range="253" aria-pressed="false">近1年</button>
       </div>
     </div>
-    <h3 style="margin:16px 0 0;font-size:15px">技術指標顯示（逐項開關，選取後才顯示於客戶圖）</h3>
+    <h3 style="margin:16px 0 0;font-size:15px">技術指標顯示（逐項開關，選取後才顯示於條款圖）</h3>
     <p class="note" style="margin-top:4px">預設只開啟 RSI14、MA50 及走勢結論，加入少量已足夠；如希望向客戶展示更多，可逐項開啟，或點擊預設組合。MA 與支持／阻力開啟後會疊加於走勢圖上（MA 為同色虛線、支持／阻力為同色點線）。開關選擇會自動儲存於本機裝置，亦會隨 JSON 匯出／匯入一併保存。</p>
     <div class="toolbar" style="margin:8px 0 0">
       <div class="seg" role="group" aria-label="技術指標預設組合">
@@ -748,17 +748,17 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     <div class="ind-grid toggles" id="indicatorToggles"></div>
     <div id="clientCardWrap"></div>
     <div class="btnrow" style="justify-content:center">
-      <button type="button" class="primary" id="shareCardBtn" hidden>分享／儲存圖片（iPhone 推薦）</button>
+      <button type="button" class="primary" id="shareCardBtn" hidden>分享／儲存圖片（iPhone 適用）</button>
       <button type="button" class="primary" id="previewPngBtn">生成圖片，長按儲存</button>
       <button type="button" class="ghost" id="downloadCardBtn">下載 PNG（桌面／Safari）</button>
-      <button type="button" class="ghost" id="backToMainBtn2">返回選股／建議推薦</button>
+      <button type="button" class="ghost" id="backToMainBtn2">返回選股／組合篩選</button>
     </div>
     <p class="msg" id="downloadMsg" aria-live="polite" style="text-align:center"></p>
     <div class="png-preview" id="pngPreviewWrap" hidden>
-      <p class="longpress">長按下方圖片 → 選擇「儲存影像」<small>儲存後便可在相簿查看／經 WhatsApp 轉發給客戶。修改條款後，須重新生成一次。</small></p>
-      <img id="pngPreviewImg" alt="客戶圖 PNG 預覽，長按可以儲存影像">
+      <p class="longpress">長按下方圖片 → 選擇「儲存影像」<small>儲存後便可在相簿查看。修改條款後，須重新生成一次。</small></p>
+      <img id="pngPreviewImg" alt="條款圖 PNG 預覽，長按可以儲存影像">
     </div>
-    <p class="save-note"><b>手機無法下載 PNG？</b>很大機會是因為目前身處 Muse app 內嵌環境，iPhone 內嵌 webview 經常封鎖檔案下載，點擊下載按鈕會沒有反應——並非圖片無法生成。請改用上方「分享／儲存圖片」（經 iOS 分享表儲存或直接經 WhatsApp 發送），或「生成圖片，長按儲存」。在 Safari 或加入主畫面後開啟，下載 PNG 一般可正常使用；桌面瀏覽器及 Safari 目前使用下載按鈕亦可。</p>
+    <p class="save-note"><b>手機無法下載 PNG？</b>很大機會是因為目前身處 Muse app 內嵌環境，iPhone 內嵌 webview 經常封鎖檔案下載，點擊下載按鈕會沒有反應——並非圖片無法生成。請改用上方「分享／儲存圖片」（經 iOS 分享表儲存或直接儲存），或「生成圖片，長按儲存」。在 Safari 或加入主畫面後開啟，下載 PNG 一般可正常使用；桌面瀏覽器及 Safari 目前使用下載按鈕亦可。</p>
   </section>
 </div>
 </div>
@@ -862,10 +862,10 @@ function scoreOf(s,mode){
   return clamp(out,0,100);
 }
 function gradeOf(sc){
-  if(sc>=68)return{t:"優先考慮",c:"g1"};
-  if(sc>=58)return{t:"合適",c:"g2"};
-  if(sc>=47)return{t:"可考慮 · 慎選結構",c:"g3"};
-  return{t:"不建議",c:"g4"};
+  if(sc>=68)return{t:"評分較高",c:"g1"};
+  if(sc>=58)return{t:"評分中等",c:"g2"};
+  if(sc>=47)return{t:"評分一般 · 慎選結構",c:"g3"};
+  return{t:"評分較低",c:"g4"};
 }
 function reasonsOf(s){
   var good=[],warn=[];
@@ -998,7 +998,7 @@ function renderPool(){
 }
 
 
-/* ---- 建議推薦（程式自動組合） ---- */
+/* ---- 組合篩選（程式自動組合） ---- */
 var SECTORS={"0005":"銀行","0939":"銀行","1398":"銀行","0388":"金融","1299":"保險","2318":"保險","2628":"保險",
  "0700":"互聯網","1024":"互聯網","3690":"互聯網","9618":"互聯網","9888":"互聯網","9988":"互聯網","9999":"互聯網",
  "1810":"消費電子","0981":"半導體","1211":"電動車","2015":"電動車","9868":"電動車","0883":"能源",
@@ -1014,7 +1014,7 @@ function sectorKey(s){return SECTORS[s.code]||s.sector||("unknown:"+s.code);}
 function tradOf(s){return TRADITIONAL[s.code]||(s.tags&&s.tags.trad?sectorOf(s):null);}
 function divOf(s){return DIVIDEND[s.code]||(s.tags&&s.tags.div?"穩定派息":null);}
 function techOf(s){return TECH[s.code]||(s.tags&&s.tags.tech?sectorOf(s):null);}
-/* ---- 建議推薦：市場 × 策略 × 隻數 ---- */
+/* ---- 組合篩選：市場 × 策略 × 隻數 ---- */
 function marginScore(s){
   var pos=s.pos52;
   var posScore=pos<15?28+pos*1.2:(pos<=55?100-Math.abs(pos-38)*0.7:Math.max(22,88-(pos-55)*1.7));
@@ -1407,7 +1407,7 @@ function renderSuggest(){
   if(!result.items.length){
     el.innerHTML='<div class="suggest-grid"><article class="sbasket">'+
       '<span class="styletag">'+marketLab+' · '+strategy.name+' · '+sizeLabel(suggestSize)+'</span>'+
-      '<h3>未有合適推薦</h3>'+
+      '<h3>未有合適組合</h3>'+
       '<p class="note">'+(strategy.key==="sector"
         ?'目前'+marketLab+(suggestSector?'「'+esc(suggestSector)+'」板塊':'各板塊')+'只有 '+result.eligible+' 隻達「同板塊組合」入圍門檻（策略評分 ≥'+strategy.minScore+' 分等），不足以組成同板塊 '+sizeLabel(suggestSize)+'。程式不會勉強將弱勢股加入組合；可改選其他板塊、減少隻數，或選「自動（最強板塊）」。'
         :'目前只有 '+result.eligible+' 隻'+marketLab+'達「'+strategy.name+'」入圍門檻（策略評分 ≥'+strategy.minScore+' 分等），不足以組成 '+sizeLabel(suggestSize)+'。程式不會勉強將弱勢股加入組合；可改選其他策略／隻數'+(["trad","div","tech"].indexOf(strategy.key)>=0?'（此策略只限已分類股票，自行加入的股票須先揀分類）':'，或使用「即時查看新股票」加入股票至候選池，如評級達標會自動重新計算')+'。')
@@ -1443,7 +1443,7 @@ function renderSuggest(){
       '<div class="stat"><div class="k">最弱一環</div><div class="v">'+esc(st.weakest.s.name)+' '+st.weakest.score+'分</div></div></div>'+
       '<p class="note" style="margin-top:6px">配對相關性（近60日）：'+st.pairs.map(function(x){return esc(x.a.name)+"×"+esc(x.b.name)+" "+fmt(x.c,2);}).join("；")+'。評分按「'+strategy.name+'」策略比重計算，點擊成員可查看圖表。</p>';
     return '<article class="sbasket'+(idx===0?" top-rec":"")+'">'+
-      '<span class="styletag">推薦 '+(idx+1)+' · '+marketLab+' · '+strategy.name+' · '+sizeLabel(size)+'</span>'+
+      '<span class="styletag">組合 '+(idx+1)+' · '+marketLab+' · '+strategy.name+' · '+sizeLabel(size)+'</span>'+
       '<h3>'+st.members.map(function(s){return esc(s.name);}).join(" ＋ ")+'</h3>'+
       '<p class="tagline">'+sizeNote(size).replace(/<[^>]+>/g,"")+'</p>'+members+statsRow+
       '<h4 style="margin:12px 0 0;font-size:14px">選擇原因</h4><ul class="reasons">'+
@@ -1496,7 +1496,7 @@ function renderBasket(){
   var countEl=document.getElementById("basketAddCount");
   if(countEl)countEl.textContent="目前 "+basket.length+"／4 隻";
   if(!basket.length){
-    el.innerHTML='<div class="empty">尚未選擇自選 Basket。可在上方直接輸入代號加入、使用上方建議推薦一鍵載入，或在候選卡點擊「加入自選 Basket」自行組成 2–4 隻，此處會即時檢查相關性及最弱一環。</div>';
+    el.innerHTML='<div class="empty">尚未選擇自選 Basket。可在上方直接輸入代號加入、使用上方組合篩選一鍵載入，或在候選卡點擊「加入自選 Basket」自行組成 2–4 隻，此處會即時檢查相關性及最弱一環。</div>';
     return;
   }
   var items=basket.map(poolFind).filter(Boolean);
@@ -1598,7 +1598,7 @@ function addToBasketByCode(){
     basket.push(pooled.code);
     input.value="";
     renderAll();
-    setBasketAddMsg("已查得並加入 "+esc(pooled.name)+"（"+esc(pooled.code)+"）至 Basket，數據截至 "+esc(pooled.asOf)+" 收市；同時加入候選池並標示「自行加入」，如評級達標會納入建議推薦。目前共 "+basket.length+"／4 隻。"+basketRecalcNote()+"已自動儲存於本機裝置。","ok");
+    setBasketAddMsg("已查得並加入 "+esc(pooled.name)+"（"+esc(pooled.code)+"）至 Basket，數據截至 "+esc(pooled.asOf)+" 收市；同時加入候選池並標示「自行加入」，如評級達標會納入組合篩選。目前共 "+basket.length+"／4 隻。"+basketRecalcNote()+"已自動儲存於本機裝置。","ok");
   }).catch(function(err){
     setBasketAddMsg(esc(err&&err.message?err.message:"查詢失敗，請再試一次。")+" 您輸入的「"+esc(raw.trim())+"」已保留，修改或稍候再點擊「加入 Basket」即可重試。","err");
     input.focus();
@@ -2382,7 +2382,7 @@ function renderStaleBanner(){
   var parts=[];
   if(hk>2)parts.push("港股數據截至 "+esc(marketAsOf("HK"))+" 收市（已相隔約 "+hk+" 個交易日）");
   if(us>2)parts.push("美股數據截至 "+esc(marketAsOf("US"))+" 收市（已相隔約 "+us+" 個交易日）");
-  el.innerHTML="<span>⚠ 數據已過時："+parts.join("；")+"。評級及推薦可能不準確，請先重新載入數據，勿以舊數據向客戶報價。</span>"+
+  el.innerHTML="<span>⚠ 數據已過時："+parts.join("；")+"。評級及組合可能不準確，請先重新載入數據，勿以舊數據作準。</span>"+
     '<button type="button" id="staleReloadBtn">重新載入數據</button>';
   el.hidden=false;
   var b=document.getElementById("staleReloadBtn");
@@ -2405,7 +2405,7 @@ function renderDataStatus(mode,extra){
   var src="來源：東方財富公開日線（前復權）優先，無法連接時依次自動以騰訊、第三後備渠道（美股新浪財經未復權日線／騰訊備用域名）取得，逐隻標明實際來源";
   if(mode==="updating"){
     el.innerHTML='<span class="spinner" aria-hidden="true"></span><b>正在更新數據 '+extra.done+"/"+extra.total+"</b>…"+
-      "（全部候選股＋指數，逐隻取得最新日線並重新計算評級及推薦）更新期間可照常查看現有數據，無需等待。";
+      "（全部候選股＋指數，逐隻取得最新日線並重新計算評級及組合）更新期間可照常查看現有數據，無需等待。";
     if(btn){btn.disabled=true;btn.textContent="更新中…";}
     if(progWrap){progWrap.hidden=false;
       document.getElementById("dataProg").style.width=Math.round(extra.done/extra.total*100)+"%";}
@@ -2445,7 +2445,7 @@ function renderFooter(){
     "哪一隻未能取得，便會保留舊數據並在卡上標明日期。公開日線為收市價，並非即時報價，未收市當日不會當作收市價使用。"+
     "自行加入的股票、自選、Basket、提示及設定會自動儲存於本機裝置，重新開啟後自動恢復；清除瀏覽器網站資料會同時清除記錄，建議定期匯出 JSON 備份，轉換裝置時亦以 JSON 轉移。"+
     "歷史波幅是以日收市價計算的年化波幅，只是 IV 的代理指標，並非期權引伸波幅（IV）本身；實際 ELI 票息由發行商按當時 IV、相關性及對沖成本定價。"+
-    "評分及技術結論只供篩選參考，不構成投資建議；哪些股票可用作 underlying 以銀行可掛名單（Eligible list，不分發行商）為準，能否返價及票息視乎各發行商（BNP／GS／UBS／HSBC）報價；下單前請查閱業績公佈日期，並以銀行報價為準。";
+    "免責聲明：本頁只供內部同事參考，請勿轉發客戶；評分及技術結論只供篩選參考，不構成投資建議或買賣要約，投資涉及風險，價格可升可跌；哪些股票可用作 underlying 以銀行可掛名單（Eligible list，不分發行商）為準，能否返價及票息視乎各發行商（BNP／GS／UBS／HSBC）報價；下單前請查閱業績公佈日期，並以銀行報價為準。";
 }
 function refreshData(manual,isRetry){
   if(dataState.updating)return Promise.resolve(false);
@@ -2534,7 +2534,7 @@ function initDailyUpdate(){
   });
 }
 
-/* ---- Issuer Terms → 客戶圖 ---- */
+/* ---- Issuer Terms → 條款圖 ---- */
 var INDICATORS=[
  {key:"trend",label:"技術走勢結論"},
  {key:"rsi",label:"RSI14"},
@@ -2815,7 +2815,7 @@ function pbeCalcNote(model){
   var base="PBE 計算方法：Flat Bonus Coupon 於到期時一次性收取，並非每月派息（Monthly Interest N/A），不適用 FCN 年率自動進位。"+
     "到期回報取高：Flat Bonus Coupon 下限 %，或表現最差（升幅最小）掛鈎股票的升幅，以較高者為準收取（按發行商條款觸發條件為準，並非保證回報）。"+
     "Potential Bonus Enhancement Amount＝本金 × Flat %，只是下限金額，並非封頂，升幅愈大，收取金額愈高（可在上方手動覆寫）。";
-  if(!ex)return base+"輸入 Flat % 及本金後，此處及客戶圖會即時計算例子供客戶查看。";
+  if(!ex)return base+"輸入 Flat % 及本金後，此處及條款圖會即時計算例子供客戶查看。";
   return base+"例子（Flat "+fmt(ex.flat,2)+"%"+
     (model.principal!=null?"、本金 "+moneyText(model.currency,model.principal):"")+
     "）：最差股票上升 "+fmt(ex.lowPct,2)+"%（低於 Flat）→ 到期一次性收取 Flat "+fmt(ex.flat,2)+"%"+
@@ -2823,7 +2823,7 @@ function pbeCalcNote(model){
     "；最差股票上升 "+fmt(ex.highPct,2)+"%（高於 Flat）→ 到期一次性收取 "+fmt(ex.highPct,2)+"%"+
     (ex.highAmt!=null?" 即 "+moneyText(model.currency,ex.highAmt):"")+"。";
 }
-/* 客戶圖 rows（預覽與下載圖共用） */
+/* 條款圖 rows（預覽與下載圖共用） */
 function clientRows(model){
   var ms=model.members;
   function per(fn){return ms.map(fn);}
@@ -2907,7 +2907,7 @@ function renderTermsPreview(){
     (["ma20","ma50","ma200"].some(function(k){return terms.indicators[k];})?"同色虛線為已開啟的 MA 線；":"")+
     (terms.indicators.sr?"同色點線為支持／阻力位；":"")+
     '彩色虛線為 KO／Coupon Barrier、Strike、KI（如有）水平。</p>':
-    '<p class="note" style="text-align:center;padding:18px 6px">尚未輸入 underlying：請在上方輸入代號，或由建議推薦一鍵帶入，此處會即時生成綜合走勢圖及客戶圖。</p>';
+    '<p class="note" style="text-align:center;padding:18px 6px">尚未輸入 underlying：請在上方輸入代號，或由組合篩選一鍵帶入，此處會即時生成綜合走勢圖及條款圖。</p>';
   var indRows=indicatorRows(ms);
   var indTable=(ms.length&&indRows.length)?
     '<table class="cc ind">'+colgroup+'<tr><th>技術指標</th>'+ms.map(function(m){
@@ -2964,7 +2964,7 @@ function renderSlotInfo(i){
   var el=document.getElementById("slotInfo"+i);if(!el)return;
   var slot=terms.slots[i],s=slot.stock;
   if(!s){el.innerHTML='<span class="slotname">Underlying '+(i+1)+'（尚未輸入）</span>'+
-    '<div class="slotstats">尚未輸入：請在下方輸入代號，再點擊金色按鈕「查詢並帶入」（或按 Enter），或由建議推薦帶入。</div>';return;}
+    '<div class="slotstats">尚未輸入：請在下方輸入代號，再點擊金色按鈕「查詢並帶入」（或按 Enter），或由組合篩選帶入。</div>';return;}
   el.innerHTML='<span class="slotname">'+esc(s.name)+' '+esc(s.code)+'</span>'+(s.custom?'<span class="customtag">自行加入</span>':"")+
     '<div class="slotstats">'+(s.market==="HK"?"港股":"美股")+' · '+esc(s.currency)+
     ' · 收市價 '+fmt(s.price)+'（'+(s.asOf||SNAPSHOT_DATE)+'）'+
@@ -2976,7 +2976,7 @@ function loadBasketIntoTerms(b){
   if(!b||!b.stats)return;
   for(var i=0;i<4;i++)setSlotStock(i,b.stats.members[i]||null);
   var strikeNow=document.getElementById("tStrikePct").value;
-  openTerms("已帶入建議推薦（"+b.strategy.name+" · "+sizeLabel(b.stats.members.length)+"）："+
+  openTerms("已帶入組合篩選（"+b.strategy.name+" · "+sizeLabel(b.stats.members.length)+"）："+
     b.stats.members.map(function(s){return s.code+" "+s.name;}).join("、")+
     "。Strike 維持 Terms 現有設定"+(strikeNow?"（"+strikeNow+"%）":"")+"，請按 issuer 實際報價修訂其他條款，全部核對後才截圖發送給客戶。");
 }
@@ -3013,7 +3013,7 @@ function lookupSlot(i){
   }).then(function(s){
     var pooled=ensureInPool(s);
     setSlotStock(i,pooled);renderAll();
-    msg.textContent="已查得並帶入 "+pooled.name+"（"+pooled.code+"），數據截至 "+pooled.asOf+" 收市；同時加入候選池並標示「自行加入」，如評級達標會納入建議推薦。";
+    msg.textContent="已查得並帶入 "+pooled.name+"（"+pooled.code+"），數據截至 "+pooled.asOf+" 收市；同時加入候選池並標示「自行加入」，如評級達標會納入組合篩選。";
   }).catch(function(err){
     msg.textContent=(err&&err.message?err.message:"查詢失敗，請再試一次。")+" 未有帶入任何股票，代號已保留，再點擊金色按鈕即可重試。";
   }).then(function(){
@@ -3088,7 +3088,7 @@ function initTerms(){
   })(j);
 }
 
-/* 客戶圖 PNG（canvas 重畫，與預覽同一份數據）。
+/* 條款圖 PNG（canvas 重畫，與預覽同一份數據）。
    手機儲存不只靠下載：iPhone Muse 內嵌 webview 經常封鎖 blob 下載，
    所以同一張圖有三條路——iOS 分享表、頁面長按儲存、下載按鈕（桌面／Safari）。 */
 /* 換行不斬字：英文詞同數字（例如 105.00%）成個 token 搬去下一行，中文逐字斷 */
@@ -3120,15 +3120,15 @@ function wrapCanvasText(ctx,text,maxWidth){
 }
 function buildClientCardCanvas(){
   var msg=document.getElementById("downloadMsg");
-  applyCouponRounding(); /* 生成客戶圖時先進位，輸入框同張圖同時顯示調整後年率 */
+  applyCouponRounding(); /* 生成條款圖時先進位，輸入框同張圖同時顯示調整後年率 */
   var model=termsModel(),ms=model.members;
-  if(!ms.length){msg.textContent="尚未輸入 underlying：請先在上方輸入代號並點擊「查詢並帶入」，輸入股票後才可生成客戶圖。";return null;}
+  if(!ms.length){msg.textContent="尚未輸入 underlying：請先在上方輸入代號並點擊「查詢並帶入」，輸入股票後才可生成條款圖。";return null;}
   var missing=[];
   if(model.barrierPct==null||!(model.barrierPct>0))missing.push(model.isFCN?"KO Barrier %":"Coupon Barrier %");
   if(model.strikePct==null||!(model.strikePct>0))missing.push("Strike %");
   if(model.kiPct==null||model.kiPct<0)missing.push("KI %（如沒有請填 0）");
   if(model.tenor==null||!(model.tenor>0))missing.push("Tenor（月）");
-  if(missing.length){msg.textContent="尚未填齊條款：請先填寫 "+missing.join("、")+"（按 issuer 報價填寫，欄位一開始留空以免誤用預設數字），填齊後才可生成／下載客戶圖。";
+  if(missing.length){msg.textContent="尚未填齊條款：請先填寫 "+missing.join("、")+"（按 issuer 報價填寫，欄位一開始留空以免誤用預設數字），填齊後才可生成／下載條款圖。";
     var firstId=model.barrierPct==null||!(model.barrierPct>0)?"tBarrierPct":(model.strikePct==null||!(model.strikePct>0)?"tStrikePct":(model.kiPct==null||model.kiPct<0?"tKiPct":"tTenor"));
     var fe=document.getElementById(firstId);if(fe){fe.scrollIntoView({behavior:"smooth",block:"center"});fe.focus();}
     return null;}
@@ -3358,10 +3358,10 @@ function buildClientCardCanvas(){
     riskLines.forEach(function(line){
       ctx.fillText(line,pad,y+24);y+=33;
     });
-    var fname=(model.isFCN?"ELI":"PBE")+"-客戶圖-"+ms.map(function(m){return m.stock.code;}).join("-")+".png";
+    var fname=(model.isFCN?"ELI":"PBE")+"-條款圖-"+ms.map(function(m){return m.stock.code;}).join("-")+".png";
     return{canvas:canvas,fname:fname};
   }catch(e){
-    msg.textContent="無法生成圖片（"+(e&&e.message?e.message:"未知錯誤")+"），請直接截圖上方客戶圖預覽，同樣可經 WhatsApp 轉發。";
+    msg.textContent="無法生成圖片（"+(e&&e.message?e.message:"未知錯誤")+"），請直接截圖上方條款圖預覽，同樣可儲存使用。";
     return null;
   }
 }
@@ -3380,7 +3380,7 @@ function makeCardImage(){
     var url=built.canvas.toDataURL("image/png");
     return{url:url,blob:dataUrlToBlob(url),fname:built.fname};
   }catch(e){
-    msg.textContent="無法生成圖片（"+(e&&e.message?e.message:"未知錯誤")+"），請直接截圖上方客戶圖預覽，同樣可經 WhatsApp 轉發。";
+    msg.textContent="無法生成圖片（"+(e&&e.message?e.message:"未知錯誤")+"），請直接截圖上方條款圖預覽，同樣可儲存使用。";
     return null;
   }
 }
@@ -3393,7 +3393,7 @@ function showPngPreview(img,scroll){
 function previewClientCardPng(){
   var img=makeCardImage();if(!img)return;
   showPngPreview(img,true);
-  document.getElementById("downloadMsg").textContent="圖片已生成於下方：長按圖片 → 選擇「儲存影像」，便可在相簿查看／經 WhatsApp 轉發給客戶。";
+  document.getElementById("downloadMsg").textContent="圖片已生成於下方：長按圖片 → 選擇「儲存影像」，便可在相簿查看。";
 }
 function shareClientCard(){
   var msg=document.getElementById("downloadMsg");
@@ -3402,17 +3402,17 @@ function shareClientCard(){
   var file=null;
   try{file=new File([img.blob],img.fname,{type:"image/png"});}catch(e){}
   if(!file||!navigator.share||!navigator.canShare||!navigator.canShare({files:[file]})){
-    msg.textContent="此環境不支援分享檔案（可能是 Muse 內嵌限制）：下方已經生成圖片，請長按圖片選擇「儲存影像」，或截圖轉發。";
+    msg.textContent="此環境不支援分享檔案（可能是 Muse 內嵌限制）：下方已經生成圖片，請長按圖片選擇「儲存影像」，或截圖儲存。";
     document.getElementById("pngPreviewWrap").scrollIntoView({behavior:"smooth",block:"start"});
     return;
   }
   navigator.share({files:[file],title:img.fname}).then(function(){
-    msg.textContent="已開啟分享表：選擇「儲存影像」存入相簿，或直接經 WhatsApp 發送給客戶。";
+    msg.textContent="已開啟分享表：選擇「儲存影像」存入相簿，或直接儲存給客戶。";
   }).catch(function(err){
     if(err&&err.name==="AbortError")
       msg.textContent="您已取消分享。如需儲存，下方已經生成圖片，長按圖片選擇「儲存影像」即可。";
     else
-      msg.textContent="無法分享（"+(err&&err.message?err.message:"未知錯誤")+"），可能是 Muse 內嵌環境限制。下方已經生成圖片，請長按圖片選擇「儲存影像」，或截圖轉發。";
+      msg.textContent="無法分享（"+(err&&err.message?err.message:"未知錯誤")+"），可能是 Muse 內嵌環境限制。下方已經生成圖片，請長按圖片選擇「儲存影像」，或截圖儲存。";
   });
 }
 function downloadClientCard(){
@@ -3672,7 +3672,7 @@ function renderAlertOptions(){
 }
 function renderAlerts(){
   var el=document.getElementById("alerts");
-  if(!alerts.length){el.innerHTML='<p class="note" style="margin-top:0">未有到價提示。輸入目標價即可核對有否觸發。</p>';return;}
+  if(!alerts.length){el.innerHTML='<p class="note" style="margin-top:0">未有到價提示。輸入到價提示價即可核對有否觸發。</p>';return;}
   el.innerHTML=alerts.map(function(a,i){
     var s=find(a.code);if(!s)return"";
     var hit=a.dir==="above"?s.price>=a.price:s.price<=a.price;
@@ -3716,7 +3716,7 @@ document.addEventListener("click",function(e){
   }
   var sc=e.target.closest("[data-shortcut]");
   if(sc){
-    /* 「製作 Terms 圖」同下方大掣一樣，直接開啟輸入 Issuer Terms／製作客戶圖畫面 */
+    /* 「製作 Terms 圖」同下方大掣一樣，直接開啟輸入 Issuer Terms／製作條款圖畫面 */
     if(sc.dataset.shortcut==="termsView"){openTerms();return;}
     var target=document.getElementById(sc.dataset.shortcut);
     if(target){

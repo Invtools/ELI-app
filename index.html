@@ -166,14 +166,14 @@ a.card:active{transform:scale(.985)}
 <a class="card" href="screener.html">
 <div class="head"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 13l2-2 2 1.5L14.5 9"/></svg></div>
 <div><div class="t">ELI 選股指南</div><div class="en">ELI STOCK GUIDE</div></div></div>
-<p class="d">按波幅及技術趨勢篩選合適掛鈎股票，建議組合策略，生成客戶圖。</p>
-<div class="feats"><span>策略推薦組合</span><span>技術走勢分析</span><span>客戶圖生成</span></div>
+<p class="d">按波幅及技術趨勢篩選掛鈎股票，整理組合篩選結果，生成條款圖。</p>
+<div class="feats"><span>組合篩選</span><span>技術走勢分析</span><span>條款圖生成</span></div>
 <div class="go">進入 ELI 選股指南 ›</div>
 </a>
 <a class="card" href="fx-record.html">
 <div class="head"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold-ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13M14 4l3 3-3 3"/><path d="M20 17H7M10 14l-3 3 3 3"/></svg></div>
 <div><div class="t">FX 記錄</div><div class="en">FX RECORD</div></div></div>
-<p class="d">記錄及跟進客戶外匯交易，監察匯率距離、目標價及到期日。</p>
+<p class="d">記錄及跟進客戶外匯交易，監察匯率距離、到價提示價及到期日。</p>
 <div class="feats"><span>Plain FX</span><span>CLPD</span><span>CLPGD</span><span>定存貨幣活轉</span></div>
 <div class="go">進入 FX 記錄 ›</div>
 </a>
@@ -206,12 +206,12 @@ a.card:active{transform:scale(.985)}
 <div id="bkMsg">備份包含全部工具資料（ELI／FX 記錄為加密資料，選股指南為未加密設定），儲存於本機檔案，請妥善保管、勿隨意轉發。</div>
 <input id="rsFile" type="file" accept=".json,application/json" style="display:none" />
 </div>
-<div class="redNotice">免責聲明：本工具所載內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。<br/>保障客戶私隱：所有資料只儲存於你自己的電話／電腦，不會上傳至任何伺服器。更換裝置前，請先匯出備份，再於新裝置匯入。</div>
+<div class="redNotice">免責聲明：本工具只供內部同事參考使用，請勿轉發客戶；所載內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。<br/>保障客戶私隱：所有資料只儲存於你自己的電話／電腦，不會上傳至任何伺服器。更換裝置前，請先匯出備份，再於新裝置匯入。</div>
 <div class="foot"><b>by Norris</b></div>
 <div id="logSheet"><div class="panel"><h2>更新紀錄</h2><div id="logList">
-<div class="logItem"><div class="logDate">2026-12-22</div><div class="logText"><ul><li>FX 記錄新增彈出提醒：解鎖後自動彈出 7 日內到期／已到期未跟進，以及 Plain FX／定存貨幣活轉到價提示（活轉可填目標價），可開關。</li></ul></div></div>
+<div class="logItem"><div class="logDate">2026-12-22</div><div class="logText"><ul><li>FX 記錄新增彈出提醒：解鎖後自動彈出 7 日內到期／已到期未跟進，以及 Plain FX／定存貨幣活轉到價提示（活轉可填到價提示價），可開關。</li><li>全站定位為內部同事參考工具：報告及各頁字眼中性化，請勿轉發客戶。</li></ul></div></div>
 <div class="logItem"><div class="logDate">2026-12-19</div><div class="logText"><ul><li>環球市場分析新增「每日市場報告」：詳細報告按日期存檔（保留最近 30 份），可閱讀及儲存 PDF，逢星期一至六早上隨每日更新上載。</li><li>FX 記錄新增資金鏈追蹤：同一筆資金跨產品承接（Plain FX／CLPD／CLPGD／定存貨幣活轉），顯示鏈路時間線及對比第一筆的盈虧；CLPD／CLPGD 過觀察日自動估算定價結果，可輸入實際結算確認。</li><li>FX 記錄加入 Face ID／Touch ID 解鎖及加密備份匯出（同 ELI 記錄）。</li><li>全站安全升級：加密強度提升、自動鎖定、匯入資料驗證及外部連結限制。</li></ul></div></div>
-<div class="logItem"><div class="logDate">2026-12-18</div><div class="logText"><ul><li>FX 記錄推出：Plain FX、CLPD、CLPGD 及定存貨幣活轉記錄，匯率監察、到期及到價提醒，密碼加密儲存。</li><li>環球市場分析上線：股票、債券、商品及數碼資產展望，板塊觀點格仔版可按偏多／偏淡篩選。</li><li>FX 指南加入 TradingView 即時圖表，人民幣改為離岸 CNH。</li><li>ELI 選股指南候選池擴充至 72 隻。</li></ul></div></div>
+<div class="logItem"><div class="logDate">2026-12-18</div><div class="logText"><ul><li>FX 記錄推出：Plain FX、CLPD、CLPGD 及定存貨幣活轉記錄，匯率監察、到期及到價提醒，密碼加密儲存。</li><li>環球市場分析上線：股票、債券、商品及數碼資產展望，板塊觀點格仔版可按相對強／相對弱篩選。</li><li>FX 指南加入 TradingView 即時圖表，人民幣改為離岸 CNH。</li><li>ELI 選股指南候選池擴充至 72 隻。</li></ul></div></div>
 <div class="logItem"><div class="logDate">2026-12-16</div><div class="logText"><ul><li>首頁新增「央行利率」：主要央行現時利率、下次議息日及市場隱含方向。</li><li>FX 指南新聞加入看好／看淡自動分類及持有貨幣參考方向。</li><li>ELI 記錄加入 Early Call／到期彈出提醒。</li></ul></div></div>
 <details><summary style="cursor:pointer;color:var(--gold-ink);font-weight:700;padding:12px 2px">顯示較舊紀錄（3 日）</summary><div class="logItem"><div class="logDate">2026-12-14</div><div class="logText"><ul><li>FX 指南上架測試：主流貨幣每日簡評、走勢、技術參考、外匯新聞（中文翻譯）及交叉盤對照。</li></ul></div></div>
 <div class="logItem"><div class="logDate">2026-12-13</div><div class="logText"><ul><li>Invtools 首頁上線：ELI 記錄及 ELI 選股指南，主題配色同步，一鍵全備份及還原。</li><li>選股指南增至十個策略。</li></ul></div></div>

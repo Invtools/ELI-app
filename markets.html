@@ -156,8 +156,8 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 <p class="srcLine">板塊觀點每週更新（逢星期一隨每日批量更新刷新），更新於2026年12月21日；立場為相對強弱整理，並非買賣指示。點按格仔展開詳情及相關新聞。</p>
 <div class="filterRow" id="tileFilter">
 <button type="button" class="chip on" data-filter="all">全部</button>
-<button type="button" class="chip" data-filter="up">偏多</button>
-<button type="button" class="chip" data-filter="dn">偏淡</button>
+<button type="button" class="chip" data-filter="up">相對強</button>
+<button type="button" class="chip" data-filter="dn">相對弱</button>
 <button type="button" class="chip" data-filter="flat">中性</button>
 </div>
 <div id="tileGroups"></div>
@@ -374,7 +374,7 @@ var VIEWS={
 "bond/ig/投資級別公司債 · 歐洲":"歐洲央行加息壓低債價，優質發行人息差有補償。匯率對沖成本要計，**整體偏弱**。",
 "bond/ig/美國機構及按揭相關":"息差較國債吸引，**信貸風險低**。利率波動大時價格敏感。",
 "bond/hy/高收益公司債 · 美國":"再融資成本高，低評級**違約風險上升**。息差補償未必足夠，整體受壓。",
-"bond/hy/高收益公司債 · 歐洲":"歐洲增長弱、加息壓，弱發行人壓力大。**弱發行人風險較高**，整體偏淡。",
+"bond/hy/高收益公司債 · 歐洲":"歐洲增長弱、加息壓，弱發行人壓力大。**弱發行人風險較高**，整體相對弱。",
 "bond/hy/新興市場硬貨幣債":"美元債息吸引，但美元強與再融資風險並存。優質主權與企業**較穩**。",
 "bond/lc/新興市場本地貨幣政府債":"本地息率高，匯率是主要變數。美元連升八周，**現時中性**。",
 "bond/lc/亞洲本地貨幣債":"亞洲通脹相對受控，本地債息合理。匯率波動限制總回報，**方向未定**。",
@@ -389,12 +389,12 @@ function renderBrief(manual){
     var article="<p>"+hl((VIEWS[state.asset+"/"+m.id+"/"+(q.sec?q.sec.name:"")]||""))+"</p>";
     var list=(items||[]).slice(0,6);
     function row(it){
-      var t=toneOf(it.title), lab=t==="up"?"偏多":t==="dn"?"偏空":"中性";
+      var t=toneOf(it.title), lab=t==="up"?"相對強":t==="dn"?"相對弱":"中性";
       return '<a href="'+esc(it.link)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(it.title)+'</strong><span><b class="tone '+t+'">'+lab+'</b> · '+esc(it.source)+(it.date?" · "+esc(fmtWhen(it.date)):"")+"</span></a>";
     }
     var search="https://www.bing.com/news/search?q="+encodeURIComponent(q.zh);
     box.innerHTML='<section class="brief"><h2>摘要</h2><article class="view">'+article+"</article>"+
-      '<h2>相關新聞</h2><p class="newsNote">偏多／中性／偏空標籤按新聞標題字眼自動分類，只供參考，並非機構觀點。</p>'+(loading?'<div class="view"><p>新聞載入中…</p></div>':err?'<div class="newsFail">⚠️ 新聞暫時未能載入（'+esc(err)+'）。'+esc(note||"")+'可按「重新載入」再試，或在 Bing 開啟查看。</div>':"")+'<div class="news">'+list.map(row).join("")+"</div>"+
+      '<h2>相關新聞</h2><p class="newsNote">相對強／中性／相對弱標籤按新聞標題字眼自動分類，只供參考，並非機構觀點。</p>'+(loading?'<div class="view"><p>新聞載入中…</p></div>':err?'<div class="newsFail">⚠️ 新聞暫時未能載入（'+esc(err)+'）。'+esc(note||"")+'可按「重新載入」再試，或在 Bing 開啟查看。</div>':"")+'<div class="news">'+list.map(row).join("")+"</div>"+
       '<button type="button" class="reload" id="newsReload">重新載入</button> <a class="reload" style="display:inline-block;text-decoration:none" href="'+esc(search)+'" target="_blank" rel="noopener noreferrer">在 Bing 開啟</a></section>';
     var btn=document.getElementById("newsReload");
     if(btn) btn.onclick=function(){
@@ -433,33 +433,33 @@ var OUTLOOK=[
     {name:"日本",stance:"中性",cls:"",text:"日經225指數星期一**升1.58%至61,439點**，日本央行加息至1.50%的新利率同日生效。惟美元兌日圓約161.69，接近干預風險區間，利率上行壓力未散。支持與限制相抵，維持中性。"},
     {name:"香港",stance:"中性",cls:"",text:"恒生指數星期一連升第二日，**升0.95%至22,215點，恒生科技指數升2.53%**，人工智能應用及科網股領漲。惟成交縮減至約1,796億港元，北水淨流入僅約13.5億港元，未確認資金全面回歸。維持中性。"},
     {name:"中國內地",stance:"中性",cls:"",text:"12月貸款市場報價利率星期一公布，**1年期維持3.00%、5年期以上維持3.50%，連續19個月不變**，符合市場預期。政策重點仍在擴大內需及就業，即時大幅寬鬆訊號有限。政策支持與結構壓力相抵，方向未定。"},
-    {name:"其他亞洲市場",stance:"偏多",cls:"up",text:"韓國股市星期一**升約2.7%**，台灣及韓國受惠人工智能資本開支主線，晶片供應鏈訂單能見度較高。估值不便宜，但盈利動能仍領先區內其他市場。有利一面仍大於限制。"},
+    {name:"其他亞洲市場",stance:"相對強",cls:"up",text:"韓國股市星期一**升約2.7%**，台灣及韓國受惠人工智能資本開支主線，晶片供應鏈訂單能見度較高。估值不便宜，但盈利動能仍領先區內其他市場。有利一面仍大於限制。"},
     {name:"其他新興市場",stance:"中性",cls:"",text:"風險胃納回升，**恐慌指數VIX跌至約17.00**，資金流出壓力紓緩。惟**美元指數約106.20**、美息仍高，個別國家財政與政治風險突出。氣氛改善與外部限制相抵，維持中性。"}
   ]},
   {title:"債券",talk:"美國長短息均處高位，10年期孳息升穿5厘，長年期債券相對受壓，短年期及優質企業債相對穩健；星期三通脹數據為方向關鍵。",rows:[
-    {name:"主權",stance:"偏淡",cls:"dn",text:"美國**10年期孳息約5.02厘、2年期約4.86厘**，聯儲局明年1月再加息預期約八成半，長債息率易升難跌。結論偏淡，**短年期相對較吸引**，票息水平較高。"},
+    {name:"主權",stance:"相對弱",cls:"dn",text:"美國**10年期孳息約5.02厘、2年期約4.86厘**，聯儲局明年1月再加息預期約八成半，長債息率易升難跌。結論相對弱，**短年期相對較吸引**，票息水平較高。"},
     {name:"投資級別企業",stance:"中性",cls:"",text:"企業盈利與資產負債表**整體穩健**，信貸息差未見失控擴闊。惟基準利率高企壓低債價，新增發行供應不少。質素支持與利率壓力相抵，維持中性。"},
-    {name:"高收益",stance:"偏淡",cls:"dn",text:"借貸成本高企，再融資壓力集中在低評級發行人，**違約風險上升**。息差補償未必足夠覆蓋下行風險。結論偏淡，**低評級發行人風險較高**。"},
+    {name:"高收益",stance:"相對弱",cls:"dn",text:"借貸成本高企，再融資壓力集中在低評級發行人，**違約風險上升**。息差補償未必足夠覆蓋下行風險。結論相對弱，**低評級發行人風險較高**。"},
     {name:"本地貨幣",stance:"中性",cls:"",text:"部分新興市場貨幣受惠風險胃納回升，但**美元指數約106.20**與本地通脹限制減息空間。息差吸引力與匯率波動相抵，維持中性。"}
   ]},
   {title:"商品",talk:"油價受供應風險支持高位整固，金價受債息上升拖累回落；地緣風險與需求前景拉鋸，星期三美國通脹數據亦影響貴金屬方向。",rows:[
-    {name:"黃金",stance:"偏淡",cls:"dn",text:"期金星期一跌約1.1%至**每盎司約3,636美元**，強美元及升穿5厘的美債孳息壓制避險買盤。央行買盤與地緣風險仍提供支持，但短線限制較大。結論偏淡。"},
+    {name:"黃金",stance:"相對弱",cls:"dn",text:"期金星期一跌約1.1%至**每盎司約3,636美元**，強美元及升穿5厘的美債孳息壓制避險買盤。央行買盤與地緣風險仍提供支持，但短線限制較大。結論相對弱。"},
     {name:"原油",stance:"中性",cls:"",text:"紐約期油星期一結算**每桶81.67美元，布蘭特原油約90.61美元**，波斯灣航運襲擊令供應風險溢價未消。惟需求增長放緩預期仍在。供應風險與需求限制相抵，維持中性。"},
-    {name:"白銀",stance:"偏淡",cls:"dn",text:"銀價星期一跌約2.1%至**約42.3美元**，工業需求前景未明，投機持倉擁擠時回吐急。金銀比高企反映相對弱勢。結論偏淡，**高位波動風險較高**。"},
+    {name:"白銀",stance:"相對弱",cls:"dn",text:"銀價星期一跌約2.1%至**約42.3美元**，工業需求前景未明，投機持倉擁擠時回吐急。金銀比高企反映相對弱勢。結論相對弱，**高位波動風險較高**。"},
     {name:"銅",stance:"中性",cls:"",text:"銅價星期一升至**約每磅5.50美元**，數據中心需求憧憬提供支持。惟中國內需數據偏弱，全球製造業景氣未見強勁復甦，價格已反映不少樂觀預期。支持與限制相抵，維持中性。"}
   ]},
   {title:"數碼資產",talk:"數碼資產星期一普遍回落，與股市反彈背道而馳，現貨基金資金流未全面轉強，波動顯著，立場整理只反映相對強弱。",rows:[
-    {name:"比特幣 BTC",stance:"偏淡",cls:"dn",text:"比特幣今早約**45,100美元，星期一跌約3.5%**，美國現貨比特幣基金持續錄得淨流出，買盤基礎未穩。結論偏淡。"},
-    {name:"以太幣 ETH",stance:"偏淡",cls:"dn",text:"以太幣今早約**1,490美元，星期一跌約3.5%**，整體加密流動性仍緊，資金流未全面轉強。監管不確定性下降屬支持，但短線限制較大。結論偏淡。"},
+    {name:"比特幣 BTC",stance:"相對弱",cls:"dn",text:"比特幣今早約**45,100美元，星期一跌約3.5%**，美國現貨比特幣基金持續錄得淨流出，買盤基礎未穩。結論相對弱。"},
+    {name:"以太幣 ETH",stance:"相對弱",cls:"dn",text:"以太幣今早約**1,490美元，星期一跌約3.5%**，整體加密流動性仍緊，資金流未全面轉強。監管不確定性下降屬支持，但短線限制較大。結論相對弱。"},
     {name:"BNB",stance:"中性",cls:"",text:"BNB今早約**442美元**，**交易所生態**與鏈上活動提供基本需求。監管與競爭壓力仍在，缺乏獨立催化劑。維持中性。"},
     {name:"XRP",stance:"中性",cls:"",text:"XRP今早約**0.76美元**，受惠監管明朗化預期，但實際採用增長仍需驗證。價格對消息敏感，波動大。利好與不確定性相抵，維持中性。"},
-    {name:"Solana SOL",stance:"偏淡",cls:"dn",text:"Solana今早約**58美元**，網絡活動與費用收入未見突破。風險胃納回落時**高貝塔代幣首當其衝**。結論偏淡。"}
+    {name:"Solana SOL",stance:"相對弱",cls:"dn",text:"Solana今早約**58美元**，網絡活動與費用收入未見突破。風險胃納回落時**高貝塔代幣首當其衝**。結論相對弱。"}
   ]}
 ];
 
 var SECTOR_STANCE={"equity/us/資訊科技":"up","equity/us/通訊服務":"up","equity/us/金融":"up","equity/us/工業":"up","equity/us/能源":"up","equity/us/非必須消費":"dn","equity/us/房地產":"dn","equity/cn/金融":"up","equity/cn/先進製造":"up","equity/cn/電信及公用":"up","equity/cn/消費":"dn","equity/cn/房地產":"dn","equity/cn/新能源及電動車":"dn","equity/eu/工業":"up","equity/eu/金融":"up","equity/eu/能源及公用":"up","equity/eu/奢侈品及消費":"dn","equity/eu/原材料":"dn","equity/asia/韓國及台灣":"up","bond/ig/美國國債":"dn","bond/ig/其他已發展市場政府債":"dn","bond/ig/投資級別公司債 · 歐洲":"dn","bond/ig/美國機構及按揭相關":"up","bond/hy/高收益公司債 · 美國":"dn","bond/hy/高收益公司債 · 歐洲":"dn","bond/lc/拉丁美洲本地貨幣債":"dn"};
 var tileFilter="all";
-function stanceLabel(c){return c==="up"?"偏多":c==="dn"?"偏淡":"中性";}
+function stanceLabel(c){return c==="up"?"相對強":c==="dn"?"相對弱":"中性";}
 function renderTiles(){
   var html="";
   ["equity","bond"].forEach(function(aid){
@@ -470,7 +470,7 @@ function renderTiles(){
         var view=(VIEWS[key]||"").replace(/\*\*/g,"");
         var conc=view.split("。")[0]+"。";
         var talk=cls==="up"?sec.name+"相對較強，可向客戶說明支持因素，同時提示估值與波動風險。":cls==="dn"?sec.name+"相對偏弱，可向客戶說明主要壓力來源，審慎評估風險。":sec.name+"方向未定，可向客戶說明支持與限制因素相抵。";
-        return '<button type="button" class="tile" data-tile="'+esc(key)+'" data-asset2="'+aid+'" data-market2="'+m.id+'" data-sector2="'+idx+'"><span class="tname">'+esc(sec.name)+'<span class="pill'+(cls==="flat"?"":" "+cls)+'">'+stanceLabel(cls)+'</span></span><span class="tconc">'+esc(conc)+'</span><span class="tdetail">'+hl(VIEWS[key]||"")+'<span class="ttalk"><b>溝通要點</b>　'+esc(talk)+"</span></span></button>";
+        return '<button type="button" class="tile" data-tile="'+esc(key)+'" data-asset2="'+aid+'" data-market2="'+m.id+'" data-sector2="'+idx+'"><span class="tname">'+esc(sec.name)+'<span class="pill'+(cls==="flat"?"":" "+cls)+'">'+stanceLabel(cls)+'</span></span><span class="tconc">'+esc(conc)+'</span><span class="tdetail">'+hl(VIEWS[key]||"")+'<span class="ttalk"><b>背景要點</b>　'+esc(talk)+"</span></span></button>";
       }).join("");
       if(tiles) html+='<section class="tileGroup"><h3>'+esc(TREE[aid].name+" · "+m.name)+'</h3><div class="tiles">'+tiles+"</div></section>";
     });
@@ -498,7 +498,7 @@ function renderOutlook(){
     var rows=group.rows.map(function(r){
       return '<div class="orow"><b>'+esc(r.name)+'</b><div><span class="pill'+(r.cls?" "+r.cls:"")+'">'+esc(r.stance)+'</span></div><div><p>'+hl(r.text)+'</p></div></div>';
     }).join("");
-    var extra='<div class="talk"><b>溝通要點</b>　'+esc(group.talk||"")+"</div>";
+    var extra='<div class="talk"><b>背景要點</b>　'+esc(group.talk||"")+"</div>";
     if(group.title==="數碼資產") extra+='<div class="riskLine">風險提示：數碼資產價格波動及流動性風險顯著高於傳統資產，監管環境仍在演變；是否適合須按客戶風險承受能力及合規要求評估。</div>';
     return '<section class="sheet"><h3>'+esc(group.title)+'</h3>'+extra+rows+"</section>";
   }).join("");
@@ -520,5 +520,5 @@ document.getElementById("themeBtn").onclick=function(){render();document.getElem
 document.getElementById("themeSheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 document.getElementById("themeOpts").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;try{localStorage.setItem(KEY,b.dataset.t)}catch(x){}location.reload()};
 })();</script>
-<p style="font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:20px">免責聲明：本頁內容只供參考，並不構成投資建議或買賣要約；市場展望及新聞分類為自動整理，可能有誤或延誤；投資涉及風險，價格可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險及考慮尋求專業意見。</p><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
+<p style="font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:20px">免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議或買賣要約；市場展望及新聞分類為自動整理，可能有誤或延誤；投資涉及風險，價格可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險及考慮尋求專業意見。</p><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
 </html>

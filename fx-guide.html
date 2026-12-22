@@ -309,7 +309,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
       <p class="pctSummary" id="pctSummary"></p>
     </div>
     <div class="grid" id="pairGrid"></div>
-    <p class="disclaimer">免責聲明：本簡評內容只供參考，並不構成投資建議或買賣任何外匯產品的要約。所載匯率為歐洲央行每日參考匯率，與銀行實際報價可能有差異，實際成交價以銀行報價為準。外匯交易涉及風險，匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。</p>
+    <p class="disclaimer">免責聲明：本頁只供內部同事參考，請勿轉發客戶；簡評內容只供參考，並不構成投資建議或買賣任何外匯產品的要約。所載匯率為歐洲央行每日參考匯率，與銀行實際報價可能有差異，實際成交價以銀行報價為準。外匯交易涉及風險，匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。</p>
   </section>
 
   <section id="news">
@@ -399,7 +399,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
     <div class="card verdict" id="holdAdvice">載入中…</div>
     <div class="card talkBox" style="margin-top:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <strong style="font-size:17px">交叉盤新聞與溝通要點</strong>
+        <strong style="font-size:17px">交叉盤新聞與背景整理</strong>
         <span class="crossQuoteWrap"><label for="crossQuoteSel">對照貨幣</label>
         <select id="crossQuoteSel" aria-label="選擇對照貨幣"></select></span>
       </div>
@@ -454,7 +454,7 @@ var CROSS_PRESETS = [["EUR","JPY"],["GBP","JPY"],["AUD","JPY"],["EUR","GBP"],["A
 /* 市場慣例 pairing：基準貨幣優先次序，排前者做基準（左邊）。
    EUR/GBP/AUD/NZD 兌 USD 用外幣做基準，USD 兌 JPY/CHF/CAD/CNH/HKD 用美元做基準；
    交叉盤如 EUR/GBP、GBP/JPY、AUD/NZD、EUR/CHF、CAD/CHF、CHF/JPY、CNH/HKD 亦跟此序，
-   全站（簡評、走勢、技術、交叉盤、溝通要點）一致，不出現 USD/EUR、JPY/AUD 等反方向。 */
+   全站（簡評、走勢、技術、交叉盤、背景整理）一致，不出現 USD/EUR、JPY/AUD 等反方向。 */
 var PAIR_ORDER = ["EUR","GBP","AUD","NZD","USD","CAD","CHF","JPY","CNH","HKD"];
 function conventionalPair(a,b){
   return PAIR_ORDER.indexOf(a) <= PAIR_ORDER.indexOf(b) ? [a,b] : [b,a];
@@ -1068,7 +1068,7 @@ function holdVs(hold, code){
 }
 function newsBit(r){
   if(!r.news.n) return "新聞方向暫時不足";
-  var bias=r.news.bull>r.news.bear?"新聞偏多":(r.news.bear>r.news.bull?"新聞偏空":"新聞多空相若");
+  var bias=r.news.bull>r.news.bear?"新聞標題偏正面":(r.news.bear>r.news.bull?"新聞標題偏負面":"新聞多空相若");
   return bias+"（看好 "+r.news.bull+"、看淡 "+r.news.bear+"）";
 }
 function renderHoldAdvice(){
@@ -1109,16 +1109,16 @@ function renderHoldAdvice(){
   lines.push("<p><strong>外幣掛鉤參考</strong></p>");
   if(up.length){
     var s0=up[0], s1=up[1];
-    var link="如客戶希望保留"+h+"本金，可參考掛鉤"+CUR[s0.code].name+"的相對強弱：外幣掛鉤到期接到較弱的一方。"+s0.vs.text+"，"+
+    var link="如希望保留"+h+"本金，掛鉤"+CUR[s0.code].name+"的相對強弱資料如下：外幣掛鉤到期接到較弱的一方，須向客戶說明此風險。"+s0.vs.text+"，"+
       (s0.vs.holdSide>0?"技術未確認本金較弱，相對強弱主要來自"+newsBit(s0)+"。":(s0.vs.holdSide<0?h+"處於較弱一邊，":"均線分歧，"))+"若"+CUR[s0.code].name+"維持相對強勢，到期留下的為"+h+"；匯率走勢可逆轉，結果並不保證。";
     if(s1) link+=s1.vs.holdSide>=0?(" "+CUR[s1.code].name+"（"+s1.vs.pair+"）技術上未確認強於本金。"):(" "+CUR[s1.code].name+"（"+s1.vs.pair+"）相對強弱亦傾向強於本金。");
     lines.push("<p>"+link+"</p>");
   } else {
-    lines.push("<p>如希望保留"+h+"本金，暫時未見相對強弱明顯較強的貨幣可作掛鉤參考，宜待均線與新聞方向一致時再評估。</p>");
+    lines.push("<p>如希望保留"+h+"本金，暫時未見相對強弱明顯較強的貨幣可作掛鉤參考，均線與新聞方向一致時，訊號較清晰。</p>");
   }
   if(down.length){
     var d=down[0];
-    lines.push("<p>如客戶接受到期換成相對弱勢貨幣，可參考掛鉤"+CUR[d.code].name+"："+d.vs.text+"。"+newsBit(d)+"，相對強弱傾向"+CUR[d.code].name+"弱於"+h+"，到期接到的可能為"+CUR[d.code].name+"，須向客戶說明此風險。</p>");
+    lines.push("<p>如接受到期換成相對弱勢貨幣，掛鉤"+CUR[d.code].name+"的資料如下："+d.vs.text+"。"+newsBit(d)+"，相對強弱傾向"+CUR[d.code].name+"弱於"+h+"，到期接到的可能為"+CUR[d.code].name+"，須向客戶說明此風險。</p>");
   }
   lines.push('<details class="ruleFold"'+(open?" open":"")+"><summary>準則</summary>"+
     "<p>相對強弱參考按 20／50 日均線、RSI(14)、近月升跌及新聞看好或看淡（按標題字眼自動分類，只供參考）整理，比較各貨幣與持有貨幣未來一週至一個月的相對強弱，並非買賣指示，亦不用過去一週升幅排名。</p>"+
@@ -2031,7 +2031,7 @@ function fillCrossQuote(){
 }
 function renderCrossTalk(){
   var hold=state.holding,quote=state.crossQuote;
-  if(!state.dates.length){ $("crossTalk").textContent="匯率載入後顯示溝通要點。"; return; }
+  if(!state.dates.length){ $("crossTalk").textContent="匯率載入後顯示背景整理。"; return; }
   var pr=conventionalPair(hold,quote), b=biasOf(pr[0],pr[1]), hb=biasOf(hold,quote);
   var holdNews=currencyNews(hold),quoteNews=currencyNews(quote);
   var lines=[];
@@ -2043,7 +2043,7 @@ function renderCrossTalk(){
   else if(hb.m1<-0.5) lines.push("<strong>相對強弱：</strong>近一個月"+CUR[hold].name+"兌"+CUR[quote].name+"貶值，兌換價相對近期處於較低水平，宜向客戶說明匯率風險。");
   else lines.push("<strong>相對強弱：</strong>近一個月兩者大致持平，交叉盤方向主要取決於兩邊貨幣各自的新聞與央行取向（見下方標題）。");
   if(hb.rp1y.pos>=75) lines.push("<strong>區間位置：</strong>以持有貨幣兌"+CUR[quote].name+"計，兌換價接近近一年高位區，相對吸引，同時要提醒客戶高位回落風險。");
-  else if(hb.rp1y.pos<=25) lines.push("<strong>區間位置：</strong>以持有貨幣兌"+CUR[quote].name+"計，兌換價處於近一年低位區，如非必要轉換，可留意反彈機會。");
+  else if(hb.rp1y.pos<=25) lines.push("<strong>區間位置：</strong>以持有貨幣兌"+CUR[quote].name+"計，兌換價處於近一年低位區，轉換時機須結合其他因素評估。");
   function factLine(code,list){
     if(list.length){
       var it=list[0],tnote="";
