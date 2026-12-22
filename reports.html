@@ -160,5 +160,21 @@ document.getElementById("themeBtn").onclick=function(){render();document.getElem
 document.getElementById("themeSheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 document.getElementById("themeOpts").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;try{localStorage.setItem(KEY,b.dataset.t)}catch(x){}location.reload()};
 })();</script>
-<script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
+<script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><script>
+/* Invtools 離線殼：註冊 service worker＋離線提示 */
+(function(){
+  if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}
+  function bar(){
+    if(document.getElementById("invOfflineBar"))return;
+    var d=document.createElement("div");d.id="invOfflineBar";
+    d.textContent="離線模式：顯示本機記錄，市場數據為最後更新，連線後會自動更新。";
+    d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9998;background:#10243e;color:#f0c75e;border:1px solid #d9b45c;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45)";
+    document.body.appendChild(d);
+  }
+  function sync(){var b=document.getElementById("invOfflineBar");if(!navigator.onLine)bar();else if(b)b.remove();}
+  window.addEventListener("offline",sync);window.addEventListener("online",sync);
+  if(document.readyState!=="loading")sync();else document.addEventListener("DOMContentLoaded",sync);
+})();
+</script>
+</body>
 </html>
