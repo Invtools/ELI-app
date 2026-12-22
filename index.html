@@ -131,6 +131,17 @@ a.card:active{transform:scale(.985)}
 .opt .ds{font-size:13px;color:var(--dim);margin-top:2px}
 .tag{font-size:11px;background:#ff7b1c;color:#1a0b00;border-radius:6px;padding:2px 6px;font-weight:800;margin-left:6px}
 .tick{margin-left:auto;color:var(--gold-ink);font-weight:900;font-size:18px}
+.popwrap{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.popwrap.open{display:flex}
+@media(min-width:700px){.popwrap{align-items:center;padding:24px}}
+.pop{background:var(--surface);border:1px solid var(--gold);border-radius:18px;padding:18px;max-width:560px;width:100%;max-height:82dvh;overflow:auto;text-align:left}
+.pop h3{margin:0 0 6px;font-size:19px;color:var(--text)}
+.pop .note{font-size:14px;color:var(--dim);line-height:1.6}
+.popitem{display:block;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;color:var(--text);font:inherit;cursor:pointer}
+.popitem b{color:var(--down)}
+.popbtns{display:flex;gap:10px;margin-top:14px}
+.popbtns button{flex:1;background:var(--surface2);color:var(--gold-ink);border:1px solid var(--gold);border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer}
+.popbtns button.ghost{color:var(--dim);border-color:var(--border)}
 </style>
 </head>
 <body>
@@ -198,7 +209,7 @@ a.card:active{transform:scale(.985)}
 <div class="redNotice">免責聲明：本工具所載內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。<br/>保障客戶私隱：所有資料只儲存於你自己的電話／電腦，不會上傳至任何伺服器。更換裝置前，請先匯出備份，再於新裝置匯入。</div>
 <div class="foot"><b>by Norris</b></div>
 <div id="logSheet"><div class="panel"><h2>更新紀錄</h2><div id="logList">
-<div class="logItem"><div class="logDate">2026-12-22</div><div class="logText"><ul><li>FX 記錄新增彈出提醒：解鎖後自動彈出 7 日內到期／已到期未跟進，以及 Plain FX／定存貨幣活轉到價提示（活轉可填目標價），可開關。</li></ul></div></div>
+<div class="logItem"><div class="logDate">2026-12-22</div><div class="logText"><ul><li>FX 記錄新增彈出提醒：解鎖後自動彈出 7 日內到期／已到期未跟進，以及 Plain FX／定存貨幣活轉到價提示（活轉可填目標價），可開關。</li><li>FX 到期提醒而家首頁都彈：只靠到期日＋產品類型索引（不含客戶名／金額），完整記錄照舊密碼加密。</li></ul></div></div>
 <div class="logItem"><div class="logDate">2026-12-19</div><div class="logText"><ul><li>環球市場分析新增「每日市場報告」：詳細報告按日期存檔（保留最近 30 份），可閱讀及儲存 PDF，逢星期一至六早上隨每日更新上載。</li><li>FX 記錄新增資金鏈追蹤：同一筆資金跨產品承接（Plain FX／CLPD／CLPGD／定存貨幣活轉），顯示鏈路時間線及對比第一筆的盈虧；CLPD／CLPGD 過觀察日自動估算定價結果，可輸入實際結算確認。</li><li>FX 記錄加入 Face ID／Touch ID 解鎖及加密備份匯出（同 ELI 記錄）。</li><li>全站安全升級：加密強度提升、自動鎖定、匯入資料驗證及外部連結限制。</li></ul></div></div>
 <div class="logItem"><div class="logDate">2026-12-18</div><div class="logText"><ul><li>FX 記錄推出：Plain FX、CLPD、CLPGD 及定存貨幣活轉記錄，匯率監察、到期及到價提醒，密碼加密儲存。</li><li>環球市場分析上線：股票、債券、商品及數碼資產展望，板塊觀點格仔版可按偏多／偏淡篩選。</li><li>FX 指南加入 TradingView 即時圖表，人民幣改為離岸 CNH。</li><li>ELI 選股指南候選池擴充至 72 隻。</li></ul></div></div>
 <div class="logItem"><div class="logDate">2026-12-16</div><div class="logText"><ul><li>首頁新增「央行利率」：主要央行現時利率、下次議息日及市場隱含方向。</li><li>FX 指南新聞加入看好／看淡自動分類及持有貨幣參考方向。</li><li>ELI 記錄加入 Early Call／到期彈出提醒。</li></ul></div></div>
@@ -282,7 +293,7 @@ document.getElementById("rsFile").onchange=function(){
     if(!data||data.app!=="invtools"||!data.items){bkMsg("還原失敗：並非 Invtools 備份檔案。");return}
     if(!confirm("還原會覆蓋本機現有資料（ELI 記錄及選股指南），確定繼續？"))return;
     try{
-      var ALLOW={"eli-fenxiang-theme-v1":1,"eli-fenxiang-trades-v1":1,"eli-fenxiang-vault-meta-v1":1,"eli-fenxiang-auto-price-v1":1,"eli-fenxiang-popup-v1":1,"eli-screener-state-v1":1,"eli-screener-color-v1":1,"eli-watch-data-cache-v1":1,"eli-markets-nav":1,"fxRecordsEncV1":1,"fxRecordRatesCacheV1":1,"fxRecordHistRatesV1":1,"fx-guide-holding-v1":1,"fx-guide-pair-v1":1,"fx-guide-title-zh-v1":1,"fxGroupChain":1,"fxSortMode":1};
+      var ALLOW={"eli-fenxiang-theme-v1":1,"eli-fenxiang-trades-v1":1,"eli-fenxiang-vault-meta-v1":1,"eli-fenxiang-auto-price-v1":1,"eli-fenxiang-popup-v1":1,"eli-screener-state-v1":1,"eli-screener-color-v1":1,"eli-watch-data-cache-v1":1,"eli-markets-nav":1,"fxRecordsEncV1":1,"fxRecordRatesCacheV1":1,"fxRecordHistRatesV1":1,"fx-guide-holding-v1":1,"fx-guide-pair-v1":1,"fx-guide-title-zh-v1":1,"fxGroupChain":1,"fxSortMode":1,"fxReminderIndexV1":1,"fxPopupEnabled":1};
       var keys=Object.keys(data.items).filter(function(k){return ALLOW[k]&&typeof data.items[k]==="string"&&data.items[k].length<8000000});
       if(!keys.length){bkMsg("還原失敗：備份內沒有可還原的 Invtools 資料。");return}
       keys.forEach(function(k){localStorage.setItem(k,data.items[k])});
@@ -291,6 +302,47 @@ document.getElementById("rsFile").onchange=function(){
     }catch(e){bkMsg("還原失敗："+e.message)}
   }).catch(function(e){bkMsg("還原失敗："+e.message)});
 };
+</script>
+<div class="popwrap" id="fxHomePop"><div class="pop" role="dialog" aria-modal="true" aria-label="FX 到期提醒"><h3>🔔 FX 到期提醒</h3><p class="note" id="fxHomePopNote"></p><div id="fxHomePopList"></div><div class="popbtns"><button id="fxHomePopGo" type="button">入 FX 記錄睇</button><button id="fxHomePopClose" class="ghost" type="button">知道了</button></div></div></div>
+<script>
+(function(){
+  try{
+    if(localStorage.getItem("fxPopupEnabled")==="0")return;
+    var idx=JSON.parse(localStorage.getItem("fxReminderIndexV1")||"[]");
+    if(!Array.isArray(idx)||!idx.length)return;
+    var TYPES={clpd:"CLPD 外幣掛鉤存款",clpgd:"CLPGD 保本投資存款",switch:"定存貨幣活轉",plain:"Plain FX 直接買賣"};
+    var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    var pad=function(n){return String(n).padStart(2,"0")};
+    var todayStr=today.getFullYear()+"-"+pad(today.getMonth()+1)+"-"+pad(today.getDate());
+    var groups={},order=[];
+    idx.forEach(function(r){
+      if(!r||r.f||!r.m)return;
+      var p=String(r.m).split("-");if(p.length!==3)return;
+      var d=Math.round((new Date(+p[0],+p[1]-1,+p[2])-today)/86400000);
+      if(isNaN(d)||d>7)return;
+      var key=r.m+"|"+(r.t||"");
+      if(!groups[key]){groups[key]={m:r.m,t:r.t,d:d,n:0};order.push(key)}
+      groups[key].n++;
+    });
+    if(!order.length)return;
+    order.sort(function(a,b){return groups[a].d-groups[b].d});
+    var sig=order.map(function(k){return k+"x"+groups[k].n}).join(",");
+    if(localStorage.getItem("fxHomePopupSeen")===todayStr+"|"+sig)return;
+    var total=order.reduce(function(s,k){return s+groups[k].n},0);
+    document.getElementById("fxHomePopNote").textContent="有 "+total+" 筆 FX 記錄 7 日內到期或已到期未跟進。首頁只顯示到期日同產品類型，客戶詳情請入 FX 記錄解鎖睇。今日關閉後不再彈。";
+    document.getElementById("fxHomePopList").innerHTML=order.map(function(k){var g=groups[k];
+      var when=g.d<0?"已到期 "+(-g.d)+" 日":g.d===0?"今日到期":"剩 "+g.d+" 日到期";
+      return '<button type="button" class="popitem" data-fxgo="1"><b>'+when+"</b> "+(TYPES[g.t]||"FX 記錄")+" × "+g.n+" 筆 · 到期 "+g.m+"</button>"}).join("");
+    var wrap=document.getElementById("fxHomePop");
+    function seen(){try{localStorage.setItem("fxHomePopupSeen",todayStr+"|"+sig)}catch(e){}}
+    function go(){seen();location.href="fx-record.html"}
+    document.getElementById("fxHomePopGo").onclick=go;
+    document.getElementById("fxHomePopList").onclick=function(e){if(e.target.closest("[data-fxgo]"))go()};
+    document.getElementById("fxHomePopClose").onclick=function(){seen();wrap.classList.remove("open")};
+    wrap.onclick=function(e){if(e.target===wrap){seen();wrap.classList.remove("open")}};
+    setTimeout(function(){wrap.classList.add("open")},600);
+  }catch(e){}
+})();
 </script>
 <script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
 </html>

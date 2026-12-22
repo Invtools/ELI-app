@@ -136,9 +136,9 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 </div>
 <div id="appView" class="hidden">
 <h1>FX 記錄<span>FX RECORD</span></h1>
-<p class="note">記錄客戶 Plain FX、CLPD 外幣掛鉤存款、CLPGD 保本投資存款及定存貨幣活轉，監察匯率距離與到期日。資料只存於此裝置並以密碼加密。</p>
+<p class="note">記錄客戶 Plain FX、CLPD 外幣掛鉤存款、CLPGD 保本投資存款及定存貨幣活轉，監察匯率距離與到期日。資料只存於此裝置並以密碼加密。為令首頁未解鎖都可彈出到期提醒，本機另存一份提醒索引，只含到期日、產品類型及已跟進狀態，不含客戶名、金額、匯率或 RM。</p>
 <div class="tiles" id="tiles"></div>
-<label class="poptoggle"><input type="checkbox" id="fxPopupToggle" checked>彈出提醒（到期／到價，解鎖後彈出）</label>
+<label class="poptoggle"><input type="checkbox" id="fxPopupToggle" checked>彈出提醒（到期／到價，首頁及解鎖後彈出）</label>
 <div class="banner" id="rateBanner"></div>
 <p class="src" id="rateSrc">正在載入匯率…</p>
 <div class="row" style="align-items:center"><button class="btn ghost" id="refreshAllBtn" type="button">↻ 更新所有價格</button><span class="src" id="refreshStatus" style="margin-top:0"></span></div>
@@ -161,7 +161,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <p class="src">匯出時填寫備份密碼便會產生加密檔案，匯入時須重新輸入密碼；留空則產生明文，請妥善保管。首頁「一鍵全備份」亦包含本頁加密資料。</p>
 <section class="card" id="security" aria-label="安全設定">
 <h3>安全設定</h3>
-<p class="note">記錄在本機以 App 密碼加密儲存，每次開啟 App 須輸入密碼，或使用已開啟的 Face ID／Touch ID 解鎖。密碼仍是主鑰及後備：如忘記密碼，將無法挽回本機記錄（只可清除後重新開始，或匯入先前的備份），請妥善記住密碼並定期匯出備份。</p>
+<p class="note">記錄在本機以 App 密碼加密儲存，每次開啟 App 須輸入密碼，或使用已開啟的 Face ID／Touch ID 解鎖。密碼仍是主鑰及後備：如忘記密碼，將無法挽回本機記錄（只可清除後重新開始，或匯入先前的備份），請妥善記住密碼並定期匯出備份。首頁到期提醒索引只存到期日、產品類型及已跟進狀態（不含客戶名、金額、匯率或 RM），完整記錄照舊加密。</p>
 <h3 style="margin-top:16px">Face ID／Touch ID 解鎖</h3>
 <p class="note" id="bioStatus">未開啟。</p>
 <div class="row"><button class="btn" id="bioEnableBtn" type="button">開啟 Face ID／Touch ID 解鎖</button>
@@ -333,6 +333,12 @@ function decryptEnvWithPw(env,pw){
     return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(env.iv)},k,unb64(env.ct))})
     .then(function(pt){return new TextDecoder().decode(pt)});
 }
+/* 首頁提醒索引：只存到期日＋產品類型＋已跟進，冇客戶名／金額／匯率／RM，俾首頁未解鎖都彈到期提醒；完整記錄照舊加密。 */
+function writeFxReminderIndex(){
+  if(!pwKey)return;
+  try{var idx=records.filter(function(r){return r.type!=="plain"&&r.maturity}).map(function(r){return{m:r.maturity,t:r.type,f:r.followed?1:0}});
+  localStorage.setItem("fxReminderIndexV1",JSON.stringify(idx));}catch(e){}
+}
 function save(){
   if(!pwKey)return Promise.resolve();
   var iv=crypto.getRandomValues(new Uint8Array(12));
@@ -340,7 +346,7 @@ function save(){
     var env=pwWrap?{v:2,salt:saltB64,iterations:PBKDF2_ITER,wrap:{password:pwWrap},iv:b64(iv),ct:b64(ct)}
                    :{v:1,salt:saltB64,iv:b64(iv),ct:b64(ct)};
     if(pwWrap&&bioWrap)env.wrap.biometric=bioWrap;
-    localStorage.setItem(KEY,JSON.stringify(env));
+    localStorage.setItem(KEY,JSON.stringify(env));writeFxReminderIndex();
   });
 }
 function unlock(pw){
@@ -356,7 +362,7 @@ function unlock(pw){
     return deriveKek(pw,unb64(o.salt),o.iterations||150000).then(function(kek){return unwrapDek(kek,o.wrap.password)})
     .then(function(dek){return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv)},dek,unb64(o.ct))
       .then(function(pt){pwKey=dek;pwWrap=o.wrap.password;bioWrap=o.wrap.biometric||null;
-        records=JSON.parse(new TextDecoder().decode(pt))||[];
+        records=JSON.parse(new TextDecoder().decode(pt))||[];writeFxReminderIndex();
         if((o.iterations||150000)<PBKDF2_ITER){ /* 升級 PBKDF2 至 600k：新 salt 重包同一 DEK，Face ID 包裝不受影響 */
           var ns=crypto.getRandomValues(new Uint8Array(16));
           return deriveKek(pw,ns,PBKDF2_ITER).then(function(kek){return wrapDek(kek,dek)}).then(function(w){
@@ -488,7 +494,7 @@ function bioUnlock(){
     }).then(function(dek){
       return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(env.iv)},dek,unb64(env.ct)).then(function(pt){
         pwKey=dek;saltB64=env.salt;pwWrap=env.wrap.password;bioWrap=wrap;
-        records=JSON.parse(new TextDecoder().decode(pt))||[];
+        records=JSON.parse(new TextDecoder().decode(pt))||[];writeFxReminderIndex();
       });
     });
   });
@@ -1178,7 +1184,7 @@ function showLock(){
   };
   $("wipeBtn").onclick=function(){$("forgotBox").classList.remove("hidden")};
   $("wipeCancelBtn").onclick=function(){$("forgotBox").classList.add("hidden")};
-  $("wipeConfirmBtn").onclick=function(){localStorage.removeItem(KEY);location.reload()};
+  $("wipeConfirmBtn").onclick=function(){localStorage.removeItem(KEY);try{localStorage.removeItem("fxReminderIndexV1")}catch(e){}location.reload()};
   if(!hasBio)setTimeout(function(){try{$("pw1").focus()}catch(e){}},60);
 }
 $("secBtn").onclick=function(){var el=$("security");if(el)el.scrollIntoView({behavior:"smooth"});updateBioUI()};
