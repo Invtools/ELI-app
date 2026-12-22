@@ -278,9 +278,10 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
     <button class="themeBtn" id="themeBtn" type="button">主題配色</button>
   </header>
 
+  <div id="fxNavRow" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><a class="chip" id="backFxRecord" href="fx-record.html" hidden style="text-decoration:none">‹ 返回 FX 記錄</a><a class="chip" href="fx-record.html" style="text-decoration:none">＋ 記錄一筆 FX</a></div>
   <div class="status" id="statusBox" aria-live="polite">
     <div class="row"><span id="statusText">正在載入匯率數據…</span>
-    <button class="refresh" id="refreshBtn" type="button">重新載入</button></div>
+    <button class="refresh" id="refreshBtn" type="button">更新匯率</button></div>
   </div>
 
   <div class="staleBanner" id="staleBanner" hidden></div>
@@ -296,7 +297,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
   <section id="daily">
     <h2>主流 FX 每日簡評<span class="en">DAILY BRIEF</span></h2>
     <p class="ecbNote" id="ecbNote"><strong>數據說明：</strong>匯率為歐洲央行（ECB）每日參考匯率，<strong>並非即時報價</strong>；人民幣為離岸 CNH。數據截至日期載入後顯示於此。</p>
-    <p class="secNote">簡評按最新參考匯率自動計算（日變動、近月走勢、與平均線距離），貨幣對按市場慣例 pairing 報價（EUR/USD、GBP/USD、AUD/USD、NZD/USD 及 USD/JPY、USD/CHF、USD/CAD、USD/CNH、USD/HKD），點按貨幣對可跳到走勢與技術參考。</p>
+    <p class="secNote">簡評按參考匯率自動計算，貨幣對按市場慣例 pairing 報價；點按貨幣對跳到走勢與技術參考。</p>
     <div class="card summary" id="summaryBox">載入中…</div>
     <div class="card" style="margin-top:10px"><span class="factLabel">新聞重點（事實，附來源與時間）</span><div class="miniNews" id="dailyNewsBox">正在載入新聞…</div><p class="note" style="margin-top:8px">上方簡評按匯率數據自動計算；新聞重點為傳媒報道標題，兩者分開列明，點按標題可閱讀原文。</p></div>
     <div class="card" style="margin-top:10px">
@@ -309,7 +310,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
       <p class="pctSummary" id="pctSummary"></p>
     </div>
     <div class="grid" id="pairGrid"></div>
-    <p class="disclaimer">免責聲明：本頁只供內部同事參考，請勿轉發客戶；簡評內容只供參考，並不構成投資建議或買賣任何外匯產品的要約。所載匯率為歐洲央行每日參考匯率，與銀行實際報價可能有差異，實際成交價以銀行報價為準。外匯交易涉及風險，匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。</p>
+    <p class="disclaimer">免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。所載匯率為歐洲央行每日參考匯率（人民幣為離岸 CNH），與銀行實際報價可能有差異，實際成交價以銀行報價為準。</p>
   </section>
 
   <section id="news">
@@ -329,7 +330,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
     <div class="newsStatus" id="newsStatus" aria-live="polite">正在載入新聞…</div>
     <div id="newsList"></div>
     <div class="controls" style="margin-top:12px">
-      <button class="chip" id="newsRefreshBtn" type="button">重新載入新聞</button>
+      <button class="chip" id="newsRefreshBtn" type="button">更新新聞</button>
       <a class="extLink" href="https://news.google.com/search?q=forex%20currency%20central%20bank&amp;hl=en-US&amp;gl=US&amp;ceid=US:en" target="_blank" rel="noopener noreferrer">在 Google News 搜尋更多外匯新聞 ›</a>
     </div>
   </section>
@@ -365,7 +366,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
         <strong style="font-size:18px">即時圖表（TradingView）</strong>
         <span id="tvSymbol" style="color:var(--muted);font-size:13px"></span>
       </div>
-      <p class="secNote">以下為 TradingView 即時圖表，跟隨上方所選貨幣對；本頁簡評、技術結論及交叉盤計算仍按歐洲央行（ECB）每日參考匯率及東方財富離岸 CNH 數據，兩者或有差異，實際成交價以銀行報價為準。</p>
+      <p class="secNote">TradingView 即時圖表，跟隨上方所選貨幣對；與本頁參考匯率或有差異，實際成交價以銀行報價為準。</p>
       <div id="tvWrap"><div class="tvMsg" id="tvMsg">即時圖表將於捲動至此處時載入，以保持開頁速度。<br><br><button type="button" class="tvLoadBtn" id="tvLoadBtn">立即載入即時圖表</button></div><div class="tvBox" id="tvBox" hidden></div></div>
       <p class="note" id="tvNote">部分交叉盤（如涉及港元或離岸人民幣的交叉組合）TradingView 或未有提供圖表；如圖表顯示無此商品，請改看上方日線走勢圖。</p>
     </div>
@@ -386,7 +387,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
       </div>
       <div class="conclusion" id="conclusionBox"></div>
     </div>
-    <p class="disclaimer">免責聲明：以上技術指標及結論按歷史匯率自動計算，只供參考，並不構成投資建議或買賣要約；匯率可升可跌，過往走勢不代表將來表現，作出任何投資決定前請自行評估風險，並考慮尋求專業意見。</p>
+    <p class="disclaimer">技術指標及結論按歷史匯率自動計算，只供參考。</p>
   </section>
 
   <section id="cross">
@@ -474,6 +475,12 @@ try{
   if(h && CUR[h]) state.holding = h;
   var p = localStorage.getItem("fx-guide-pair-v1");
   if(p){ var pp=p.split("/"); if(CUR[pp[0]]&&CUR[pp[1]]&&pp[0]!==pp[1]){var cp=conventionalPair(pp[0],pp[1]);state.base=cp[0];state.quote=cp[1];} }
+}catch(e){}
+try{
+  var _qs=new URLSearchParams(location.search);
+  var _pair=_qs.get("pair");
+  if(_pair){var _pp=_pair.split("/");if(CUR[_pp[0]]&&CUR[_pp[1]]&&_pp[0]!==_pp[1]){var _cp=conventionalPair(_pp[0],_pp[1]);state.base=_cp[0];state.quote=_cp[1];}}
+  if(_qs.get("from")==="fx-record"){var _bk=document.getElementById("backFxRecord");if(_bk)_bk.hidden=false;}
 }catch(e){}
 
 function $(id){return document.getElementById(id);}
@@ -1074,7 +1081,7 @@ function newsBit(r){
 function renderHoldAdvice(){
   var hold=state.holding, box=$("holdAdvice");
   if(!box) return;
-  if(!state.dates.length){ box.textContent="匯率載入後顯示建議。"; return; }
+  if(!state.dates.length){ box.textContent="匯率載入後顯示整理。"; return; }
   var open=!!(box.querySelector(".ruleFold")&&box.querySelector(".ruleFold").open);
   var peg=hold==="USD"?"HKD":(hold==="HKD"?"USD":"");
   var h=CUR[hold].name;
@@ -1153,7 +1160,7 @@ function renderAll(){
   if(state.asOf){ var cur=new Date(state.asOf+"T00:00:00+08:00"), today=new Date(new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Hong_Kong"})+"T00:00:00+08:00");
     while(cur<today){ cur=new Date(cur.getTime()+86400000); var dow=cur.getDay(); if(dow>0&&dow<6) staleDays++; } }
   var sb=$("staleBanner");
-  if(staleDays>2){ sb.hidden=false; sb.innerHTML="⚠️ 匯率數據已舊：最新日期為 "+esc(state.asOf)+"，相隔約 "+staleDays+" 個交易日。簡評及強弱判斷可能已不反映最新市況，請按「重新載入」再試，勿直接以此向客戶說明。"; }
+  if(staleDays>2){ sb.hidden=false; sb.innerHTML="⚠️ 匯率數據已舊：最新日期為 "+esc(state.asOf)+"，相隔約 "+staleDays+" 個交易日。簡評及強弱判斷可能已不反映最新市況，請按「更新匯率」再試，勿直接以此向客戶說明。"; }
   else sb.hidden=true;
   $("ecbNote").innerHTML="<strong>數據說明：</strong>匯率為歐洲央行（ECB）每日參考匯率，<strong>並非即時報價</strong>，數據截至 <strong>"+esc(state.asOf)+"</strong>（星期一早上或仍為上星期五參考價）；人民幣為離岸 CNH"+(state.cnhProxy?"（離岸來源暫未能接通，暫以在岸參考匯率顯示，與離岸報價或有差異）":"")+"。實際成交價以銀行報價為準。";
   $("footNote").textContent="匯率為歐洲央行（ECB）每日參考匯率，經 Frankfurter 提供，並非銀行買賣報價，實際成交價以銀行報價為準。"+
@@ -1714,7 +1721,7 @@ function renderNewsList(){
     return;
   }
   if(!newsState.items.length){
-    $("newsList").innerHTML='<div class="card" style="margin-top:10px">暫時未能載入即時新聞，失敗原因見上方狀態列。可按「重新載入新聞」再試，或使用下方 Google News 外部搜尋連結查看最新報道。</div>';
+    $("newsList").innerHTML='<div class="card" style="margin-top:10px">暫時未能載入即時新聞，失敗原因見上方狀態列。可按「更新新聞」再試，或使用下方 Google News 外部搜尋連結查看最新報道。</div>';
     return;
   }
   if(!pool.length){
@@ -1813,9 +1820,9 @@ function renderNewsStatus(){
       (stale?" 注意：最新標題已超過 48 小時，可能並非最新市況。":"");
   }else if(newsState.snapshotUsed){
     head='<div class="failBanner">⚠️ <b>即時新聞來源全部未能接通</b>，以下顯示內置快照（'+esc(NEWS_SNAPSHOT.fetchedAt)+
-      " 擷取，並非即時新聞）。系統已自動重試一次仍未能接通，可按「重新載入新聞」再試，失敗原因如下：</div>";
+      " 擷取，並非即時新聞）。系統已自動重試一次仍未能接通，可按「更新新聞」再試，失敗原因如下：</div>";
   }else{
-    head='<div class="failBanner">⚠️ <b>未能載入即時新聞。</b>系統已自動重試一次仍未能接通，可按「重新載入新聞」再試，失敗原因如下：</div>';
+    head='<div class="failBanner">⚠️ <b>未能載入即時新聞。</b>系統已自動重試一次仍未能接通，可按「更新新聞」再試，失敗原因如下：</div>';
   }
   var toggleMeta="成功 "+okN+" 個、失敗 "+failN+" 個"+(loadingN?"、載入中 "+loadingN+" 個":"");
   var toggle='<button type="button" class="srcToggle" id="srcToggleBtn" aria-expanded="'+
@@ -1911,7 +1918,7 @@ function showSrcTip(pill){
 function setNewsBtn(){
   var b=$("newsRefreshBtn");
   b.disabled=!!newsState.loading;
-  b.textContent=newsState.loading?"載入中…":"重新載入新聞";
+  b.textContent=newsState.loading?"載入中…":"更新新聞";
 }
 /* manual=true（撳掣）：即刻有反饋、重新試晒所有來源，連交叉盤失敗紀錄一併重試。
    載入期間再撳唔會靜默無反應：新一輪會取代舊一輪（gen 計數，舊結果丟棄）。 */
@@ -1982,7 +1989,7 @@ function loadNews(manual,isRetry){
 }
 
 /* 按貨幣搜尋新聞（Bing News RSS，雙通道同一般新聞）。
-   成功結果快取 10 分鐘；失敗唔永久快取——20 秒後或撳「重新載入新聞」會再試。 */
+   成功結果快取 10 分鐘；失敗唔永久快取——20 秒後或撳「更新新聞」會再試。 */
 function loadTargeted(code,force){
   if(!code||newsState.targetedLoading[code]) return;
   var now=Date.now();
@@ -2074,7 +2081,7 @@ function renderCrossNews(){
     if(items.length) return miniNewsHtml(items,"",code);
     if(newsState.targetedLoading[code]||newsState.loading) return '<p class="note" style="margin-top:6px">正在搜尋 '+code+' 相關新聞…</p>';
     if(newsState.targetedFail[code]) return '<p class="note" style="margin-top:6px">'+code+
-      ' 新聞搜尋暫時未能接通（'+esc(newsState.targetedErr[code]||"原因未明")+'）。可按「外匯新聞」部分的「重新載入新聞」再試。</p>';
+      ' 新聞搜尋暫時未能接通（'+esc(newsState.targetedErr[code]||"原因未明")+'）。可按「外匯新聞」部分的「更新新聞」再試。</p>';
     return '<p class="note" style="margin-top:6px">暫時未有近三週 '+code+'（'+CUR[code].name+'）相關標題。</p>';
   }
   $("holdNewsBox").innerHTML=box(hold);
@@ -2260,7 +2267,7 @@ function renderCalendar(){
   if(!calState.loaded){ box.textContent="正在載入經濟日曆…"; return; }
   if(calState.failed){
     box.innerHTML='<p class="note" style="margin-top:6px">經濟日曆暫時未能載入（'+esc(calState.failed)+
-      '）。可按「重新載入新聞」再試。</p>';
+      '）。可按「更新新聞」再試。</p>';
     return;
   }
   if(!calState.events.length){

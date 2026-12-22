@@ -174,7 +174,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <button class="btn ghost" id="bioCancelBtn" type="button">取消</button></div></div>
 <p class="note">開啟時須輸入一次 App 密碼確認，其後鎖定畫面可使用 Face ID／Touch ID 解鎖；如取消或認證失敗，可隨時改為輸入密碼。生物認證憑證綁定你開啟時的網址，更換裝置或網址須在該處重新開啟。如裝置或瀏覽器不支援安全的 WebAuthn PRF 金鑰包裝，App 不會降低保安強行開啟，會維持密碼解鎖並明確告知你。</p>
 </section>
-<footer>免責聲明：本頁只供內部同事記錄及跟進參考，請勿轉發客戶，並不構成投資建議或買賣要約。匯率為公開參考價（Frankfurter／歐洲央行 ECB 每日參考匯率，人民幣為離岸 CNH），與銀行報價或有差異，並非銀行報價；到期接貨貨幣預判只按現價估算，一切以銀行確認書及到期定價為準。投資涉及風險，匯率可升可跌。</footer>
+<footer>免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。匯率為公開參考價（Frankfurter／歐洲央行 ECB 每日參考匯率，人民幣為離岸 CNH），並非銀行報價；到期接貨貨幣預判只按現價估算，一切以銀行確認書及到期定價為準。</footer>
 </div>
 </div>
 <div class="popwrap" id="fxPop"><div class="pop" role="dialog" aria-modal="true" aria-label="FX 提醒"><h3>🔔 FX 提醒</h3><p class="note" id="fxPopNote"></p><div id="fxPopList"></div><div class="row" style="margin-top:14px"><button class="btn" id="fxPopClose" type="button">知道了</button><button class="btn ghost" id="fxPopLater" type="button">稍後再提</button></div></div></div>
@@ -540,10 +540,10 @@ function loadRates(){
     ratesLoading=false;
     var b=$("rateBanner");
     if(rates){ /* 有快取：照計，唔好清空 */
-      b.innerHTML="匯率更新失敗（"+esc(e.message||e)+"），暫用快取匯率計算。 <button class=\"btn small\" id=\"retryRate\" type=\"button\">重新載入匯率</button>";
+      b.innerHTML="匯率更新失敗（"+esc(e.message||e)+"），暫用快取匯率計算。 <button class=\"btn small\" id=\"retryRate\" type=\"button\">更新匯率</button>";
       $("rateSrc").textContent=rateSrcText("");
     }else{
-      b.innerHTML="匯率暫時未能載入（"+esc(e.message||e)+"），現價距離暫不顯示，記錄不受影響。 <button class=\"btn small\" id=\"retryRate\" type=\"button\">重新載入匯率</button>";
+      b.innerHTML="匯率暫時未能載入（"+esc(e.message||e)+"），現價距離暫不顯示，記錄不受影響。 <button class=\"btn small\" id=\"retryRate\" type=\"button\">更新匯率</button>";
       $("rateSrc").textContent="";
     }
     b.classList.add("show");
@@ -795,6 +795,9 @@ function cardHtml(r){
     if(latestSwitch[r.id])body+=kv("狀態",'<span class="hl">已議定轉換・最終生效</span>（匯率已鎖定，到期按約定匯率轉換）');
     else body+=kv("狀態","已被其後活轉取代（以最後議定為準）");
   }
+  var _pa=r.type==="plain"?[r.sell,r.buy]:(r.type==="switch"?[r.from,r.to]:[r.dep,r.link]);
+  if(_pa[0]&&_pa[1]&&_pa[0]!==_pa[1]){var _pr=pairRate(_pa[0],_pa[1]);var _pl=_pr?_pr.pair:(PRIO[_pa[0]]<PRIO[_pa[1]]?_pa[0]+"/"+_pa[1]:_pa[1]+"/"+_pa[0]);
+    body+=kv("走勢／技術參考",'<a href="fx-guide.html?pair='+encodeURIComponent(_pl)+'&from=fx-record" style="color:var(--gold-ink,var(--gold));font-weight:800">'+esc(_pl)+' FX 指南 ›</a>');}
   if(r.rm)body+=kv("負責 RM",esc(r.rm));
   if(r.note)body+=kv("備註",esc(r.note));
   var legs=chainOf(r);

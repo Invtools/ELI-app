@@ -144,14 +144,14 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 <h1>每日市場報告<span>DAILY MARKET REPORT</span></h1>
 <p class="note">每個交易日早上更新的詳細市場報告，按日期存檔（保留最近 30 份）。點按日期開啟報告，可在報告頁列印或儲存為 PDF。星期日沒有報告，星期一報告涵蓋週末消息。</p>
 <div class="rlist" id="reportList"></div>
-<p style="font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:20px">免責聲明：本報告只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議或買賣要約；市場數據及分析可能有誤或延誤，投資涉及風險，價格可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。</p>
+<p style="font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:20px">免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。</p>
 </div>
 <a class="homePill" href="index.html">‹ 首頁</a>
 <script>
 var REPORTS=[{date:"2026-12-22",label:"2026年12月22日（星期二）",file:"reports/2026-12-22.html?v=1"},{date:"2026-12-21",label:"2026年12月21日（星期一）",file:"reports/2026-12-21.html?v=1"},{date:"2026-12-20",label:"2026年12月20日（星期日）・本週回顧＋下週前瞻",file:"reports/2026-12-20.html?v=1"},{date:"2026-12-19",label:"2026年12月19日（星期六）",file:"reports/2026-12-19.html?v=1"},{date:"2026-12-18",label:"2026年12月18日（星期五）",file:"reports/2026-12-18.html?v=3"}];
 var list=document.getElementById("reportList");
 if(!REPORTS.length){list.innerHTML='<div class="empty">暫時未有報告，下一份將於下一個交易日早上上載。</div>';}
-else{list.innerHTML=REPORTS.slice(0,30).map(function(r){return '<a class="rcard" href="'+r.file+'"><div><b>'+r.label+'</b><span>市場事件・美股・港股・外匯・投資部署・產品資訊整理</span></div><i>開啟 ›</i></a>';}).join("");}
+else{list.innerHTML=REPORTS.slice(0,30).map(function(r){return '<a class="rcard" href="'+r.file+'"><div><b>'+r.label+'</b></div><i>開啟 ›</i></a>';}).join("");}
 </script>
 <script>(function(){var TH=[["system","跟隨系統"],["eva","初號機（期間限定）"],["holiday","節日限定（自動）"],["navy","深藍金"],["grey","深灰"],["black","純黑"],["light","淺色"]];var KEY="eli-fenxiang-theme-v1";
 function cur(){try{return localStorage.getItem(KEY)||"system"}catch(e){return"system"}}

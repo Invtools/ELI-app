@@ -450,13 +450,14 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
     <button type="button" class="shortcut" data-shortcut="lookupPanel">即時查股</button>
     <button type="button" class="shortcut" data-shortcut="screener">候選池</button>
     <button type="button" class="shortcut" data-shortcut="basketPanel">自選 Basket</button>
-    <button type="button" class="shortcut" data-shortcut="termsView">製作 Terms 圖</button>
+    <button type="button" class="shortcut" data-shortcut="termsView">製作條款圖</button>
   </nav>
-  <p class="snapshot">主要用途：<b>挑選哪些股票適合用作 ELI underlying</b> —— IV／波幅高（票息潛力大）＋相對有利好因素（趨勢向好、並非持續陰跌的弱勢股），並由程式<b>自動組合篩選</b>，無需自行逐隻組合。<br>
-  <b>每日自動更新數據</b>：開啟程式時會自動檢查，如數據並非最新交易日收市數據（或已相隔一個曆日／已有新收市數據），程式會自動向公開來源（東方財富優先，無法連接時以騰訊作後備，兩者均無法連接時再試第三後備渠道——美股及美股指數用新浪財經，港股用騰訊備用域名，邊個通就用邊個，卡上標明實際來源）取得最新約一年日線數據，更新全部候選股（港股＋美股）及指數，重新計算波幅（IV 代理）、MA、RSI、評級、十個策略組合及圖表；同一日重新開啟會使用本機快取，不會重複取得。港股與美股收市時間不同，數據日期逐個市場標明；週末／假期會顯示最近交易日收市。免費公開報價可能延遲，並非交易所即時授權報價。</p>
+  <p class="snapshot">挑選適合用作 <b>ELI underlying</b> 的股票：波幅高、趨勢相對有利好，並由程式<b>自動組合篩選</b>。數據每日自動更新，港股／美股日期逐個市場標明。</p>
+<details class="src-status"><summary>點用呢頁（展開查看）</summary><div class="src-line">主要用途：<b>挑選哪些股票適合用作 ELI underlying</b> —— IV／波幅高（票息潛力大）＋相對有利好因素（趨勢向好、並非持續陰跌的弱勢股），並由程式<b>自動組合篩選</b>，無需自行逐隻組合。<br>
+  <b>每日自動更新數據</b>：開啟程式時會自動檢查，如數據並非最新交易日收市數據（或已相隔一個曆日／已有新收市數據），程式會自動向公開來源（東方財富優先，無法連接時以騰訊作後備，兩者均無法連接時再試第三後備渠道——美股及美股指數用新浪財經，港股用騰訊備用域名，邊個通就用邊個，卡上標明實際來源）取得最新約一年日線數據，更新全部候選股（港股＋美股）及指數，重新計算波幅（IV 代理）、MA、RSI、評級、十個策略組合及圖表；同一日重新開啟會使用本機快取，不會重複取得。港股與美股收市時間不同，數據日期逐個市場標明；週末／假期會顯示最近交易日收市。免費公開報價可能延遲，並非交易所即時授權報價。</div></details>
   <div class="databar" id="dataBar">
     <div class="dstat" id="dataStatus" aria-live="polite">正在檢查數據日期…</div>
-    <button type="button" class="ghost" id="refreshDataBtn">立即更新</button>
+    <button type="button" class="ghost" id="refreshDataBtn">更新數據</button>
     <div class="dprog" id="dataProgWrap" hidden><i id="dataProg"></i></div>
   </div>
   <div class="stale-banner" id="staleBanner" role="alert" hidden></div>
@@ -465,11 +466,11 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
   <div class="indices" id="indices" aria-label="主要指數"></div>
 
-  <button type="button" class="terms-cta" id="openTermsBtn">輸入 Issuer Terms／製作條款圖 ›</button>
+  <button type="button" class="terms-cta" id="openTermsBtn">製作條款圖 ›</button>
 
   <section class="panel suggest" id="suggestPanel">
-    <h2>建議：單頭／Basket（程式自動組合）</h2>
-    <p class="sub">無需自行逐隻挑選：選擇<b>市場、策略、隻數</b>，程式會即時按所選策略重新評分，提供首三個組合供您選擇（<b>港股與美股分開</b>，不會混合組合）。組合 Basket 時並非只挑選評分最高的幾隻股票——會以 worst-of 邏輯檢查<b>最弱一環不可太弱、成員相關性、板塊是否過於集中</b>，並說明取捨。選定後點擊「複製組合」，即可貼上並向 issuer 索取報價；或點擊「以此組合輸入 Terms」製作條款圖；程式<b>不會估算 coupon</b>，實際票息及能否以整籃形式出價，以 issuer 報價為準。您自行加入的股票加入候選池後，如評級達標，會自動納入重新計算。</p>
+    <h2>組合：單頭／Basket（程式自動組合）</h2>
+    <p class="sub">無需自行逐隻挑選：選擇<b>市場、策略、隻數</b>，程式會即時按所選策略重新評分，提供首三個組合供您選擇（<b>港股與美股分開</b>，不會混合組合）。組合 Basket 時並非只挑選評分最高的幾隻股票——會以 worst-of 邏輯檢查<b>最弱一環不可太弱、成員相關性、板塊是否過於集中</b>，並說明取捨。選定後點擊「複製組合」，即可貼上並向 issuer 索取報價；或點擊「以此組合製作條款圖」製作條款圖；程式<b>不會估算 coupon</b>，實際票息及能否以整籃形式出價，以 issuer 報價為準。您自行加入的股票加入候選池後，如評級達標，會自動納入重新計算。</p>
     <div class="suggest-controls">
       <div class="control-row">
         <span class="control-lab" id="suggestMarketLab">市場</span>
@@ -531,7 +532,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
   <section class="panel lookup" id="lookupPanel">
     <h2>即時查看新股票</h2>
-    <p class="sub">輸入代號或名稱，一次過查看公開日線、波幅（IV 代理）、評級、走勢，以及是否在銀行可掛名單（Eligible list，458 隻）。此名單不分發行商，代表銀行可以掛鈎；<b>能否返價、票息多少，仍視乎各發行商報價</b>。名單日期未有標示，如有疑問請向發行商確認。<b>不在名單上</b>仍然可以查報價及加入建議。查看後認為合適，才加入候選池／自選／自選 Basket。報價為公開日線收市價，並非即時報價。</p>
+    <p class="sub">輸入代號或名稱，一次過查看公開日線、波幅（IV 代理）、評級、走勢，以及是否在銀行可掛名單（Eligible list，458 隻）。此名單不分發行商，代表銀行可以掛鈎；<b>能否返價、票息多少，仍視乎各發行商報價</b>。名單日期未有標示，如有疑問請向發行商確認。<b>不在名單上</b>仍然可以查報價及加入組合篩選。查看後認為合適，才加入候選池／自選／自選 Basket。報價為公開日線收市價，並非即時報價。</p>
     <div class="step-hint"><span class="step">第 1 步</span> 輸入代號或名稱 <span aria-hidden="true">→</span> <span class="step">第 2 步</span> 點擊金色按鈕查詢 <small>（或按鍵盤 Enter）</small></div>
     <form id="lookupForm">
       <input id="lookupCode" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search"
@@ -1453,7 +1454,7 @@ function renderSuggest(){
       '<div class="actions">'+
       '<button type="button" class="primary" data-copy-basket="'+idx+'">複製組合（供索取報價）</button>'+
       '<button type="button" class="ghost" data-load-basket="'+idx+'">載入自選檢查</button>'+
-      '<button type="button" class="ghost" data-terms-basket="'+idx+'">以此組合輸入 Terms</button>'+
+      '<button type="button" class="ghost" data-terms-basket="'+idx+'">以此組合製作條款圖</button>'+
       '</div></article>';
   }).join("")+'</div>';
 }
@@ -1518,7 +1519,7 @@ function renderBasket(){
   if(avgCorr>=0.6)lines.push("平均相關性 <b>"+fmt(avgCorr,2)+"</b> 偏高：同升同跌，KO 較為一致，但發行商提供的票息通常較低。");
   else if(avgCorr>=0.3)lines.push("平均相關性 <b>"+fmt(avgCorr,2)+"</b> 中等：略有分散，票息與 worst-of 拖累風險較為平衡。");
   else lines.push("平均相關性 <b>"+fmt(avgCorr,2)+"</b> 偏低：票息通常較高，但 在 worst-of 機制下一隻股票拖累全籃的機會亦較大，須挑選每隻均站穩的股票。");
-  lines.push("最弱一環為 <b>"+esc(weakest.s.name)+"（"+weakest.score+" 分 · "+wg.t+"）</b>"+(weakest.score<62?"，此股會降低全籃的 KO 機會及安全邊際，建議考慮更換。":"，全籃質素較為平均。"));
+  lines.push("最弱一環為 <b>"+esc(weakest.s.name)+"（"+weakest.score+" 分 · "+wg.t+"）</b>"+(weakest.score<62?"，此股會降低全籃的 KO 機會及安全邊際，可考慮更換。":"，全籃質素較為平均。"));
   var markets={};items.forEach(function(s){markets[s.market]=1;});
   if(Object.keys(markets).length>1)lines.push("港股＋美股混合籃：請留意兩地交易日及假期不同，相關性是按最近 60 個交易日尾部對齊的約數；KO 觀察日以條款為準。");
   el.innerHTML=chips+
@@ -1713,7 +1714,7 @@ function techLines(s){
   lines.push("<b>ELI 安全邊際</b>：以參考 Strike "+st+"% 計算，接貨價約 <b>"+fmt(stPrice)+"</b>，"+
     (vsSup<0?"低於近 60 日支持位 "+fmt(-vsSup,1)+"%，即須跌穿近期低位才會接貨，緩衝較好。":
      vsSup<5?"貼近近 60 日支持位（高 "+fmt(vsSup,1)+"%），緩衝一般，結構不宜過於進取。":
-     "高於近 60 日支持位 "+fmt(vsSup,1)+"%，緩衝偏薄，建議考慮調低 Strike 或縮短年期。"));
+     "高於近 60 日支持位 "+fmt(vsSup,1)+"%，緩衝偏薄，可考慮調低 Strike 或縮短年期。"));
   if(s.vol20>s.vol60*1.4)lines.push("<b>波幅警告</b>：20 日歷史波幅（"+fmt(s.vol20,0)+"%）遠高於 60 日（"+fmt(s.vol60,0)+"%），高票息可能由業績／事件推高，定價前請查閱業績日期及消息面。");
   return '<h2 style="margin-top:16px;font-size:16px">技術走勢結論</h2><ul class="tech">'+
     lines.map(function(t){return "<li>"+t+"</li>";}).join("")+'</ul>';
@@ -1895,7 +1896,7 @@ function renderPreview(){
       (s.custom&&!inPool?'<button type="button" class="ghost" data-preview-action="pool">加入候選池</button>':"")+
       '<button type="button" class="'+(inWatch?"ghost":"primary")+'" data-preview-action="watch" aria-pressed="'+inWatch+'">'+(inWatch?"已在自選 ✓（點擊移除）":"加入自選")+'</button>'+
       '<button type="button" class="ghost" data-preview-action="basket" aria-pressed="'+inBasket+'">'+(inBasket?"已在自選 Basket ✓（點擊移除）":"加入自選 Basket")+'</button>'+
-      '<button type="button" class="ghost" data-preview-action="terms">以此股票輸入 Terms</button>'+
+      '<button type="button" class="ghost" data-preview-action="terms">以此股票製作條款圖</button>'+
       (s.custom&&inPool?'<button type="button" class="ghost" data-preview-action="remove">移除自行加入的股票</button>':"")+
     '</div>'+
     '<p class="note">數據來源：'+esc(s.source||"東方財富公開日線（前復權）")+'，截至 '+(s.asOf||SNAPSHOT_DATE)+' 收市'+(s.fetchedAt?'，'+esc(s.fetchedAt):'')+'。此為公開日線收市價，並非即時報價；歷史波幅為 IV 代理，並非真實 IV。'+
@@ -2382,8 +2383,8 @@ function renderStaleBanner(){
   var parts=[];
   if(hk>2)parts.push("港股數據截至 "+esc(marketAsOf("HK"))+" 收市（已相隔約 "+hk+" 個交易日）");
   if(us>2)parts.push("美股數據截至 "+esc(marketAsOf("US"))+" 收市（已相隔約 "+us+" 個交易日）");
-  el.innerHTML="<span>⚠ 數據已過時："+parts.join("；")+"。評級及組合可能不準確，請先重新載入數據，勿以舊數據作準。</span>"+
-    '<button type="button" id="staleReloadBtn">重新載入數據</button>';
+  el.innerHTML="<span>⚠ 數據已過時："+parts.join("；")+"。評級及組合可能不準確，請先更新數據，勿以舊數據作準。</span>"+
+    '<button type="button" id="staleReloadBtn">更新數據</button>';
   el.hidden=false;
   var b=document.getElementById("staleReloadBtn");
   if(b)b.addEventListener("click",function(){refreshData(true);});
@@ -2445,7 +2446,7 @@ function renderFooter(){
     "哪一隻未能取得，便會保留舊數據並在卡上標明日期。公開日線為收市價，並非即時報價，未收市當日不會當作收市價使用。"+
     "自行加入的股票、自選、Basket、提示及設定會自動儲存於本機裝置，重新開啟後自動恢復；清除瀏覽器網站資料會同時清除記錄，建議定期匯出 JSON 備份，轉換裝置時亦以 JSON 轉移。"+
     "歷史波幅是以日收市價計算的年化波幅，只是 IV 的代理指標，並非期權引伸波幅（IV）本身；實際 ELI 票息由發行商按當時 IV、相關性及對沖成本定價。"+
-    "免責聲明：本頁只供內部同事參考，請勿轉發客戶；評分及技術結論只供篩選參考，不構成投資建議或買賣要約，投資涉及風險，價格可升可跌；哪些股票可用作 underlying 以銀行可掛名單（Eligible list，不分發行商）為準，能否返價及票息視乎各發行商（BNP／GS／UBS／HSBC）報價；下單前請查閱業績公佈日期，並以銀行報價為準。";
+    "免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。評分及技術結論只供篩選參考；哪些股票可用作 underlying 以銀行可掛名單（Eligible list，不分發行商）為準，能否返價及票息視乎各發行商（BNP／GS／UBS／HSBC）報價；下單前請查閱業績公佈日期，並以銀行報價為準。";
 }
 function refreshData(manual,isRetry){
   if(dataState.updating)return Promise.resolve(false);
@@ -3716,7 +3717,7 @@ document.addEventListener("click",function(e){
   }
   var sc=e.target.closest("[data-shortcut]");
   if(sc){
-    /* 「製作 Terms 圖」同下方大掣一樣，直接開啟輸入 Issuer Terms／製作條款圖畫面 */
+    /* 「製作條款圖」同下方大掣一樣，直接開啟輸入 Issuer Terms／製作條款圖畫面 */
     if(sc.dataset.shortcut==="termsView"){openTerms();return;}
     var target=document.getElementById(sc.dataset.shortcut);
     if(target){
@@ -3892,7 +3893,7 @@ function eligibleStatus(code,market){
   var key=(market==="HK"||market==="H"?"H":"U")+":"+code;
   var hit=ELIGIBLE_BY[key];
   if(hit)return '<div class="elig-row"><div class="elig-yes">在 Eligible list（銀行可掛）</div><div class="cd">'+esc(hit[2])+' · '+esc(hit[3])+'</div></div>';
-  return '<div class="elig-row"><div class="elig-no">不在 Eligible list</div><div class="cd">選股建議仍然可以出現，只是不在銀行可掛名單；能否掛鈎及返價請向發行商確認。</div></div>';
+  return '<div class="elig-row"><div class="elig-no">不在 Eligible list</div><div class="cd">篩選結果仍然可以出現，只是不在銀行可掛名單；能否掛鈎及返價請向發行商確認。</div></div>';
 }
 function eligibleCard(r){
   return '<div class="elig-row"><div class="elig-yes">在 Eligible list（銀行可掛）</div>'+

@@ -645,7 +645,7 @@
         </div>
         <p class="small dim" id="priceStatus">開啟時會自動取得港股／美股最新已收市價格，並補回缺失／0 的期初價（Trade Date 收市價）。</p>
         <div class="fileline">
-          <button class="btn goldbtn sm" data-action="auto-price-now">即時更新收市價</button>
+          <button class="btn goldbtn sm" data-action="auto-price-now">更新收市價</button>
           <span class="small dim">只採用已收市價格判定 KO／接貨，盤中不會使用未收市價格；更新時只傳送股票代號，不會傳送客戶資料。</span>
         </div>
       </section>
@@ -746,7 +746,7 @@
       </section>
 
       <footer class="page-foot">
-        <p>「ELI 記錄」是協助大家記錄及跟進 ELI 交易的小工具。保障客戶私隱：所有資料只儲存於你自己的電話／電腦，不會上傳至任何伺服器。更換電話或裝置之前，切記先匯出備份，再在新裝置匯入。免責聲明：本頁只供內部同事記錄及跟進參考，請勿轉發客戶，並不構成投資建議或買賣要約；投資涉及風險，價格可升可跌。</p>
+        <p>「ELI 記錄」是協助大家記錄及跟進 ELI 交易的小工具。保障客戶私隱：所有資料只儲存於你自己的電話／電腦，不會上傳至任何伺服器。更換電話或裝置之前，切記先匯出備份，再在新裝置匯入。免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。</p>
         <span>by Norris</span>
         <button type="button" class="foot-feedback" data-action="feedback" style="background:none;border:none;font:inherit;cursor:pointer">意見／Bug 收集箱</button>
       </footer>
@@ -3191,7 +3191,7 @@ function openDeliveryFx(id) {
     "</div>" +
     '<div class="preview" id="fxPreview">' + deliveryFxPreview(t, delivered, ds.fx ? ds.fx.rate : null) + "</div>" +
     '<div class="fileline"><button class="btn primary" data-action="save-delivery-fx">儲存匯率</button>' +
-    '<button class="btn" data-action="auto-delivery-fx">重新自動取得到期匯率</button>' +
+    '<button class="btn" data-action="auto-delivery-fx">更新到期匯率</button>' +
     '<button class="btn" data-action="close-modal">取消</button></div>' +
     '<p class="small dim">自動取得只傳送貨幣及到期日，不會傳送客戶資料。</p>');
 }
@@ -5224,7 +5224,7 @@ function enterApp() {
   render();
   updateBioUI();
   if (!autoPrice.enabled)
-    setPriceStatus("自動更新已關閉；需要時按「即時更新收市價」，或在每筆記錄手動更新。");
+    setPriceStatus("自動更新已關閉；需要時按「更新收市價」，或在每筆記錄手動更新。");
   setTimeout(maybeAutoPrice, 350);
 }
 async function setupPassword() {
@@ -6065,7 +6065,7 @@ document.addEventListener("change", function (e) {
       setPriceStatus("自動更新已開啟，立即取得最新已收市價格…");
       updateAllPrices({});
     } else {
-      setPriceStatus("自動更新已關閉；需要時按「即時更新收市價」，或在每筆記錄手動更新。");
+      setPriceStatus("自動更新已關閉；需要時按「更新收市價」，或在每筆記錄手動更新。");
     }
     return;
   }

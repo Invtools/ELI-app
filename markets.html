@@ -144,10 +144,11 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 <div class="wrap">
 <h1>環球市場分析<span>GLOBAL MARKETS</span></h1>
 <a class="reportBtn" href="reports.html">每日市場報告<small>詳細分析・按日期存檔・可列印／儲存 PDF</small></a>
+<a href="rates.html" style="display:block;margin-top:10px;text-align:center;text-decoration:none;border:1px solid var(--gold);color:var(--gold-ink);border-radius:999px;padding:9px 16px;font-weight:800">央行利率 ›</a>
 <section class="outHead">
   <h2>資產類別投資觀點及展望</h2>
   <p class="outMeta" id="outWhen">更新時間：2026年12月22日 08:00（香港時間）</p>
-  <p class="srcLine">資料來源：公開市場數據及新聞整理，傳統市場數據截至2026年12月21日收市，數碼資產截至2026年12月22日早上。以下立場為相對強弱整理，並非買賣指示；內容只供參考，不構成投資建議。</p>
+  <details class="srcLine"><summary style="cursor:pointer">數據截至 2026年12月21日收市（數碼資產 12月22日早上）· 資料來源及說明</summary>資料來源：公開市場數據及新聞整理。以下立場為相對強弱整理，並非買賣指示；內容只供參考，不構成投資建議。</details>
   <div class="stale" id="staleBanner" role="alert">⚠️ 本頁展望更新時間已超過約兩個交易日，內容可能已經過時，請勿直接按此與客戶溝通，請先核實最新市場情況。</div>
   <div id="outlook"></div>
 </section>
@@ -394,8 +395,8 @@ function renderBrief(manual){
     }
     var search="https://www.bing.com/news/search?q="+encodeURIComponent(q.zh);
     box.innerHTML='<section class="brief"><h2>摘要</h2><article class="view">'+article+"</article>"+
-      '<h2>相關新聞</h2><p class="newsNote">相對強／中性／相對弱標籤按新聞標題字眼自動分類，只供參考，並非機構觀點。</p>'+(loading?'<div class="view"><p>新聞載入中…</p></div>':err?'<div class="newsFail">⚠️ 新聞暫時未能載入（'+esc(err)+'）。'+esc(note||"")+'可按「重新載入」再試，或在 Bing 開啟查看。</div>':"")+'<div class="news">'+list.map(row).join("")+"</div>"+
-      '<button type="button" class="reload" id="newsReload">重新載入</button> <a class="reload" style="display:inline-block;text-decoration:none" href="'+esc(search)+'" target="_blank" rel="noopener noreferrer">在 Bing 開啟</a></section>';
+      '<h2>相關新聞</h2><p class="newsNote">相對強／中性／相對弱標籤按新聞標題字眼自動分類，只供參考，並非機構觀點。</p>'+(loading?'<div class="view"><p>新聞載入中…</p></div>':err?'<div class="newsFail">⚠️ 新聞暫時未能載入（'+esc(err)+'）。'+esc(note||"")+'可按「更新新聞」再試，或在 Bing 開啟查看。</div>':"")+'<div class="news">'+list.map(row).join("")+"</div>"+
+      '<button type="button" class="reload" id="newsReload">更新新聞</button> <a class="reload" style="display:inline-block;text-decoration:none" href="'+esc(search)+'" target="_blank" rel="noopener noreferrer">在 Bing 開啟</a></section>';
     var btn=document.getElementById("newsReload");
     if(btn) btn.onclick=function(){
       delete newsCache[key];
@@ -520,5 +521,5 @@ document.getElementById("themeBtn").onclick=function(){render();document.getElem
 document.getElementById("themeSheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 document.getElementById("themeOpts").onclick=function(e){var b=e.target.closest("[data-t]");if(!b)return;try{localStorage.setItem(KEY,b.dataset.t)}catch(x){}location.reload()};
 })();</script>
-<p style="font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:20px">免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議或買賣要約；市場展望及新聞分類為自動整理，可能有誤或延誤；投資涉及風險，價格可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險及考慮尋求專業意見。</p><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
+<p style="font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:20px">免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。市場展望及新聞分類為自動整理。</p><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
 </html>
