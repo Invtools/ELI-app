@@ -14,10 +14,7 @@ var SHELL = [
   "rates.html",
   "reports.html",
   "manifest.webmanifest",
-  "image.png",
-  "tutorial/step1-home.jpg",
-  "tutorial/step2-password.jpg",
-  "tutorial/step3-backup.jpg"
+  "image.png"
 ];
 
 self.addEventListener("install", function (e) {
