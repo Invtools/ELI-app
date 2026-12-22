@@ -76,6 +76,13 @@ input,select,textarea{background:var(--surface);color:var(--text);border:1px sol
 .btn.small{padding:8px 14px;font-size:14px}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:14px}
 .card.alert{border-color:#f97066}
+.popwrap{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:60;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.popwrap.open{display:flex}
+.pop{background:var(--surface);border:1px solid var(--gold);border-radius:18px;padding:18px;max-width:560px;width:100%;max-height:82vh;overflow:auto}
+.pop h3{margin:0 0 6px;font-size:19px}
+.popitem{display:block;width:100%;text-align:left;background:var(--surface2,var(--surface));border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:10px;color:var(--text);font:inherit;cursor:pointer}
+.popitem b{color:#f97066}
+.poptoggle{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--dim);font-size:14px}
 .card h3{font-size:18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .tag{font-size:12px;font-weight:800;color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:3px 10px}
 .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:12px;font-size:15px;line-height:1.55}
@@ -131,6 +138,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <h1>FX 記錄<span>FX RECORD</span></h1>
 <p class="note">記錄客戶 Plain FX、CLPD 外幣掛鉤存款、CLPGD 保本投資存款及定存貨幣活轉，監察匯率距離與到期日。資料只存於此裝置並以密碼加密。</p>
 <div class="tiles" id="tiles"></div>
+<label class="poptoggle"><input type="checkbox" id="fxPopupToggle" checked>彈出提醒（到期／到價，解鎖後彈出）</label>
 <div class="banner" id="rateBanner"></div>
 <p class="src" id="rateSrc">正在載入匯率…</p>
 <div class="row" style="align-items:center"><button class="btn ghost" id="refreshAllBtn" type="button">↻ 更新所有價格</button><span class="src" id="refreshStatus" style="margin-top:0"></span></div>
@@ -169,6 +177,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 <footer>免責聲明：本頁只供記錄及跟進參考，並不構成投資建議或買賣要約。匯率為公開參考價（Frankfurter／歐洲央行 ECB 每日參考匯率，人民幣為離岸 CNH），與銀行報價或有差異，並非銀行報價；到期接貨貨幣預判只按現價估算，一切以銀行確認書及到期定價為準。投資涉及風險，匯率可升可跌。</footer>
 </div>
 </div>
+<div class="popwrap" id="fxPop"><div class="pop" role="dialog" aria-modal="true" aria-label="FX 提醒"><h3>🔔 FX 提醒</h3><p class="note" id="fxPopNote"></p><div id="fxPopList"></div><div class="row" style="margin-top:14px"><button class="btn" id="fxPopClose" type="button">知道了</button><button class="btn ghost" id="fxPopLater" type="button">稍後再提</button></div></div></div>
 <a class="homePill" href="index.html">‹ 首頁</a>
 <script>
 "use strict";
@@ -264,14 +273,16 @@ function plainBuyAmount(r){
   return r.sell===base?r.amount*r.dealt:r.amount/r.dealt;
 }
 /* Plain FX 是否到目標：買入貨幣升至目標（以配對方向計，目標價同成交價同方向輸入） */
-function plainStatus(r){
-  var p=pairRate(r.buy,r.sell);if(!p)return{spot:null,at:false,near:false};
+function targetStatus(buyCcy,sellCcy,target){
+  var p=pairRate(buyCcy,sellCcy);if(!p)return{spot:null,at:false,near:false};
   var at=false,near=false;
-  if(r.target){var d=Math.abs(dist(p.rate,r.target));near=d<=0.5;
-    /* 買入貨幣為base：升穿目標為到價；買入貨幣為quote：跌穿目標即買入貨幣升值 */
-    at=(p.base===r.buy)?p.rate>=r.target:p.rate<=r.target;}
+  if(target){var d=Math.abs(dist(p.rate,target));near=d<=0.5;
+    /* 買入/新貨幣為base：升穿目標為到價；為quote：跌穿目標即該貨幣升值 */
+    at=(p.base===buyCcy)?p.rate>=target:p.rate<=target;}
   return{spot:p,at:at,near:near};
 }
+function plainStatus(r){return targetStatus(r.buy,r.sell,r.target)}
+function switchStatus(r){return targetStatus(r.to,r.from,r.target)}
 /* CLPD 預判：掛鈎貨幣貶值穿行使價 → 接掛鈎貨幣 */
 function clpdPredict(r){
   var p=pairRate(r.dep,r.link);if(!p||!r.strike)return null;
@@ -562,7 +573,7 @@ function reminders(){
   records.forEach(function(r){
     if(r.followed)return;
     if(r.type!=="plain"&&r.maturity){var d=daysTo(r.maturity);if(d!=null&&d<0)expired++;else if(d!=null&&d<=7)soon++;}
-    if(r.type==="plain"){var s=plainStatus(r);if(s.at||s.near)atTarget++;}
+    if(r.type==="plain"||r.type==="switch"){var s=r.type==="plain"?plainStatus(r):switchStatus(r);if(s.at||s.near)atTarget++;}
   });
   return{soon:soon,expired:expired,atTarget:atTarget};
 }
@@ -570,9 +581,47 @@ function inTile(r){
   if(!tileFilter)return true;if(r.followed)return false;
   if(tileFilter==="soon")return r.type!=="plain"&&r.maturity&&daysTo(r.maturity)>=0&&daysTo(r.maturity)<=7;
   if(tileFilter==="expired")return r.type!=="plain"&&r.maturity&&daysTo(r.maturity)<0;
-  if(tileFilter==="target"){if(r.type!=="plain")return false;var s=plainStatus(r);return s.at||s.near;}
+  if(tileFilter==="target"){if(r.type!=="plain"&&r.type!=="switch")return false;var s=r.type==="plain"?plainStatus(r):switchStatus(r);return s.at||s.near;}
   return true;
 }
+
+/* ---------- 彈出提醒（到期／到價） ---------- */
+var fxPopTimer=null,fxPopItems=[];
+function fxPopupOn(){try{return localStorage.getItem("fxPopupEnabled")!=="0"}catch(e){return true}}
+function fxSeenMap(){try{return JSON.parse(localStorage.getItem("fxPopupSeen")||"{}")}catch(e){return{}}}
+function fxToday(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fxPopupCandidates(){
+  var seen=fxSeenMap(),today=fxToday(),out=[];
+  records.forEach(function(r){
+    if(r.followed)return;
+    var amt=legInitial(r),amtTxt=amt&&amt.ccy?amt.ccy+" "+fmt(amt.amount):"";
+    if(r.type!=="plain"&&r.maturity){var d=daysTo(r.maturity);
+      if(d!=null&&d<=7){var k=r.id+"|exp|"+r.maturity;
+        if(seen[k]!==today)out.push({key:k,id:r.id,tile:d<0?"expired":"soon",html:"<b>"+(d<0?"已到期 "+(-d)+" 日":d===0?"今日到期":"剩 "+d+" 日到期")+"</b> "+esc(r.client||"（未填客戶）")+" · "+esc(TYPES[r.type])+" · "+esc(amtTxt)+" · 到期 "+esc(r.maturity)});}}
+    if((r.type==="plain"||r.type==="switch")&&r.target){
+      var st=r.type==="plain"?plainStatus(r):switchStatus(r);
+      if(st.spot&&(st.at||st.near)){var k2=r.id+"|tgt|"+r.target;
+        if(seen[k2]!==today)out.push({key:k2,id:r.id,tile:"target",html:"<b>"+(st.at?"已到目標價":"接近目標價")+"</b> "+esc(r.client||"（未填客戶）")+" · "+esc(TYPES[r.type])+" · "+esc(amtTxt)+" · "+esc(st.spot.pair)+" 現價 "+rateFmt(st.spot.rate)+"／目標 "+rateFmt(r.target)});}}
+  });
+  return out;
+}
+function fxMarkSeen(items){var seen=fxSeenMap(),today=fxToday();
+  items.forEach(function(i){seen[i.key]=today});
+  Object.keys(seen).forEach(function(k){if(seen[k]!==today)delete seen[k]});
+  try{localStorage.setItem("fxPopupSeen",JSON.stringify(seen))}catch(e){}}
+function fxClosePopup(mark){$("fxPop").classList.remove("open");if(mark)fxMarkSeen(fxPopItems);fxPopItems=[]}
+function fxMaybePopup(){
+  if(!fxPopupOn())return;
+  if($("appView").classList.contains("hidden"))return;
+  if($("fxPop").classList.contains("open"))return;
+  if($("formBox").innerHTML)return;
+  var items=fxPopupCandidates();if(!items.length)return;
+  fxPopItems=items;
+  $("fxPopNote").textContent="以下 "+items.length+" 筆尚未勾選「已跟進」，撳一筆可跳去該記錄。今日關閉後不再彈，聽日或新觸發會再提。";
+  $("fxPopList").innerHTML=items.map(function(i,ix){return '<button type="button" class="popitem" data-pop="'+ix+'">'+i.html+"</button>"}).join("");
+  $("fxPop").classList.add("open");
+}
+function fxSchedulePopup(){clearTimeout(fxPopTimer);fxPopTimer=setTimeout(fxMaybePopup,600)}
 /* ---------- 顯示 ---------- */
 function kv(k,v){return '<div><div class="k">'+esc(k)+'</div><div>'+v+'</div></div>'}
 function maturityText(r){
@@ -728,10 +777,11 @@ function cardHtml(r){
     }
     body+=kv("定價說明","觀察日定價判斷高／低息，利息計至到期日");
   }else{
-    var d3=daysTo(r.maturity);alert=d3!=null&&d3<=7;
+    var d3=daysTo(r.maturity);var ss=switchStatus(r);alert=(d3!=null&&d3<=7)||ss.at||ss.near;
     var p=pairRate(r.from,r.to);
     body+=kv("原貨幣 → 新貨幣",esc(r.from)+" → "+esc(r.to))+kv("金額",esc(r.from)+" "+fmt(r.amount));
     body+=kv("約定匯率",rateFmt(r.agreed))+(p?kv("現價（"+p.pair+"）",'<span class="hl">'+rateFmt(p.rate)+"</span> 距約定 "+pct(dist(p.rate,r.agreed))):kv("現價","匯率未載入"));
+    if(r.target)body+=kv("目標價（到價提示）",rateFmt(r.target)+(ss.spot?' <span class="'+(ss.at||ss.near?"bad":"")+'">距目標 '+pct(dist(ss.spot.rate,r.target))+(ss.at?" 已到目標價":ss.near?" 接近目標價":"")+"</span>":""));
     body+=kv("底層產品",r.underlying==="clpgd"?"CLPGD":"定期存款");
     body+=kv("轉換方式",r.underlying==="clpgd"?"只轉本金，利息到期以原貨幣收取":"本金連利息一併轉換");
     body+=kv("到期日",maturityText(r));
@@ -743,7 +793,7 @@ function cardHtml(r){
   if(r.note)body+=kv("備註",esc(r.note));
   var legs=chainOf(r);
   var badge=legs.length>1?'<span class="chainbadge">資金鏈第 '+chainPos(r)+' 次／共 '+legs.length+' 次</span>':"";
-  return '<div class="card'+(alert&&!r.followed?" alert":"")+'"><h3><span>'+esc(r.client||"（未填客戶）")+badge+'</span><span class="tag">'+esc(TYPES[r.type])+'</span></h3>'
+  return '<div class="card'+(alert&&!r.followed?" alert":"")+'" data-card="'+esc(r.id)+'"><h3><span>'+esc(r.client||"（未填客戶）")+badge+'</span><span class="tag">'+esc(TYPES[r.type])+'</span></h3>'
     +(legs.length>1?'<div class="src">'+plText(r)+'</div>':"")
     +'<div class="kv">'+body+'</div>'+chainHtml(r)+'<div class="acts">'
     +'<label class="follow"><input type="checkbox" data-follow="'+esc(r.id)+'"'+(r.followed?" checked":"")+'>已跟進</label>'
@@ -782,7 +832,7 @@ function pickShown(list,group,tile){
 }
 function render(keepScroll){var _sy=keepScroll?window.scrollY:null;renumberChains();ensureFixings();
   var rem=reminders();
-  var tiles=[["soon",rem.soon,"7 日內到期"],["expired",rem.expired,"已到期未跟進"],["target",rem.atTarget,"Plain FX 到／近目標價"]];
+  var tiles=[["soon",rem.soon,"7 日內到期"],["expired",rem.expired,"已到期未跟進"],["target",rem.atTarget,"Plain FX／活轉 到／近目標價"]];
   $("tiles").innerHTML=tiles.map(function(t){
     return '<button type="button" class="tile'+(t[1]>0?" hot":"")+(tileFilter===t[0]?" on":"")+'" data-tile="'+t[0]+'"><div class="n">'+t[1]+'</div><div class="l">'+t[2]+'</div></button>';
   }).join("");
@@ -801,7 +851,7 @@ function render(keepScroll){var _sy=keepScroll?window.scrollY:null;renumberChain
     return (filter==="all"||r.type===filter)&&inTile(r)&&(!q||(r.client||"").toLowerCase().indexOf(q)>=0||(r.rm||"").toLowerCase().indexOf(q)>=0||(r.productCode||"").toLowerCase().indexOf(q)>=0);
   });
   list=sortRecords(list,sortMode);
-  var tileNames={soon:"7 日內到期",expired:"已到期未跟進",target:"Plain FX 到／近目標價"};
+  var tileNames={soon:"7 日內到期",expired:"已到期未跟進",target:"Plain FX／活轉 到／近目標價"};
   var bar=tileFilter?'<div class="filterbar"><span>只顯示：<b>'+tileNames[tileFilter]+'</b>（'+list.length+' 筆）</span><button type="button" class="btn small" data-clear="1">顯示全部</button></div>':"";
   var emptyMsg=!records.length?'暫時沒有記錄。按「＋ 新增記錄」加入第一筆。':tileFilter?'呢個提醒類別暫時沒有記錄。按「顯示全部」睇返所有記錄。':q?'搜尋不到符合的記錄。':'呢個類別暫時沒有記錄。';
   var shown=sortRecords(pickShown(list,groupChain,tileFilter),sortMode);
@@ -809,6 +859,7 @@ function render(keepScroll){var _sy=keepScroll?window.scrollY:null;renumberChain
   $("groupBtn").textContent=groupChain?"取消資金鏈分組":"按資金鏈分組";
   if($("sortSel").value!==sortMode)$("sortSel").value=sortMode;
   if(_sy!=null&&Math.abs(window.scrollY-_sy)>1)window.scrollTo(0,_sy);
+  fxSchedulePopup();
 }
 /* ---------- 表格 ---------- */
 function curOpts(sel){return CURS.map(function(c){return '<option'+(c===sel?" selected":"")+">"+c+"</option>"}).join("")}
@@ -877,6 +928,7 @@ function showForm(r){
       x+=field("新貨幣",'<select name="to">'+curOpts(r&&r.to||"USD")+"</select>");
       x+=field("金額（原貨幣）",inp("amount",r&&r.amount,"number","any"));
       x+=field("約定匯率（市場慣例配對）",inp("agreed",r&&r.agreed,"number","any"));
+      x+=field("目標價（可選，新貨幣升至此價提示，同方向）",inp("target",r&&r.target,"number","any"));
       x+=field("底層產品",'<select name="underlying"><option value="td"'+(r&&r.underlying!=="clpgd"?" selected":"")+'>定期存款（本加息一併轉）</option><option value="clpgd"'+(r&&r.underlying==="clpgd"?" selected":"")+'>CLPGD（只轉本金）</option></select>');
       x+=field("到期日",inp("maturity",r&&r.maturity,"date"));
       x+=field("交易日期（活轉議定日）",inp("switchDate",r&&r.switchDate||new Date().toISOString().slice(0,10),"date"));
@@ -936,6 +988,15 @@ function showActualForm(r){
 }
 /* ---------- 事件 ---------- */
 $("tiles").onclick=function(e){var b=e.target.closest("[data-tile]");if(!b)return;tileFilter=tileFilter===b.dataset.tile?"":b.dataset.tile;render()};
+(function(){var t=$("fxPopupToggle");t.checked=fxPopupOn();
+t.onchange=function(){try{localStorage.setItem("fxPopupEnabled",t.checked?"1":"0")}catch(e){}if(t.checked)fxSchedulePopup();else fxClosePopup(false)};
+$("fxPopClose").onclick=function(){fxClosePopup(true)};
+$("fxPopLater").onclick=function(){fxClosePopup(true)};
+$("fxPop").onclick=function(e){if(e.target===this)fxClosePopup(true)};
+$("fxPopList").onclick=function(e){var b=e.target.closest("[data-pop]");if(!b)return;
+  var it=fxPopItems[+b.dataset.pop];fxClosePopup(true);
+  filter="all";tileFilter=it.tile;$("search").value="";render();
+  setTimeout(function(){var c=document.querySelector('[data-card="'+it.id+'"]');if(c)c.scrollIntoView({behavior:"smooth",block:"center"})},80)};})();
 $("tabs").onclick=function(e){var b=e.target.closest("[data-tab]");if(!b)return;filter=b.dataset.tab;tileFilter="";render()};
 $("search").oninput=render;
 $("addBtn").onclick=function(){showForm(null)};
