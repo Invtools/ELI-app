@@ -497,6 +497,6 @@ document.getElementById("themeOpts").onclick=function(e){var b=e.target.closest(
   if(document.readyState!=="loading")sync();else document.addEventListener("DOMContentLoaded",sync);
 })();
 </script>
-<script>(function(){var m=document.body.textContent.match(/利率及上次決定截至\s*(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);if(!m)return;var d=new Date(+m[1],+m[2]-1,+m[3]);document.getElementById("snapDate").textContent=m[1]+"年"+m[2]+"月"+m[3]+"日（市場預期為掉期快照，日期見下方說明）";var now=new Date();now.setHours(0,0,0,0);if((now-d)/86400000>7)document.getElementById("snapWarn").style.display="inline";})();</script>
+<script>(function(){var t=document.body.textContent;var y=t.match(/利率及上次決定截至\s*(\d{4})\s*年/);var m=t.match(/市場預期數字為\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日前後掉期快照/);if(!y||!m)return;var d=new Date(+y[1],+m[1]-1,+m[2]);document.getElementById("snapDate").textContent=y[1]+"年"+m[1]+"月"+m[2]+"日前後（掉期快照）";var now=new Date();now.setHours(0,0,0,0);if((now-d)/86400000>7)document.getElementById("snapWarn").style.display="inline";})();</script>
 </body>
 </html>

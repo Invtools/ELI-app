@@ -50,6 +50,7 @@ body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang 
 .wrap{max-width:920px;margin:0 auto}
 h1{font-size:32px;font-weight:800}h1 span{display:block;margin-top:4px;color:var(--gold-ink);font-size:12px;letter-spacing:2px}
 .note{margin-top:10px;color:var(--dim);font-size:14px;line-height:1.65}
+.topbar{position:fixed;top:0;left:0;right:0;height:calc(64px + env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:55}
 .homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:800;border-radius:999px;padding:10px 26px;bottom:calc(14px + env(safe-area-inset-bottom))}
 #secBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:122px;z-index:60;background:var(--gold);color:var(--on-gold);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
 #themeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:60;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
@@ -116,6 +117,7 @@ footer{font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid va
 </style>
 </head>
 <body>
+<div class="topbar" aria-hidden="true"></div>
 <button id="secBtn" type="button" class="hidden" aria-label="前往安全設定">安全設定</button>
 <button id="themeBtn" type="button">主題配色</button>
 <div id="themeSheet"><div class="panel"><h2>主題配色</h2><div id="themeOpts"></div></div></div>

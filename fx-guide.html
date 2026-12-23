@@ -1598,7 +1598,7 @@ function titleBlock(x){
    內文只喺標題完全無方向時先作後備，唔會推翻標題方向。
    按升跌用詞、貨幣對方向、央行加息／減息自動分類，不是機構觀點。 */
 var BULL_WORD = /升值|走強|走强|走高|上漲|上涨|反彈|反弹|看漲|看涨|看好|偏強|偏强|強勢|强势|多頭|多头|突破|飆升|飙升|攀升|創新高|创新高|上揚|上扬|回升|造好|止跌|\b(?:rises?|rising|rose|gains?|gained|surges?|surged|rall(?:y|ies|ied)|strengthens?|strengthened|bullish|soars?|soared|rebounds?|rebounded|advances?|advanced|climbs?|climbed|recovers?|recovered|recovering|recovery|firms?|firmed|edges?\s+(?:up|higher)|ticks?\s+up|higher|upside|outperforms?)\b/i;
-var BEAR_WORD = /貶值|贬值|走弱|走低|下跌|下挫|看跌|看淡|偏弱|弱勢|弱势|跌破|創新低|创新低|承壓|承压|受壓|下滑|回落|造淡|\b(?:falls?|falling|fell|drops?|dropped|declines?|declined|weakens?|weakened|bearish|slides?|slid|tumbles?|tumbled|slumps?|slumped|retreats?|retreated|pulls?\s+back|pullback|softens?|softened|edges?\s+(?:down|lower)|ticks?\s+down|under\s+pressure|lower|downside|underperforms?|sell-?off)\b/i;
+var BEAR_WORD = /跌至|新低|警告|衰退|恐慌|恐陷入|恐將|恐会|恐會|貶值|贬值|走弱|走低|下跌|下挫|看跌|看淡|偏弱|弱勢|弱势|跌破|創新低|创新低|承壓|承压|受壓|下滑|回落|造淡|\b(?:falls?|falling|fell|drops?|dropped|declines?|declined|weakens?|weakened|bearish|slides?|slid|tumbles?|tumbled|slumps?|slumped|retreats?|retreated|pulls?\s+back|pullback|softens?|softened|edges?\s+(?:down|lower)|ticks?\s+down|under\s+pressure|lower|downside|underperforms?|sell-?off)\b/i;
 var HAWK_WORD = /加息|升息|hawkish|rate hike|hikes rates|raises rates|\bhikes?\b|tighten/i;
 var DOVE_WORD = /減息|减息|降息|dovish|rate cut|cuts rates|easing|放寬|放宽/i;
 var CB_WORD = {
