@@ -1394,7 +1394,7 @@ function sourceOf(link,fallback){
 /* 非外匯題材（加密貨幣、私隱罰款、反壟斷等）唔標貨幣，除非標題明寫貨幣對；
    避免「Google 私隱罰款」「Bitcoin 上升」之類因內文提及美元而誤標 USD。 */
 function isNonFxTopic(text){
-  return /bitcoin|ethereum|solana|dogecoin|\bcrypto(?:currency|currencies)?\b|比特幣|以太幣|加密貨幣|虛擬貨幣|\bprivacy\b|antitrust|私隱|隱私|反壟斷|反垄断/i.test(String(text||""));
+  return /bitcoin|ethereum|solana|dogecoin|\bcrypto(?:currency|currencies)?\b|比特幣|以太幣|加密貨幣|虛擬貨幣|\bprivacy\b|antitrust|私隱|隱私|反壟斷|反垄断|\bFTC\b|Federal Trade Commission|罰款|罚款|被罰|被罚|\bfines?\b|\bfined\b|penalt(?:y|ies)|lawsuit|訴訟|诉讼/i.test(String(text||""));
 }
 function hasPairMention(text){
   return /\b(AUD|NZD|USD|EUR|GBP|JPY|CAD|CHF|CNY|HKD|CNH)\s*\/\s*(AUD|NZD|USD|EUR|GBP|JPY|CAD|CHF|CNY|HKD|CNH)\b/i.test(String(text||""));
