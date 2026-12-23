@@ -213,7 +213,7 @@
           "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
         font-size: 15px;
         line-height: 1.5;
-        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        padding-bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       button, [role="button"], select, summary,
       input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
@@ -550,12 +550,12 @@
         -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
         touch-action: pan-y;
         border-radius: 16px 16px 0 0; padding: 18px;
-        padding-bottom: max(18px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        padding-bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       @media (min-width: 640px) { .modal-wrap { align-items: center; } .modal { border-radius: 16px; } }
       #toast {
         position: fixed; left: 50%; transform: translateX(-50%);
-        bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 14px);
+        top: calc(env(safe-area-inset-top, 0px) + 14px);
         background: var(--accent); color: var(--on-accent); padding: 10px 16px; border-radius: 10px;
         font-size: 14px; z-index: 120; display: none; max-width: 92vw; text-align: center;
         box-shadow: 0 6px 24px rgba(0,0,0,.25);
@@ -6128,7 +6128,7 @@ setInterval(function () {
   if (autoPriceDue()) updateAllPrices({});
 }, 30 * 1000);
 </script>
-<a href="index.html" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:99999;background:#d9b45c;color:#10243e;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45);font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif">‹ 首頁</a><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><script>
+<a href="index.html" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;background:#d9b45c;color:#10243e;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45);font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif">‹ 首頁</a><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><script>
 /* Invtools 離線殼：註冊 service worker＋離線提示 */
 (function(){
   if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}

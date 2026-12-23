@@ -51,7 +51,7 @@ try{
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.55;
  padding-top:env(safe-area-inset-top,0px);
- padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .wrap{max-width:880px;margin:0 auto;padding:18px 16px 8px}
 button,select,input{font:inherit;color:inherit}
 button{min-height:40px;cursor:pointer}
@@ -155,11 +155,12 @@ h2 .en{color:var(--faint);font-size:12px;letter-spacing:.14em;margin-left:8px;fo
 .ruleFold p{color:var(--muted);font-size:13px;margin:6px 0 0}
 .note{color:var(--faint);font-size:13px;margin-top:14px}
 .disclaimer{color:var(--muted);font-size:12.5px;line-height:1.65;margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
-.homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:30;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:700;border-radius:999px;padding:10px 26px;min-height:44px;display:inline-flex;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);
+/* homePill z-index 25：低於 themeSheet(50)／srcSheet(55)／srcTip(60)，唔會遮住彈窗內容 */
+.homePill{position:fixed;left:50%;transform:translateX(-50%);z-index:25;text-decoration:none;background:var(--gold);color:var(--on-gold);font-weight:700;border-radius:999px;padding:10px 26px;min-height:44px;display:inline-flex;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35);
  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #themeSheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none}
 #themeSheet.open{display:block}
-.th-panel{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:var(--bg2);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.th-panel{position:absolute;left:0;right:0;bottom:0;max-height:86dvh;overflow:auto;background:var(--bg2);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media(min-width:640px){.th-panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(480px,92vw);border-radius:20px;border:1px solid var(--line)}}
 .th-panel h2{margin:0 0 4px}
 .th-sub{color:var(--muted);font-size:14px;margin:0 0 12px}
@@ -238,7 +239,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
 #srcTip .tipMeta{color:var(--muted)}
 #srcSheet{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.55);display:none}
 #srcSheet.open{display:block}
-.src-panel{position:absolute;left:0;right:0;bottom:0;background:var(--bg2);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.src-panel{position:absolute;left:0;right:0;bottom:0;max-height:86dvh;overflow:auto;background:var(--bg2);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media(min-width:640px){.src-panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);border-radius:20px;border:1px solid var(--line);padding:20px}}
 .src-panel h3{margin:0 0 10px;font-size:20px}
 .srcRows{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14.5px;margin:0}
@@ -260,6 +261,9 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
 .calMeta{color:var(--faint);font-size:12.5px}
 .impactHigh{color:var(--down);border-color:var(--down)}
 .impactMed{color:var(--gold2);border-color:var(--gold)}
+.calStale{margin:6px 0 8px;padding:10px 12px;border-radius:12px;background:rgba(245,158,11,.16);border:1.5px solid #f59e0b;color:var(--ink);font-size:14px}
+.calRetry{margin-left:10px;background:var(--card);border:1px solid var(--gold);border-radius:999px;padding:5px 16px;color:var(--gold2);font-weight:700;min-height:40px}
+.calRetry:disabled{opacity:.65;cursor:wait}
 
 .tvBox{width:100%;height:420px;max-width:100%;overflow:hidden;border-radius:10px}
 .tvBox iframe{width:100%!important;height:100%!important;border:0}
@@ -310,7 +314,7 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
       <p class="pctSummary" id="pctSummary"></p>
     </div>
     <div class="grid" id="pairGrid"></div>
-    <p class="disclaimer">免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。所載匯率為歐洲央行每日參考匯率（人民幣為離岸 CNH），與銀行實際報價可能有差異，實際成交價以銀行報價為準。</p>
+    <p class="disclaimer">免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。所載匯率為歐洲央行每日參考匯率（<span id="disclaimerCnh">人民幣為離岸 CNH</span>），與銀行實際報價可能有差異，實際成交價以銀行報價為準。</p>
   </section>
 
   <section id="news">
@@ -320,13 +324,13 @@ button.srcPill:hover,button.srcPill:focus-visible{border-color:var(--gold);color
       <span class="calMeta">Forex Factory 經濟日曆 · 香港時間 · 只列中／高影響</span>
       <div id="calBox" style="margin-top:6px">正在載入經濟日曆…</div>
     </div>
-    <p class="secNote">英文財經、中文財經及各央行官方消息共 20 個來源，附來源與香港時間，點按標題開啟原文，可按貨幣篩選，並按標題字眼自動分類為對該貨幣看好、看淡或中性（<strong>按標題字眼自動分類，只供參考</strong>，並非機構觀點）；交叉盤對照部分亦會按持有貨幣與對照貨幣顯示相關新聞。點按「新聞來源狀態」可展開各來源標籤，再點按標籤查看網站資料，桌面版將滑鼠停留於標籤上亦可查看網站名稱與網址。</p>
+    <p class="secNote">英文財經、中文財經及各央行官方消息共 20 個來源，附來源與香港時間，點按標題開啟原文，可按貨幣篩選，並按標題字眼自動分類為標題偏正面、標題偏負面或中性（<strong>按標題字眼自動分類，只供參考</strong>，並非機構觀點）；交叉盤對照部分亦會按持有貨幣與對照貨幣顯示相關新聞。點按「新聞來源狀態」可展開各來源標籤，再點按標籤查看網站資料，桌面版將滑鼠停留於標籤上亦可查看網站名稱與網址。</p>
     <div class="newsTopBar">
       <button class="chip on" id="transToggleBtn" type="button" aria-pressed="true">中文標題翻譯：開</button>
       <span class="transHint">開啟後，英文標題自動翻譯為繁體中文並置於上方，英文原文以細字保留於下方。</span>
     </div>
     <div class="chips" id="newsChips" role="group" aria-label="按貨幣篩選新聞"></div>
-    <div class="chips" id="stanceChips" role="group" aria-label="按看好或看淡篩選"></div>
+    <div class="chips" id="stanceChips" role="group" aria-label="按標題偏正面或偏負面篩選"></div>
     <div class="newsStatus" id="newsStatus" aria-live="polite">正在載入新聞…</div>
     <div id="newsList"></div>
     <div class="controls" style="margin-top:12px">
@@ -585,7 +589,12 @@ function applyData(dates,rates,source,live){
   state.asOf=dates[dates.length-1]||"";
   renderAll();
 }
+function setCnhProxy(v){
+  state.cnhProxy=!!v;
+  CUR.CNH.name=v?"人民幣 · 已退回 CNY（在岸）參考":"人民幣（離岸）";
+}
 function loadSnapshot(reason){
+  setCnhProxy(false);
   if(!SNAPSHOT){ $("statusText").textContent="未能載入匯率數據，請檢查網絡後重新載入。"; return; }
   applyData(SNAPSHOT.dates,SNAPSHOT.rates,
     "內置快照（Frankfurter／歐洲央行 ECB 參考匯率）"+(reason?"；即時來源暫時未能接通":""),false);
@@ -619,11 +628,11 @@ function loadData(){
       (ej.data.klines||[]).forEach(function(k){ var a=k.split(","); map[a[0]]=parseFloat(a[2]); });
       rates.CNH=dates.map(function(d){ var v=map[d]||prev; prev=v; return v; });
       if(!rates.CNH[rates.CNH.length-1]) throw new Error("CNH 無數據");
-      state.cnhProxy=false;
+      setCnhProxy(false);
       applyData(dates,rates,"Frankfurter／歐洲央行 ECB 每日參考匯率；人民幣為離岸 CNH（東方財富）",true);
     }).catch(function(){
-      rates.CNH=cnyFallback; state.cnhProxy=true;
-      applyData(dates,rates,"Frankfurter／歐洲央行 ECB 每日參考匯率；離岸 CNH 來源暫未能接通，人民幣暫以在岸參考匯率顯示，與離岸報價或有差異",true);
+      rates.CNH=cnyFallback; setCnhProxy(true);
+      applyData(dates,rates,"Frankfurter／歐洲央行 ECB 每日參考匯率；離岸 CNH 來源暫未能接通，人民幣已退回 CNY（在岸）參考，與離岸報價或有差異",true);
     });
   }).catch(function(){ if(timer)clearTimeout(timer); loadSnapshot(true); });
 }
@@ -1075,8 +1084,8 @@ function holdVs(hold, code){
 }
 function newsBit(r){
   if(!r.news.n) return "新聞方向暫時不足";
-  var bias=r.news.bull>r.news.bear?"新聞標題偏正面":(r.news.bear>r.news.bull?"新聞標題偏負面":"新聞多空相若");
-  return bias+"（看好 "+r.news.bull+"、看淡 "+r.news.bear+"）";
+  var bias=r.news.bull>r.news.bear?"新聞標題整體偏正面":(r.news.bear>r.news.bull?"新聞標題整體偏負面":"新聞標題正負相若");
+  return bias+"（標題偏正面 "+r.news.bull+"、標題偏負面 "+r.news.bear+"）";
 }
 function renderHoldAdvice(){
   var hold=state.holding, box=$("holdAdvice");
@@ -1128,7 +1137,7 @@ function renderHoldAdvice(){
     lines.push("<p>如接受到期換成相對弱勢貨幣，掛鉤"+CUR[d.code].name+"的資料如下："+d.vs.text+"。"+newsBit(d)+"，相對強弱傾向"+CUR[d.code].name+"弱於"+h+"，到期接到的可能為"+CUR[d.code].name+"，須向客戶說明此風險。</p>");
   }
   lines.push('<details class="ruleFold"'+(open?" open":"")+"><summary>準則</summary>"+
-    "<p>相對強弱參考按 20／50 日均線、RSI(14)、近月升跌及新聞看好或看淡（按標題字眼自動分類，只供參考）整理，比較各貨幣與持有貨幣未來一週至一個月的相對強弱，並非買賣指示，亦不用過去一週升幅排名。</p>"+
+    "<p>相對強弱參考按 20／50 日均線、RSI(14)、近月升跌及新聞標題偏正面或偏負面（按標題字眼自動分類，只供參考）整理，比較各貨幣與持有貨幣未來一週至一個月的相對強弱，並非買賣指示，亦不用過去一週升幅排名。</p>"+
     "<p>外幣掛鉤到期接到較弱的一方。希望保留本金者，參考相對強弱較強的貨幣；接受換幣者，參考相對較弱的貨幣。整理會引用該貨幣對的均線、RSI 及近月升跌。</p>"+
     "<p>以上為相對強弱整理，只供參考，並不構成投資建議、買賣指示或買賣要約。利息、兌換價及條款以銀行產品說明書為準。匯率可升可跌，過往表現不代表將來表現，作出任何決定前請自行評估風險，並考慮尋求專業意見。</p></details>");
   box.innerHTML=lines.join("");
@@ -1162,13 +1171,15 @@ function renderAll(){
   var sb=$("staleBanner");
   if(staleDays>2){ sb.hidden=false; sb.innerHTML="⚠️ 匯率數據已舊：最新日期為 "+esc(state.asOf)+"，相隔約 "+staleDays+" 個交易日。簡評及強弱判斷可能已不反映最新市況，請按「更新匯率」再試，勿直接以此向客戶說明。"; }
   else sb.hidden=true;
-  $("ecbNote").innerHTML="<strong>數據說明：</strong>匯率為歐洲央行（ECB）每日參考匯率，<strong>並非即時報價</strong>，數據截至 <strong>"+esc(state.asOf)+"</strong>（星期一早上或仍為上星期五參考價）；人民幣為離岸 CNH"+(state.cnhProxy?"（離岸來源暫未能接通，暫以在岸參考匯率顯示，與離岸報價或有差異）":"")+"。實際成交價以銀行報價為準。";
+  $("ecbNote").innerHTML="<strong>數據說明：</strong>匯率為歐洲央行（ECB）每日參考匯率，<strong>並非即時報價</strong>，數據截至 <strong>"+esc(state.asOf)+"</strong>（星期一早上或仍為上星期五參考價）；"+(state.cnhProxy?"人民幣已退回 CNY（在岸）參考（離岸 CNH 來源暫未能接通，與離岸報價或有差異）":"人民幣為離岸 CNH")+"。實際成交價以銀行報價為準。";
+  var _dc=$("disclaimerCnh"); if(_dc) _dc.textContent=state.cnhProxy?"人民幣已退回 CNY（在岸）參考（離岸 CNH 來源暫未能接通）":"人民幣為離岸 CNH";
   $("footNote").textContent="匯率為歐洲央行（ECB）每日參考匯率，經 Frankfurter 提供，並非銀行買賣報價，實際成交價以銀行報價為準。"+
-    "人民幣為離岸 CNH（東方財富美元兌離岸人民幣日線）；如離岸來源未能接通，會標明暫以在岸參考匯率顯示。簡評及技術結論按歷史數據自動計算，只供參考，不構成投資建議。"+
+    (state.cnhProxy?"人民幣已退回 CNY（在岸）參考（離岸 CNH 來源暫未能接通，與離岸報價或有差異）。":"人民幣為離岸 CNH（東方財富美元兌離岸人民幣日線）；如離岸來源未能接通，會標明已退回 CNY（在岸）參考。")+"簡評及技術結論按歷史數據自動計算，只供參考，不構成投資建議。"+
     "新聞標題來自 FXStreet、InvestingLive、ActionForex、Investing.com、CNBC、MarketWatch、Yahoo Finance、Bloomberg、鉅亨網外匯、東方財富外匯、華爾街見聞、金管局及各央行官方發布，另有 Bing News 按貨幣搜尋結果；版權屬原出版機構，內容以原文為準。英文標題經自動翻譯為繁體中文，僅供參考，原文保留於標題下方，如有出入以原文為準。";
   fillSelect($("baseSel"),state.base); fillSelect($("quoteSel"),state.quote);
   fillSelect($("holdSel"),state.holding);
   renderDaily(); renderPctChart(); renderChips(); renderChart(); renderTech(); renderCross();
+  renderNewsChips(); renderNewsList(); /* CNH 退回 CNY 時貨幣名稱同步到新聞篩選／標籤 */
 }
 $("baseSel").addEventListener("change",function(){ setPair(this.value,state.quote===this.value?state.base:state.quote); });
 $("quoteSel").addEventListener("change",function(){ setPair(state.base===this.value?state.quote:state.base,this.value); });
@@ -1282,7 +1293,7 @@ var NEWS_FEEDS=[
   {name:"歐洲央行 ECB",url:"https://www.ecb.europa.eu/rss/press.html",tag:"EUR",limit:4},
   {name:"聯儲局 Fed",url:"https://www.federalreserve.gov/feeds/press_monetary.xml",tag:"USD",limit:4},
   {name:"英倫銀行 BoE",url:"https://www.bankofengland.co.uk/rss/news",tag:"GBP",limit:4},
-  {name:"日本央行 BoJ",url:"https://www.boj.or.jp/en/rss/whatsnew.xml",tag:"JPY",limit:4},
+  {name:"日本央行 BoJ",url:"https://www.boj.or.jp/en/rss/whatsnew.xml",altUrl:"https://www.boj.or.jp/rss/whatsnew.xml",tag:"JPY",limit:4},
   {name:"澳洲央行 RBA",url:"https://www.rba.gov.au/rss/rss-cb-media-releases.xml",tag:"AUD",limit:4},
   {name:"加拿大央行 BoC",url:"https://www.bankofcanada.ca/feed/",tag:"CAD",limit:4},
   {name:"瑞士央行 SNB",url:"https://www.snb.ch/public/en/rss/news",tag:"CHF",limit:4},
@@ -1322,11 +1333,11 @@ var CUR_NEWS={
   USD:{q:"US dollar USD forex Federal Reserve",qz:"美元 聯儲局",re:/\bUSD\b|U\.S\. dollar|US dollar|Federal Reserve|\bFed\b|FOMC|Powell|美元|聯儲局|聯準會|美聯儲/i},
   EUR:{q:"euro EUR forex ECB European Central Bank",qz:"歐元 歐洲央行",re:/\bEUR\b|euro\b|ECB|European Central Bank|Lagarde|eurozone|euro area|歐元|歐洲央行/i},
   JPY:{q:"Japanese yen JPY forex Bank of Japan",qz:"日圓 日本央行",re:/\bJPY\b|\byen\b|Bank of Japan|\bBOJ\b|Ueda|日圓|日元|日本央行|日銀/i},
-  GBP:{q:"British pound GBP forex Bank of England",qz:"英鎊 英倫銀行",re:/\bGBP\b|sterling|British pound|Bank of England|\bBoE\b|英鎊|英倫銀行/i},
-  AUD:{q:"Australian dollar AUD forex RBA",qz:"澳元 澳洲央行",re:/\bAUD\b|Australian dollar|Reserve Bank of Australia|\bRBA\b|澳元|澳洲央行|澳儲行/i},
+  GBP:{q:"British pound GBP forex Bank of England",qz:"英鎊 英倫銀行",re:/\bGBP\b|sterling|British pound|\bpound\b|cable|Bank of England|\bBoE\b|英鎊|英倫銀行/i},
+  AUD:{q:"Australian dollar AUD forex RBA",qz:"澳元 澳洲央行",re:/\bAUD\b|Australian dollar|\baussie\b|Reserve Bank of Australia|\bRBA\b|澳元|澳洲央行|澳儲行/i},
   NZD:{q:"New Zealand dollar NZD forex RBNZ",qz:"紐元 紐西蘭央行",re:/\bNZD\b|New Zealand dollar|kiwi|RBNZ|Reserve Bank of New Zealand|紐元|紐西蘭元/i},
-  CAD:{q:"Canadian dollar CAD forex Bank of Canada",qz:"加元 加拿大央行",re:/\bCAD\b|Canadian dollar|Bank of Canada|\bBoC\b|加元|加拿大央行/i},
-  CHF:{q:"Swiss franc CHF forex SNB",qz:"瑞郎 瑞士央行",re:/\bCHF\b|Swiss franc|Swiss National Bank|\bSNB\b|瑞郎|瑞士法郎|瑞士央行/i},
+  CAD:{q:"Canadian dollar CAD forex Bank of Canada",qz:"加元 加拿大央行",re:/\bCAD\b|Canadian dollar|\bloonie\b|Bank of Canada|\bBoC\b|加元|加拿大央行/i},
+  CHF:{q:"Swiss franc CHF forex SNB",qz:"瑞郎 瑞士央行",re:/\bCHF\b|Swiss franc|\bfranc\b|Swiss National Bank|\bSNB\b|瑞郎|瑞士法郎|瑞士央行/i},
   CNH:{q:"offshore yuan CNH USD/CNH forex PBOC",qz:"人民幣 人民銀行",re:/\bCNY\b|\bCNH\b|\byuan\b|renminbi|PBOC|People's Bank of China|人民幣|人行|人民銀行/i},
   HKD:{q:"Hong Kong dollar HKD HKMA",qz:"港元 金管局",re:/\bHKD\b|Hong Kong dollar|HKMA|Hong Kong Monetary Authority|港元|港幣|金管局/i}
 };
@@ -1380,17 +1391,39 @@ function sourceOf(link,fallback){
     return map[h]||h;
   }catch(e){ return fallback||"新聞來源"; }
 }
-function tagCurrencies(text){
-  return CODES.filter(function(c){ return CUR_NEWS[c].re.test(text); });
+/* 非外匯題材（加密貨幣、私隱罰款、反壟斷等）唔標貨幣，除非標題明寫貨幣對；
+   避免「Google 私隱罰款」「Bitcoin 上升」之類因內文提及美元而誤標 USD。 */
+function isNonFxTopic(text){
+  return /bitcoin|ethereum|solana|dogecoin|\bcrypto(?:currency|currencies)?\b|比特幣|以太幣|加密貨幣|虛擬貨幣|\bprivacy\b|antitrust|私隱|隱私|反壟斷|反垄断/i.test(String(text||""));
+}
+function hasPairMention(text){
+  return /\b(AUD|NZD|USD|EUR|GBP|JPY|CAD|CHF|CNY|HKD|CNH)\s*\/\s*(AUD|NZD|USD|EUR|GBP|JPY|CAD|CHF|CNY|HKD|CNH)\b/i.test(String(text||""));
+}
+function hasGenericFxSignal(text){
+  return /forex|currenc(?:y|ies)|exchange rates?|匯率|汇率|外匯|外汇|貨幣|货币/i.test(String(text||""));
+}
+/* 標籤以標題為準；只有標題本身係泛外匯題材（forex/currency/匯率等）
+   而標題未指明貨幣時，先至用內文補標，避免內文順帶提及造成誤標。 */
+function tagCurrencies(title,desc){
+  var t=String(title||"");
+  if(isNonFxTopic(t)&&!hasPairMention(t)) return [];
+  var tags=CODES.filter(function(c){ return CUR_NEWS[c].re.test(t); });
+  /* 裸 dollar 一般指美元，但澳元／加元／紐元／港元等限定詞除外 */
+  if(/\bdollar\b/i.test(t)&&!/\b(Australian|Canadian|New Zealand|Hong Kong|Singapore|Taiwan(?:ese)?|Aussie|Kiwi)\s+dollar\b/i.test(t)
+     &&tags.indexOf("USD")<0) tags.push("USD");
+  if(!tags.length&&desc&&hasGenericFxSignal(t)&&!isNonFxTopic(t)){
+    tags=CODES.filter(function(c){ return CUR_NEWS[c].re.test(desc); });
+  }
+  return tags;
 }
 function normalizeItems(items,fallbackSource,opts){
   opts=opts||{};
   var out=(items||[]).map(function(it){
-    var link=unwrapLink(it.link||"");
+    var link=unwrapLink(it.link||"").replace(/^http:\/\//i,"https://"); /* BoJ 等官方 RSS 連結為 http://，升級 https 先唔會被過濾走 */
     var title=stripHtml(it.title);
     var desc=stripHtml(it.description||it.content||"");
     if(desc.length>180) desc=desc.slice(0,180)+"…";
-    var tags=tagCurrencies(title+" "+desc);
+    var tags=tagCurrencies(title,desc);
     if(opts.tag&&tags.indexOf(opts.tag)<0) tags.push(opts.tag);
     return {title:title,link:link,desc:desc,
       date:it.dateObj||parseNewsDate(it.pubDate),
@@ -1524,7 +1557,20 @@ function fetchJsonSource(feed){
 }
 function fetchSource(feed){
   if(feed.type) return fetchJsonSource(feed);
-  return fetchFeed(feed.url,feed.name,{source:feed.name,tag:feed.tag,limit:feed.limit});
+  var opts={source:feed.name,tag:feed.tag,limit:feed.limit};
+  var primary=fetchFeed(feed.url,feed.name,opts);
+  if(!feed.altUrl) return primary;
+  /* 單一來源後備 URL（例如 BoJ 英文 RSS 經代理失敗時改試日文版）；
+     每個來源獨立 settle，一個來源失敗唔會拖冧其他來源，狀態逐個列明。 */
+  return primary.catch(function(e1){
+    return fetchFeed(feed.altUrl,feed.name,opts).then(function(res){
+      res.channel=(res.channel||"")+"（後備來源）";
+      return res;
+    }).catch(function(e2){
+      var err=new Error(feed.name+" 主要來源："+(e1.detail||errText(e1))+"；後備來源："+(e2.detail||errText(e2)));
+      err.detail=err.message; throw err;
+    });
+  });
 }
 function dedupeSort(items){
   var seen={},out=[];
@@ -1547,10 +1593,12 @@ function titleBlock(x){
   return esc(x.title)+'<span class="transNote">（翻譯中…）</span>';
 }
 
-/* 新聞看好／看淡：只睇標題（及未能從標題判斷時先用譯文），
+/* 新聞標題方向分類（標題偏正面／偏負面／中性）：以標題為準，
+   方向用詞必須喺貨幣提及附近（最近的方向詞為準），唔肯定就中性；
+   內文只喺標題完全無方向時先作後備，唔會推翻標題方向。
    按升跌用詞、貨幣對方向、央行加息／減息自動分類，不是機構觀點。 */
-var BULL_WORD = /升值|走強|走强|走高|上漲|上涨|反彈|反弹|看漲|看涨|看好|偏強|偏强|強勢|强势|多頭|多头|突破|飆升|飙升|攀升|創新高|创新高|上揚|上扬|回升|rises?|rose|gains?|gained|surges?|surged|rall(?:y|ies|ied)|strengthens?|strengthened|bullish|soars?|soared|rebounds?|rebounded|advances?|advanced|climbs?|climbed|higher|upside|outperforms?/i;
-var BEAR_WORD = /貶值|贬值|走弱|走低|下跌|下挫|看跌|看淡|偏弱|弱勢|弱势|跌破|創新低|创新低|承壓|承压|下滑|回落|falls?|fell|drops?|dropped|declines?|declined|weakens?|weakened|bearish|slides?|slid|tumbles?|tumbled|slumps?|slumped|lower|downside|underperforms?|sell-?off/i;
+var BULL_WORD = /升值|走強|走强|走高|上漲|上涨|反彈|反弹|看漲|看涨|看好|偏強|偏强|強勢|强势|多頭|多头|突破|飆升|飙升|攀升|創新高|创新高|上揚|上扬|回升|造好|止跌|\b(?:rises?|rising|rose|gains?|gained|surges?|surged|rall(?:y|ies|ied)|strengthens?|strengthened|bullish|soars?|soared|rebounds?|rebounded|advances?|advanced|climbs?|climbed|recovers?|recovered|recovering|recovery|firms?|firmed|edges?\s+(?:up|higher)|ticks?\s+up|higher|upside|outperforms?)\b/i;
+var BEAR_WORD = /貶值|贬值|走弱|走低|下跌|下挫|看跌|看淡|偏弱|弱勢|弱势|跌破|創新低|创新低|承壓|承压|受壓|下滑|回落|造淡|\b(?:falls?|falling|fell|drops?|dropped|declines?|declined|weakens?|weakened|bearish|slides?|slid|tumbles?|tumbled|slumps?|slumped|retreats?|retreated|pulls?\s+back|pullback|softens?|softened|edges?\s+(?:down|lower)|ticks?\s+down|under\s+pressure|lower|downside|underperforms?|sell-?off)\b/i;
 var HAWK_WORD = /加息|升息|hawkish|rate hike|hikes rates|raises rates|\bhikes?\b|tighten/i;
 var DOVE_WORD = /減息|减息|降息|dovish|rate cut|cuts rates|easing|放寬|放宽/i;
 var CB_WORD = {
@@ -1567,55 +1615,96 @@ var CB_WORD = {
 };
 var PAIR_RE = /\b(AUD|NZD|USD|EUR|GBP|JPY|CAD|CHF|CNY|HKD|CNH)\s*\/\s*(AUD|NZD|USD|EUR|GBP|JPY|CAD|CHF|CNY|HKD|CNH)\b/gi;
 function normCcy(c){ return c==="CNY"?"CNH":c; }
-function lexDir(text){
-  var t=String(text||""), bull=0, bear=0;
-  function tally(re, kind){
-    var r=new RegExp(re.source,"gi"), m;
+/* 否定處理：方向詞前緊貼 not/no/never/n't/fails to/unlikely to/不/未/無/冇/難以 等，方向反轉 */
+function isNegated(text,idx){
+  var pre=String(text).slice(Math.max(0,idx-22),idx);
+  return /(?:\bnot|\bno|\bnever|n't|\bfail(?:s|ed|ing)?\s+to|\bunlikely\s+to|\bunable\s+to)(?:\s+\w+){0,2}\s*$/i.test(pre)
+    ||/(?:不|未|無|无|冇|難以|难以|未能|不會|不会)\s*$/.test(pre);
+}
+function directionalHits(text){
+  var t=String(text||""),hits=[];
+  [[BULL_WORD,1],[BEAR_WORD,-1]].forEach(function(pair){
+    var r=new RegExp(pair[0].source,"gi"),m;
     while((m=r.exec(t))){
-      var pre=t.slice(Math.max(0,m.index-10), m.index);
-      var neg=/(不|未|無|冇|not\s+|no\s+|fail(?:s|ed)?\s+to\s+)$/i.test(pre);
-      if(neg){ if(kind==="bull") bear++; else bull++; }
-      else { if(kind==="bull") bull++; else bear++; }
+      hits.push({dir:isNegated(t,m.index)?-pair[1]:pair[1],index:m.index,end:m.index+m[0].length});
+      if(!m[0].length) r.lastIndex++;
     }
-  }
-  tally(BULL_WORD,"bull"); tally(BEAR_WORD,"bear");
-  /* 同一句同時有升跌兩方向用詞（例如「美元走弱，歐元受壓」）一律中性，寧願少分唔好分反 */
+  });
+  return hits;
+}
+function lexDir(text){
+  var hits=directionalHits(text),bull=0,bear=0;
+  hits.forEach(function(h){ if(h.dir>0)bull++; else bear++; });
   if(bull&&bear) return 0;
-  if(bull) return 1;
-  if(bear) return -1;
-  return 0;
+  return bull?1:(bear?-1:0);
+}
+/* 貨幣提及附近最近的方向詞（42 字元內）；反方向詞距離相若就當唔肯定，回中性 */
+function dirNear(sent,idx,len){
+  var hits=directionalHits(sent),best=null,bestDist=Infinity;
+  function effDist(h){
+    /* 方向詞多數跟喺貨幣之後（Canadian dollar recovers）；
+       貨幣之前嘅方向詞好可能屬於前一句主語，距離加罰分 */
+    return h.end<=idx?(idx-h.end)+10:(h.index>=idx+len?h.index-(idx+len):0);
+  }
+  hits.forEach(function(h){
+    var d=effDist(h);
+    if(d<bestDist){ bestDist=d; best=h; }
+  });
+  if(!best||bestDist>42) return 0;
+  var clash=hits.some(function(h){
+    return h!==best&&h.dir!==best.dir&&effDist(h)<=bestDist+6;
+  });
+  return clash?0:best.dir;
 }
 function blankScores(){ var o={}; CODES.forEach(function(c){o[c]=0;}); return o; }
 function absorbStance(scores, blob){
   if(!blob) return;
   String(blob).split(/[。！？!?；;\n]+/).forEach(function(sent){
     if(!sent.trim()) return;
-    var dir=lexDir(sent);
-    var pairs=sent.match(PAIR_RE)||[];
-    var mentioned=CODES.filter(function(c){ return CUR_NEWS[c].re.test(sent); });
-    pairs.forEach(function(p){
-      var ab=p.toUpperCase().split(/\s*\/\s*/);
-      var base=normCcy(ab[0]), quote=normCcy(ab[1]);
-      if(!dir||base===quote) return;
-      scores[base]=(scores[base]||0)+dir*2;
-      scores[quote]=(scores[quote]||0)-dir*2;
-    });
-    if(!pairs.length && dir && mentioned.length===1) scores[mentioned[0]]+=dir*2;
-    else if(!pairs.length && dir && mentioned.length>1){
-      mentioned.forEach(function(c){
-        var i=sent.search(CUR_NEWS[c].re);
-        if(i<0) return;
-        var hit=sent.match(CUR_NEWS[c].re);
-        var win=sent.slice(Math.max(0,i-20), Math.min(sent.length, i+(hit?hit[0].length:3)+20));
-        var d2=lexDir(win);
-        if(d2) scores[c]+=d2;
+    /* 非外匯題材句子唔分類（明寫貨幣對除外） */
+    if(isNonFxTopic(sent)&&!hasPairMention(sent)) return;
+    var pairRe=new RegExp(PAIR_RE.source,"gi"),pm,pairs=[];
+    while((pm=pairRe.exec(sent))) pairs.push(pm);
+    if(pairs.length){
+      pairs.forEach(function(m){
+        var base=normCcy(m[1].toUpperCase()),quote=normCcy(m[2].toUpperCase());
+        if(base===quote) return;
+        var dir=dirNear(sent,m.index,m[0].length);
+        if(!dir) return;
+        scores[base]=(scores[base]||0)+dir*2;
+        scores[quote]=(scores[quote]||0)-dir*2;
       });
+    }else{
+      CODES.forEach(function(c){
+        var m=CUR_NEWS[c].re.exec(sent);
+        if(!m) return;
+        var dir=dirNear(sent,m.index,m[0].length);
+        if(!dir) return;
+        /* 「euro rises against the dollar」：against 後的貨幣方向相反 */
+        var pre=sent.slice(Math.max(0,m.index-14),m.index);
+        if(/(?:against|versus|vs\.?|兌|兑)\s*(?:the\s+)?$/i.test(pre)) dir=-dir;
+        scores[c]+=dir*2;
+      });
+      /* 裸 dollar 指美元（限定詞除外，同 tagCurrencies 一致） */
+      var dm=/\bdollar\b/i.exec(sent);
+      if(dm&&!/\b(Australian|Canadian|New Zealand|Hong Kong|Singapore|Taiwan(?:ese)?|Aussie|Kiwi)\s+dollar\b/i.test(sent)
+         &&!CUR_NEWS.USD.re.test(sent)){
+        var ddir=dirNear(sent,dm.index,dm[0].length);
+        if(ddir){
+          var dpre=sent.slice(Math.max(0,dm.index-14),dm.index);
+          if(/(?:against|versus|vs\.?|兌|兑)\s*(?:the\s+)?$/i.test(dpre)) ddir=-ddir;
+          scores.USD+=ddir*2;
+        }
+      }
     }
     CODES.forEach(function(c){
       if(!CB_WORD[c].test(sent)) return;
-      if(HAWK_WORD.test(sent)&&!DOVE_WORD.test(sent)) scores[c]+=2;
-      else if(DOVE_WORD.test(sent)&&!HAWK_WORD.test(sent)) scores[c]-=2;
+      var hm=HAWK_WORD.exec(sent),dm2=DOVE_WORD.exec(sent),net=0;
+      if(hm) net+=isNegated(sent,hm.index)?-1:1;
+      if(dm2) net+=isNegated(sent,dm2.index)?1:-1;
+      if(net) scores[c]+=net>0?2:-2;
     });
+    var mentioned=CODES.filter(function(c){ return CUR_NEWS[c].re.test(sent); });
     if(/削[減减][^。！？!?]{0,12}空[頭头]|減少空[頭头]|cut(?:ting|s)?\s+short|cover(?:ing|ed)?\s+shorts/i.test(sent))
       mentioned.forEach(function(c){ scores[c]+=1; });
     if(/增[加持][^。！？!?]{0,8}空[頭头]|build(?:ing|s)?\s+short/i.test(sent))
@@ -1624,9 +1713,14 @@ function absorbStance(scores, blob){
 }
 function stancesOf(x){
   var scores=blankScores();
-  absorbStance(scores, [x.title, x.desc].filter(Boolean).join(". "));
+  if(isNonFxTopic(x.title)&&!hasPairMention(x.title)) return [];
+  absorbStance(scores, x.title);
   var any=CODES.some(function(c){ return scores[c]; });
-  if(!any && x.zh) absorbStance(scores, x.zh);
+  if(!any&&x.zh) absorbStance(scores, x.zh);
+  any=CODES.some(function(c){ return scores[c]; });
+  /* 內文只作後備：標題已有方向時唔睇內文，避免內文推翻標題
+     （例如標題「Canadian Dollar recovers」唔會因內文 USD/CAD 上升而變偏負面） */
+  if(!any&&x.desc) absorbStance(scores, x.desc);
   var pool=(x.tags&&x.tags.length)?x.tags.slice():CODES.filter(function(c){ return scores[c]; });
   var out=[];
   pool.forEach(function(c){
@@ -1655,7 +1749,7 @@ function itemMatchesStance(x){
 }
 function stanceBadgeHtml(st){
   var name=CUR[st.code]?CUR[st.code].name:st.code;
-  var word=st.side==="bull"?"看好":(st.side==="bear"?"看淡":"中性");
+  var word=st.side==="bull"?"標題偏正面":(st.side==="bear"?"標題偏負面":"中性");
   var cls=st.side==="bull"?"bull":(st.side==="bear"?"bear":"neu");
   return '<span class="tag bias '+cls+'">'+esc(st.code+" "+name+" "+word)+"</span>";
 }
@@ -1700,7 +1794,7 @@ function renderNewsChips(){
   Array.prototype.forEach.call($("newsChips").querySelectorAll(".chip"),function(el){
     el.addEventListener("click",function(){ newsState.filter=el.getAttribute("data-cur"); renderNewsChips(); renderNewsList(); });
   });
-  var stance=[["ALL","全部觀點"],["bull","看好"],["bear","看淡"],["neu","中性"]];
+  var stance=[["ALL","全部"],["bull","標題偏正面"],["bear","標題偏負面"],["neu","中性"]];
   var box=$("stanceChips");
   if(!box) return;
   box.innerHTML=stance.map(function(p){
@@ -1729,7 +1823,7 @@ function renderNewsList(){
     return;
   }
   if(!items.length){
-    $("newsList").innerHTML='<div class="card" style="margin-top:10px">此貨幣的新聞入面，暫時沒有符合「'+(newsState.stance==="bull"?"看好":newsState.stance==="bear"?"看淡":"中性")+'」的標題。可改選「全部觀點」。</div>';
+    $("newsList").innerHTML='<div class="card" style="margin-top:10px">此貨幣的新聞入面，暫時沒有符合「'+(newsState.stance==="bull"?"標題偏正面":newsState.stance==="bear"?"標題偏負面":"中性")+'」的標題。可改選「全部」。</div>';
     return;
   }
   var bc=0,rc=0,nc=0;
@@ -1738,7 +1832,7 @@ function renderNewsList(){
     if(side==="bull") bc++; else if(side==="bear") rc++; else nc++;
   });
   var who=(f&&f!=="ALL")?CUR[f].name:"相關貨幣";
-  $("newsList").innerHTML='<p class="stanceNote">今批標題對'+esc(who)+'：看好 '+bc+'、看淡 '+rc+'、中性 '+nc+'。按標題字眼自動分類，只供參考，並非機構觀點；標題同時提及升跌兩方向時列為中性。</p>'+
+  $("newsList").innerHTML='<p class="stanceNote">今批標題對'+esc(who)+'：標題偏正面 '+bc+'、標題偏負面 '+rc+'、中性 '+nc+'。按標題字眼自動分類，只供參考，並非機構觀點；標題同時提及升跌兩方向時列為中性。</p>'+
     items.map(function(x){return newsItemHtml(x,true);}).join("");
 }
 function renderDailyNews(){
@@ -2203,7 +2297,31 @@ $("transToggleBtn").addEventListener("click",function(){
 /* ---------- Forex Factory 經濟日曆 ----------
    日曆 XML（nfs.faireconomy.media）經 cors.dev 可通；新聞 RSS 被 Cloudflare 擋下。
    時間為美國東部時間，換算為香港時間顯示。 */
-var calState={events:[],failed:"",loaded:false};
+var calState={events:[],failed:"",loaded:false,loading:false,stale:false,cachedAt:null};
+var CAL_CACHE_KEY="fx-guide-calendar-v1";
+function calCacheSave(events){
+  try{
+    localStorage.setItem(CAL_CACHE_KEY,JSON.stringify({savedAt:Date.now(),
+      events:events.map(function(ev){ return {title:ev.title,country:ev.country,impact:ev.impact,
+        date:ev.date.getTime(),forecast:ev.forecast,previous:ev.previous,actual:ev.actual,link:ev.link}; })}));
+  }catch(e){}
+}
+function calCacheLoad(){
+  try{
+    var j=JSON.parse(localStorage.getItem(CAL_CACHE_KEY)||"null");
+    if(!j||!j.savedAt||!Array.isArray(j.events)) return null;
+    var evs=j.events.filter(function(ev){ return ev&&ev.title&&isFinite(ev.date); })
+      .map(function(ev){ return {title:ev.title,country:ev.country,impact:ev.impact,
+        date:new Date(ev.date),forecast:ev.forecast||"",previous:ev.previous||"",
+        actual:ev.actual||"",link:ev.link||""}; })
+      .sort(function(a,b){ return a.date-b.date; });
+    return {savedAt:j.savedAt,events:evs};
+  }catch(e){ return null; }
+}
+function calFriendlyErr(msg){
+  if(/429/.test(msg||"")) return "來源暫時限流（HTTP 429），請稍後再試";
+  return msg||"未能接通";
+}
 var CAL_GLOSSARY=[["Non-Farm Employment Change","非農就業人數變化"],["Unemployment Rate","失業率"],
   ["Retail Sales","零售銷售"],["Consumer Price Index","消費物價指數"],["CPI","消費物價指數 CPI"],
   ["PPI","生產物價指數 PPI"],["GDP","國內生產總值 GDP"],["Trade Balance","貿易差額"],
@@ -2232,6 +2350,9 @@ function etToDate(y,mo,d,hh,mm){
   return new Date(guess);
 }
 function loadCalendar(){
+  if(calState.loading) return;
+  calState.loading=true;
+  renderCalendar();
   var url="https://nfs.faireconomy.media/ff_calendar_thisweek.xml";
   fetchTextTimeout("https://proxy.cors.dev/"+url,12000).then(function(t){
     var doc=new DOMParser().parseFromString(t,"text/xml");
@@ -2254,27 +2375,52 @@ function loadCalendar(){
     var from=Date.now()-12*3600000;
     calState.events=events.filter(function(e){return e.date.getTime()>=from;})
       .sort(function(a,b){return a.date-b.date;}).slice(0,10);
-    calState.loaded=true; calState.failed="";
+    calState.loaded=true; calState.failed=""; calState.stale=false; calState.cachedAt=null;
+    calCacheSave(calState.events);
     queueTranslations(calState.events);
-    renderCalendar();
   }).catch(function(e){
+    /* 來源失敗（例如 HTTP 429 限流）：有上次成功快取就降級顯示快取並標明更新時間，
+       無快取就顯示友善訊息；兩者都提供手動重試，唔會空白或報原始錯誤。 */
     calState.loaded=true; calState.failed=errText(e);
+    var cache=calCacheLoad();
+    if(cache){
+      var from=Date.now()-12*3600000;
+      calState.events=cache.events.filter(function(ev){ return ev.date.getTime()>=from; }).slice(0,10);
+      calState.stale=true; calState.cachedAt=cache.savedAt;
+      queueTranslations(calState.events);
+    }else{
+      calState.events=[]; calState.stale=false; calState.cachedAt=null;
+    }
+  }).then(function(){
+    calState.loading=false;
     renderCalendar();
   });
 }
 function renderCalendar(){
   var box=$("calBox"); if(!box) return;
-  if(!calState.loaded){ box.textContent="正在載入經濟日曆…"; return; }
-  if(calState.failed){
-    box.innerHTML='<p class="note" style="margin-top:6px">經濟日曆暫時未能載入（'+esc(calState.failed)+
-      '）。可按「更新新聞」再試。</p>';
+  var retryBtn='<button type="button" class="calRetry" id="calRetryBtn"'+
+    (calState.loading?' disabled':'')+'>'+(calState.loading?"載入中…":"重新載入")+"</button>";
+  if(!calState.loaded){
+    box.innerHTML="正在載入經濟日曆…";
     return;
+  }
+  if(calState.failed&&!calState.stale){
+    box.innerHTML='<div class="calStale">經濟日曆暫時未能載入（'+esc(calFriendlyErr(calState.failed))+
+      '）。其他新聞及匯率不受影響，可稍後再試。'+retryBtn+"</div>";
+    return;
+  }
+  var head="";
+  if(calState.stale){
+    var when=new Date(calState.cachedAt).toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",
+      month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});
+    head='<div class="calStale">經濟日曆來源暫時未能接通（'+esc(calFriendlyErr(calState.failed))+
+      '），以下為上次成功載入的資料，更新時間：'+esc(when)+' HKT，可能已過時，公布時間請以官方為準。'+retryBtn+"</div>";
   }
   if(!calState.events.length){
-    box.innerHTML='<p class="note" style="margin-top:6px">本週餘下時間暫無中／高影響數據公布。</p>';
+    box.innerHTML=head+'<p class="note" style="margin-top:6px">本週餘下時間暫無中／高影響數據公布。</p>';
     return;
   }
-  box.innerHTML=calState.events.map(function(ev){
+  box.innerHTML=head+calState.events.map(function(ev){
     var when=ev.date.toLocaleString("zh-HK",{timeZone:"Asia/Hong_Kong",month:"2-digit",day:"2-digit",
       weekday:"short",hour:"2-digit",minute:"2-digit",hour12:false});
     var meta=[];
@@ -2288,6 +2434,13 @@ function renderCalendar(){
       (ev.impact==="High"?"impactHigh":"impactMed")+'">'+(ev.impact==="High"?"高影響":"中影響")+"</span></span></a>";
   }).join("");
 }
+(function(){
+  var box=$("calBox");
+  if(box) box.addEventListener("click",function(ev){
+    var btn=ev.target.closest?ev.target.closest("#calRetryBtn"):null;
+    if(btn&&!calState.loading) loadCalendar();
+  });
+})();
 
 /* ---------- 主題選擇器（與其他 Invtools 工具共用） ---------- */
 (function(){
@@ -2349,7 +2502,7 @@ loadCalendar();
     if(document.getElementById("invOfflineBar"))return;
     var d=document.createElement("div");d.id="invOfflineBar";
     d.textContent="離線模式：顯示本機記錄，市場數據為最後更新，連線後會自動更新。";
-    d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9998;background:#10243e;color:#f0c75e;border:1px solid #d9b45c;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45)";
+    d.style.cssText="position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:9998;background:#10243e;color:#f0c75e;border:1px solid #d9b45c;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45)";
     document.body.appendChild(d);
   }
   function sync(){var b=document.getElementById("invOfflineBar");if(!navigator.onLine)bar();else if(b)b.remove();}

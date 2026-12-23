@@ -87,6 +87,7 @@ h1 span{color:var(--gold-ink)}
 .tagline{text-align:center;margin-top:16px;font-size:15px;color:var(--dim);line-height:1.7}
 #themeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:20;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
 #logBtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:118px;z-index:20;background:var(--surface);color:var(--gold-ink);border:1px solid var(--gold);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.topbar{position:fixed;top:0;left:0;right:0;height:calc(64px + env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:15}
 #logSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
 #logSheet.open{display:flex}
 @media(min-width:700px){#logSheet{align-items:center;padding:24px}}
@@ -121,7 +122,7 @@ a.card:active{transform:scale(.985)}
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
 #sheet.open{display:flex}
 @media(min-width:700px){#sheet{align-items:center;padding:24px}}
-.panel{background:var(--surface);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:82dvh;overflow:auto}
+.panel{position:relative;background:var(--surface);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:82dvh;overflow:auto}
 .panel h2{font-size:19px;color:var(--text);margin-bottom:14px}
 .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:13px 14px;margin-bottom:10px;cursor:pointer;color:var(--text)}
 .opt.sel{border-color:var(--gold);outline:1px solid var(--gold)}
@@ -145,6 +146,7 @@ a.card:active{transform:scale(.985)}
 </style>
 </head>
 <body>
+<div class="topbar" aria-hidden="true"></div>
 <button id="logBtn" type="button">更新紀錄</button>
 <button id="themeBtn" type="button">主題配色</button>
 <div class="wrap">
@@ -207,7 +209,7 @@ a.card:active{transform:scale(.985)}
 <input id="rsFile" type="file" accept=".json,application/json" style="display:none" />
 </div>
 <div class="redNotice">免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。<br/>保障客戶私隱：所有資料只儲存於你自己的電話／電腦，不會上傳至任何伺服器。更換裝置前，請先匯出備份，再於新裝置匯入。</div>
-<div id="logSheet"><div class="panel"><h2>更新紀錄</h2><div id="logList">
+<div id="logSheet" role="dialog" aria-modal="true" aria-label="更新紀錄"><div class="panel"><button id="logClose" type="button" aria-label="關閉更新紀錄" style="position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:22px;line-height:1;cursor:pointer">×</button><h2>更新紀錄</h2><div id="logList">
 <div class="logItem"><div class="logDate">2026-12-22</div><div class="logText"><ul><li>FX 記錄新增彈出提醒：解鎖後自動彈出 7 日內到期／已到期未跟進，以及 Plain FX／定存貨幣活轉到價提示（活轉可填到價提示價），可開關。</li></ul></div></div>
 <div class="logItem"><div class="logDate">2026-12-19</div><div class="logText"><ul><li>環球市場分析新增「每日市場報告」：詳細報告按日期存檔（保留最近 30 份），可閱讀及儲存 PDF，逢星期一至六早上隨每日更新上載。</li><li>FX 記錄新增資金鏈追蹤：同一筆資金跨產品承接（Plain FX／CLPD／CLPGD／定存貨幣活轉），顯示鏈路時間線及對比第一筆的盈虧；CLPD／CLPGD 過觀察日自動估算定價結果，可輸入實際結算確認。</li><li>FX 記錄加入 Face ID／Touch ID 解鎖及加密備份匯出（同 ELI 記錄）。</li><li>全站安全升級：加密強度提升、自動鎖定、匯入資料驗證及外部連結限制。</li></ul></div></div>
 <div class="logItem"><div class="logDate">2026-12-18</div><div class="logText"><ul><li>FX 記錄推出：Plain FX、CLPD、CLPGD 及定存貨幣活轉記錄，匯率監察、到期及到價提醒，密碼加密儲存。</li><li>環球市場分析上線：股票、債券、商品及數碼資產展望，板塊觀點格仔版可按相對強／相對弱篩選。</li><li>FX 指南加入 TradingView 即時圖表，人民幣改為離岸 CNH。</li><li>ELI 選股指南候選池擴充至 72 隻。</li></ul></div></div>
@@ -248,6 +250,8 @@ function render(){
 }
 document.getElementById("logBtn").onclick=function(){document.getElementById("logSheet").classList.add("open")};
 document.getElementById("logSheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
+document.getElementById("logClose").onclick=function(){document.getElementById("logSheet").classList.remove("open")};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){document.getElementById("logSheet").classList.remove("open");document.getElementById("sheet").classList.remove("open")}});
 document.getElementById("themeBtn").onclick=function(){render();document.getElementById("sheet").classList.add("open")};
 document.getElementById("sheet").onclick=function(e){if(e.target===this)this.classList.remove("open")};
 render();

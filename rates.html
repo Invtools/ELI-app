@@ -46,7 +46,7 @@ try{
 [data-theme="hol-midautumn"]{--bg:#0a1633;--surface:#12224d;--surface2:#182c61;--text:#f4f7ff;--dim:#b3c2e8;--border:#2c447e;--gold:#ffd166;--gold-ink:#ffd98a;--on-gold:#2b1d00;--up:#4ade80;--down:#ff8a7a}
 [data-theme="hol-halloween"]{--bg:#0d0a08;--surface:#1c1510;--surface2:#261c15;--text:#fff4e6;--dim:#d8bfa8;--border:#4d3822;--gold:#b388ff;--gold-ink:#c9a8ff;--on-gold:#1e0a33;--up:#4ade80;--down:#ff7a6e}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:calc(64px + env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:calc(64px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom))}
 .wrap{max-width:760px;margin:0 auto}
 h1{font-size:28px;font-weight:800}
 h1 span{display:block;margin-top:4px;font-size:12px;letter-spacing:2px;color:var(--gold-ink);font-weight:700}
@@ -137,6 +137,7 @@ table.p .sub{display:block;font-weight:700;margin-top:1px}
 <div class="wrap">
 <h1>央行利率<span>POLICY RATES</span></h1>
 <p class="note">十種主流貨幣的現時利率、下次議息日，以及市場預期方向，一頁看清。</p>
+<p class="note" id="snapLine" style="font-weight:700">快照日期：<span id="snapDate">見下方說明</span><span id="snapWarn" style="display:none;color:var(--down,#f97066)">　⚠️ 快照可能已過期（超過 7 日），請核實最新利率。</span></p>
 <details class="howto"><summary>點睇呢頁</summary><p>「下次預期／6 個月後／1 年後」顯示市場定價的方向：偏加、偏減或維持。有可靠掉期報價的貨幣會同時列出隱含利率（四捨五入至最接近的 0.25 厘）及加／減息機率——機率等於掉期隱含利率與現時政策利率的差距除以 0.25 厘，例如高 0.15 厘即加息機率約 60%；美元用區間中間值計算，機率不足 5% 視作不變。「1 年後」數字為 1 年期掉期隱含水平。沒有可靠短端報價的貨幣只列方向，不列數字。預期數字為 12 月 15 日前後快照，不是即時報價；方向判斷截至 12 月 23 日。</p></details>
 <div class="chart">
 <h2>主流貨幣</h2>
@@ -496,5 +497,6 @@ document.getElementById("themeOpts").onclick=function(e){var b=e.target.closest(
   if(document.readyState!=="loading")sync();else document.addEventListener("DOMContentLoaded",sync);
 })();
 </script>
+<script>(function(){var m=document.body.textContent.match(/利率及上次決定截至\s*(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);if(!m)return;var d=new Date(+m[1],+m[2]-1,+m[3]);document.getElementById("snapDate").textContent=m[1]+"年"+m[2]+"月"+m[3]+"日（市場預期為掉期快照，日期見下方說明）";var now=new Date();now.setHours(0,0,0,0);if((now-d)/86400000>7)document.getElementById("snapWarn").style.display="inline";})();</script>
 </body>
 </html>

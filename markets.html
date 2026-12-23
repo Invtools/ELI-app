@@ -46,7 +46,7 @@ try{
 [data-theme="hol-midautumn"]{--bg:#0a1633;--surface:#12224d;--surface2:#182c61;--text:#f4f7ff;--dim:#b3c2e8;--border:#2c447e;--gold:#ffd166;--gold-ink:#ffd98a;--on-gold:#2b1d00}
 [data-theme="hol-halloween"]{--bg:#0d0a08;--surface:#1c1510;--surface2:#261c15;--text:#fff4e6;--dim:#d8bfa8;--border:#4d3822;--gold:#b388ff;--gold-ink:#c9a8ff;--on-gold:#1e0a33}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:calc(64px + env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:calc(64px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom))}
 .wrap{max-width:920px;margin:0 auto}
 h1{font-size:32px;font-weight:800;letter-spacing:.3px}
 h1 span{display:block;margin-top:4px;color:var(--gold-ink);font-size:12px;letter-spacing:2px}
@@ -510,6 +510,8 @@ var UPDATED_AT=new Date("2026-12-23T08:00:00+08:00");
   d.setHours(0,0,0,0); var end=new Date(now); end.setHours(0,0,0,0);
   while(d<end){ d.setDate(d.getDate()+1); var w=d.getDay(); if(w>0&&w<6) trading++; }
   if(trading>2) document.getElementById("staleBanner").classList.add("show");
+  var calDays=Math.round((end-new Date(UPDATED_AT).setHours(0,0,0,0))/86400000);
+  if(calDays>7){var sb=document.getElementById("staleBanner");sb.textContent="⚠️ 快照可能已過期：本頁數據快照距離今日已超過 7 日，請核實最新市場情況。";sb.classList.add("show");}
 })();
 renderOutlook();
 renderTiles();

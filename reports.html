@@ -46,7 +46,7 @@ try{
 [data-theme="hol-midautumn"]{--bg:#0a1633;--surface:#12224d;--surface2:#182c61;--text:#f4f7ff;--dim:#b3c2e8;--border:#2c447e;--gold:#ffd166;--gold-ink:#ffd98a;--on-gold:#2b1d00}
 [data-theme="hol-halloween"]{--bg:#0d0a08;--surface:#1c1510;--surface2:#261c15;--text:#fff4e6;--dim:#d8bfa8;--border:#4d3822;--gold:#b388ff;--gold-ink:#c9a8ff;--on-gold:#1e0a33}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:calc(64px + env(safe-area-inset-top)) 16px calc(88px + env(safe-area-inset-bottom))}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;min-height:100dvh;padding:calc(64px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom))}
 .wrap{max-width:920px;margin:0 auto}
 h1{font-size:32px;font-weight:800;letter-spacing:.3px}
 h1 span{display:block;margin-top:4px;color:var(--gold-ink);font-size:12px;letter-spacing:2px}
@@ -142,7 +142,7 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 <div id="themeSheet"><div class="panel"><h2>主題配色</h2><div id="themeOpts"></div></div></div>
 <div class="wrap">
 <h1>每日市場報告<span>DAILY MARKET REPORT</span></h1>
-<p class="note">每個交易日早上更新的詳細市場報告，按日期存檔（保留最近 30 份）。點按日期開啟報告，可在報告頁列印或儲存為 PDF。星期日沒有報告，星期一報告涵蓋週末消息。</p>
+<p class="note">每個交易日早上更新的詳細市場報告，按日期存檔（保留最近 30 份）。點按日期開啟報告，可在報告頁列印或儲存為 PDF。星期一至六為每日市場報告，星期日為「本週回顧＋下週前瞻」；星期一報告涵蓋週末消息。</p>
 <div class="rlist" id="reportList"></div>
 <p style="font-size:12.5px;color:var(--dim);line-height:1.7;border-top:1px solid var(--border);padding-top:12px;margin-top:20px">免責聲明：本頁只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約。市場數據及分析可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現。作出任何投資決定前，請自行評估風險，並考慮尋求專業意見。</p>
 </div>

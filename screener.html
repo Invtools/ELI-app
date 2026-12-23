@@ -98,7 +98,7 @@ button{min-height:40px;cursor:pointer}
 .wrap{max-width:1080px;margin:0 auto;
   padding:calc(18px + env(safe-area-inset-top,0px))
           calc(16px + env(safe-area-inset-right,0px))
-          48px
+          calc(110px + env(safe-area-inset-bottom,0px))
           calc(16px + env(safe-area-inset-left,0px))}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 h1{font-size:26px;margin:0;letter-spacing:.02em}
@@ -301,6 +301,7 @@ textarea{min-height:96px;resize:vertical;font-size:16px}
 ul.merge{margin:8px 0 0;padding-left:20px;color:var(--muted);line-height:1.85;font-size:14px}
 ul.merge b{color:var(--ink)}
 .msg{min-height:20px;color:var(--gold2);font-size:13px;margin-top:8px}
+.msg.err{color:var(--warn);font-weight:700}
 .suggest{border-color:var(--gold)}
 .suggest-controls{display:grid;gap:9px;margin:4px 0 12px}
 .control-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -422,7 +423,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 .topbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #themeSheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:80}
 #themeSheet.open{display:flex}
-.th-panel{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:82dvh;overflow:auto}
+.th-panel{background:var(--card);color:var(--ink);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:82dvh;overflow:auto}
 .th-panel h2{font-size:19px;margin:0 0 6px}
 .th-panel .th-sub{color:var(--muted);font-size:13px;margin:0 0 14px;line-height:1.6}
 .th-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px;cursor:pointer;color:var(--ink)}
@@ -532,7 +533,7 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
 
   <section class="panel lookup" id="lookupPanel">
     <h2>即時查看新股票</h2>
-    <p class="sub">輸入代號或名稱，一次過查看公開日線、波幅（IV 代理）、評級、走勢，以及是否在銀行可掛名單（Eligible list，458 隻）。此名單不分發行商，代表銀行可以掛鈎；<b>能否返價、票息多少，仍視乎各發行商報價</b>。名單日期未有標示，如有疑問請向發行商確認。<b>不在名單上</b>仍然可以查報價及加入組合篩選。查看後認為合適，才加入候選池／自選／自選 Basket。報價為公開日線收市價，並非即時報價。</p>
+    <p class="sub">輸入代號或名稱，一次過查看公開日線、波幅（IV 代理）、評級、走勢，以及是否在銀行可掛名單（Eligible list，458 隻）。此名單不分發行商，代表銀行可以掛鈎；<b>能否返價、票息多少，仍視乎各發行商報價</b>。<b>名單日期：2026-12-19</b>，如有疑問請向發行商確認。<b>不在名單上</b>仍然可以查報價及加入組合篩選。查看後認為合適，才加入候選池／自選／自選 Basket。報價為公開日線收市價，並非即時報價。</p>
     <div class="step-hint"><span class="step">第 1 步</span> 輸入代號或名稱 <span aria-hidden="true">→</span> <span class="step">第 2 步</span> 點擊金色按鈕查詢 <small>（或按鍵盤 Enter）</small></div>
     <form id="lookupForm">
       <input id="lookupCode" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search"
@@ -707,12 +708,12 @@ footer{color:var(--faint);font-size:12px;line-height:1.7;margin-top:26px}
       <label id="tRateWrap"><span id="tRateLab">Interest rate 利息 %（年率）</span>
         <input id="tRate" aria-label="利息或 Flat Bonus Coupon 百分比" type="number" step="any" min="0" placeholder="例如輸入 10，自動進位至 10.08">
         <span id="tRateHint" aria-live="polite" style="display:block;color:var(--gold2);font-size:12.5px;font-weight:700;line-height:1.55;margin-top:5px"></span></label>
-      <label>Principle 本金貨幣
+      <label>Principal 本金貨幣
         <select id="tCurrency">
           <option>USD</option><option>HKD</option><option>AUD</option><option>EUR</option>
           <option>GBP</option><option>CAD</option><option>CNH</option><option>NZD</option><option>JPY</option>
         </select></label>
-      <label>Principle 本金金額
+      <label>Principal 本金金額
         <input id="tPrincipal" aria-label="本金金額（自動加千分位逗號）" type="text" inputmode="decimal" autocomplete="off" placeholder="例如 100,000（輸入 100000 自動分位）"></label>
       <label id="tOverrideWrap" hidden>Potential Bonus Enhancement Amount 潛在紅利增強金額（下限金額，按 Flat % 計算，並非封頂；留空將自動計算，可手動覆寫）
         <input id="tOverride" aria-label="潛在紅利增強金額覆寫（自動加千分位逗號）" type="text" inputmode="decimal" autocomplete="off" placeholder="留空＝本金 × Flat Bonus Coupon %（輸入數字自動分位）"></label>
@@ -2844,7 +2845,7 @@ function clientRows(model){
   rows.push({label:model.isFCN?"Interest rate 利息 %（年率）":"Flat Bonus Coupon 下限票息率 (%)",
     span:model.rate==null?"—":(model.isFCN?
       pctText(model.rate)+"（年率）· 每月 "+fmt(model.rate/12,2)+"%":pctText(model.rate))});
-  rows.push({label:"Principle 本金",span:model.principal==null?model.currency:moneyText(model.currency,model.principal)});
+  rows.push({label:"Principal 本金",span:model.principal==null?model.currency:moneyText(model.currency,model.principal)});
   rows.push({label:"Monthly Interest 每月利息",money:true,
     span:model.isFCN?moneyText(model.currency,model.monthly):
       "N/A（到期一次性收取，並非每月派息）"});
@@ -3054,6 +3055,11 @@ function renderIndicatorToggles(){
   });
 }
 function initTerms(){
+  var termsViewEl=document.getElementById("termsView");
+  if(termsViewEl){
+    termsViewEl.addEventListener("input",clearDownloadError);
+    termsViewEl.addEventListener("change",clearDownloadError);
+  }
   var slotsEl=document.getElementById("termsSlots");
   slotsEl.innerHTML=terms.slots.map(function(_,i){
     return '<div class="slot"><div id="slotInfo'+i+'"></div>'+
@@ -3119,20 +3125,30 @@ function wrapCanvasText(ctx,text,maxWidth){
   });
   return lines.length?lines:[""];
 }
+function setDownloadMsg(text,isErr){
+  var m=document.getElementById("downloadMsg");if(!m)return;
+  m.textContent=text||"";
+  m.classList.toggle("err",!!isErr);
+}
+function clearDownloadError(){
+  var m=document.getElementById("downloadMsg");
+  if(m&&m.classList.contains("err")){m.textContent="";m.classList.remove("err");}
+}
 function buildClientCardCanvas(){
   var msg=document.getElementById("downloadMsg");
   applyCouponRounding(); /* 生成條款圖時先進位，輸入框同張圖同時顯示調整後年率 */
   var model=termsModel(),ms=model.members;
-  if(!ms.length){msg.textContent="尚未輸入 underlying：請先在上方輸入代號並點擊「查詢並帶入」，輸入股票後才可生成條款圖。";return null;}
+  if(!ms.length){setDownloadMsg("尚未輸入 underlying：請先在上方輸入代號並點擊「查詢並帶入」，輸入股票後才可生成條款圖。",true);return null;}
   var missing=[];
   if(model.barrierPct==null||!(model.barrierPct>0))missing.push(model.isFCN?"KO Barrier %":"Coupon Barrier %");
   if(model.strikePct==null||!(model.strikePct>0))missing.push("Strike %");
   if(model.kiPct==null||model.kiPct<0)missing.push("KI %（如沒有請填 0）");
   if(model.tenor==null||!(model.tenor>0))missing.push("Tenor（月）");
-  if(missing.length){msg.textContent="尚未填齊條款：請先填寫 "+missing.join("、")+"（按 issuer 報價填寫，欄位一開始留空以免誤用預設數字），填齊後才可生成／下載條款圖。";
+  if(missing.length){setDownloadMsg("尚未填齊條款：請先填寫 "+missing.join("、")+"（按 issuer 報價填寫，欄位一開始留空以免誤用預設數字），填齊後才可生成／下載條款圖。",true);
     var firstId=model.barrierPct==null||!(model.barrierPct>0)?"tBarrierPct":(model.strikePct==null||!(model.strikePct>0)?"tStrikePct":(model.kiPct==null||model.kiPct<0?"tKiPct":"tTenor"));
     var fe=document.getElementById(firstId);if(fe){fe.scrollIntoView({behavior:"smooth",block:"center"});fe.focus();}
     return null;}
+  clearDownloadError(); /* 重新驗證通過：清走之前嘅紅色錯誤 */
   try{
     /* 闊版面（1440 闊，約 3:4 直向）：標籤欄夠闊，中英標籤加 % 一行過；
        行高按內容行數計，但每行 padding 同 line-height 一致，標籤同數值垂直置中 */
@@ -3362,7 +3378,7 @@ function buildClientCardCanvas(){
     var fname=(model.isFCN?"ELI":"PBE")+"-條款圖-"+ms.map(function(m){return m.stock.code;}).join("-")+".png";
     return{canvas:canvas,fname:fname};
   }catch(e){
-    msg.textContent="無法生成圖片（"+(e&&e.message?e.message:"未知錯誤")+"），請直接截圖上方條款圖預覽，同樣可儲存使用。";
+    setDownloadMsg("無法生成圖片（"+(e&&e.message?e.message:"未知錯誤")+"），請直接截圖上方條款圖預覽，同樣可儲存使用。",true);
     return null;
   }
 }
@@ -3381,7 +3397,7 @@ function makeCardImage(){
     var url=built.canvas.toDataURL("image/png");
     return{url:url,blob:dataUrlToBlob(url),fname:built.fname};
   }catch(e){
-    msg.textContent="無法生成圖片（"+(e&&e.message?e.message:"未知錯誤")+"），請直接截圖上方條款圖預覽，同樣可儲存使用。";
+    setDownloadMsg("無法生成圖片（"+(e&&e.message?e.message:"未知錯誤")+"），請直接截圖上方條款圖預覽，同樣可儲存使用。",true);
     return null;
   }
 }
@@ -3394,7 +3410,7 @@ function showPngPreview(img,scroll){
 function previewClientCardPng(){
   var img=makeCardImage();if(!img)return;
   showPngPreview(img,true);
-  document.getElementById("downloadMsg").textContent="圖片已生成於下方：長按圖片 → 選擇「儲存影像」，便可在相簿查看。";
+  setDownloadMsg("圖片已生成於下方：長按圖片 → 選擇「儲存影像」，便可在相簿查看。",false);
 }
 function shareClientCard(){
   var msg=document.getElementById("downloadMsg");
@@ -3403,17 +3419,17 @@ function shareClientCard(){
   var file=null;
   try{file=new File([img.blob],img.fname,{type:"image/png"});}catch(e){}
   if(!file||!navigator.share||!navigator.canShare||!navigator.canShare({files:[file]})){
-    msg.textContent="此環境不支援分享檔案（可能是 Muse 內嵌限制）：下方已經生成圖片，請長按圖片選擇「儲存影像」，或截圖儲存。";
+    setDownloadMsg("此環境不支援分享檔案（可能是 Muse 內嵌限制）：下方已經生成圖片，請長按圖片選擇「儲存影像」，或截圖儲存。",false);
     document.getElementById("pngPreviewWrap").scrollIntoView({behavior:"smooth",block:"start"});
     return;
   }
   navigator.share({files:[file],title:img.fname}).then(function(){
-    msg.textContent="已開啟分享表：選擇「儲存影像」存入相簿，或直接儲存給客戶。";
+    setDownloadMsg("已開啟分享表：選擇「儲存影像」存入相簿，或直接儲存給客戶。",false);
   }).catch(function(err){
     if(err&&err.name==="AbortError")
-      msg.textContent="您已取消分享。如需儲存，下方已經生成圖片，長按圖片選擇「儲存影像」即可。";
+      setDownloadMsg("您已取消分享。如需儲存，下方已經生成圖片，長按圖片選擇「儲存影像」即可。",false);
     else
-      msg.textContent="無法分享（"+(err&&err.message?err.message:"未知錯誤")+"），可能是 Muse 內嵌環境限制。下方已經生成圖片，請長按圖片選擇「儲存影像」，或截圖儲存。";
+      setDownloadMsg("無法分享（"+(err&&err.message?err.message:"未知錯誤")+"），可能是 Muse 內嵌環境限制。下方已經生成圖片，請長按圖片選擇「儲存影像」，或截圖儲存。",false);
   });
 }
 function downloadClientCard(){
@@ -3424,7 +3440,7 @@ function downloadClientCard(){
   a.href=URL.createObjectURL(img.blob);a.download=img.fname;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
-  msg.textContent="已嘗試下載 "+img.fname+"。桌面／Safari 應該會收到檔案；如手機點擊後沒有反應、沒有檔案，很大機會是 Muse 內嵌 webview 封鎖下載——下方已經生成圖片，請長按儲存，或使用「分享／儲存圖片」。";
+  setDownloadMsg("已嘗試下載 "+img.fname+"。桌面／Safari 應該會收到檔案；如手機點擊後沒有反應、沒有檔案，很大機會是 Muse 內嵌 webview 封鎖下載——下方已經生成圖片，請長按儲存，或使用「分享／儲存圖片」。",false);
 }
 function setupShareBtn(){
   var btn=document.getElementById("shareCardBtn");if(!btn)return;
@@ -3892,11 +3908,11 @@ function eligibleNameHits(text){
 function eligibleStatus(code,market){
   var key=(market==="HK"||market==="H"?"H":"U")+":"+code;
   var hit=ELIGIBLE_BY[key];
-  if(hit)return '<div class="elig-row"><div class="elig-yes">在 Eligible list（銀行可掛）</div><div class="cd">'+esc(hit[2])+' · '+esc(hit[3])+'</div></div>';
-  return '<div class="elig-row"><div class="elig-no">不在 Eligible list</div><div class="cd">篩選結果仍然可以出現，只是不在銀行可掛名單；能否掛鈎及返價請向發行商確認。</div></div>';
+  if(hit)return '<div class="elig-row"><div class="elig-yes">在 Eligible list（銀行可掛）</div><div class="cd">'+esc(hit[2])+' · '+esc(hit[3])+' · 名單日期：2026-12-19</div></div>';
+  return '<div class="elig-row"><div class="elig-no">不在 Eligible list</div><div class="cd">篩選結果仍然可以出現，只是不在銀行可掛名單（名單日期：2026-12-19）；能否掛鈎及返價請向發行商確認。</div></div>';
 }
 function eligibleCard(r){
-  return '<div class="elig-row"><div class="elig-yes">在 Eligible list（銀行可掛）</div>'+
+  return '<div class="elig-row"><div class="elig-yes">在 Eligible list（銀行可掛）<span class="cd"> · 名單日期：2026-12-19</span></div>'+
     '<div style="font-weight:800;font-size:18px;margin-top:4px">'+esc(r[2])+'</div>'+
     '<div class="cd">'+esc(r[0])+' · '+esc(r[3])+' · '+(r[1]==="H"?"港股":"美股")+'</div>'+
     '<button type="button" class="ghost" style="margin-top:8px" data-elig-pick="'+esc(r[0])+'">查看 '+esc(r[0])+' 報價及分析</button></div>';
@@ -4114,7 +4130,7 @@ document.addEventListener("change",function(e){
     renderAll();scheduleSave();}
 });
 </script>
-<a href="index.html" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:99999;background:#d9b45c;color:#10243e;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45);font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif">‹ 首頁</a><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><script>
+<a href="index.html" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;background:#d9b45c;color:#10243e;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:800;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45);font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif">‹ 首頁</a><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script><script>
 /* Invtools 離線殼：註冊 service worker＋離線提示 */
 (function(){
   if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}
@@ -4122,7 +4138,7 @@ document.addEventListener("change",function(e){
     if(document.getElementById("invOfflineBar"))return;
     var d=document.createElement("div");d.id="invOfflineBar";
     d.textContent="離線模式：顯示本機記錄，市場數據為最後更新，連線後會自動更新。";
-    d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9998;background:#10243e;color:#f0c75e;border:1px solid #d9b45c;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45)";
+    d.style.cssText="position:fixed;left:12px;right:12px;top:calc(14px + env(safe-area-inset-top));z-index:9998;background:#10243e;color:#f0c75e;border:1px solid #d9b45c;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center;font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.45)";
     document.body.appendChild(d);
   }
   function sync(){var b=document.getElementById("invOfflineBar");if(!navigator.onLine)bar();else if(b)b.remove();}
