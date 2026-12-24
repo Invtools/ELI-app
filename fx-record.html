@@ -894,35 +894,39 @@ function cardHtml(r){
   var legs=chainOf(r);
   var badge=legs.length>1?'<span class="chainbadge">資金鏈第 '+chainPos(r)+' 次／共 '+legs.length+' 次</span>':"";
   /* 簡化卡面：貨幣對＋產品＋ACT chip／現價・Strike・距離三格／預計息・交付一行；完整資料收「更多詳情」 */
-  var _spot=null,_strike=null,_strikeLab="Strike",_pairLab="",_sub="",_line="";
+  var _spot=null,_strike=null,_strikeLab="Strike",_pairLab="",_sub="",_line="",_amt="",_cd="",_cdCls="";
+  function _cdOf(d){if(d==null)return"";if(d<0){_cdCls="bad";return"已到期 "+(-d)+" 日"}if(d===0){_cdCls="bad";return"今日到期"}_cdCls=d<=7?"bad":"";return"剩 "+d+" 日"}
   if(r.type==="plain"){var _s=plainStatus(r);_spot=_s.spot;_strike=r.dealt;_strikeLab="成交價";
-    _pairLab=_spot?_spot.pair:(r.sell+"/"+r.buy);_sub=esc(r.sell)+" "+fmt(r.amount)+" → "+esc(r.buy);
+    _pairLab=_spot?_spot.pair:(r.sell+"/"+r.buy);_sub=esc(r.sell)+" → "+esc(r.buy);_amt=esc(r.sell)+" "+fmt(r.amount);
+    _cd=_s.at?"已到提示價":_s.near?"接近提示價":"";_cdCls=_cd?"bad":"";
     _line='<span><span class="k">買入 </span><b>'+esc(r.buy)+" "+fmt(plainBuyAmount(r))+'</b></span><span><span class="k">交易日 </span>'+esc(r.tradeDate||"—")+"</span>";
   }else if(r.type==="clpd"){var _pr=clpdPredict(r);_spot=_pr?_pr.spot:pairRate(r.dep,r.link);_strike=r.strike;_strikeLab="議定匯率";
-    _pairLab=_spot?_spot.pair:(r.dep+"/"+r.link);
-    var _d=daysTo(r.maturity);_sub=esc(r.dep)+" "+fmt(r.amount)+(_d!=null?" · "+(_d>=0?_d+" 日後到期":"已到期 "+(-_d)+" 日"):"");
+    _pairLab=_spot?_spot.pair:(r.dep+"/"+r.link);_amt=esc(r.dep)+" "+fmt(r.amount);_cd=_cdOf(daysTo(r.maturity));
     var _ca=clpdAmounts(r);
     _line='<span><span class="k">預計息 </span><b>'+(_ca.interest!=null?esc(r.dep)+" "+fmt(_ca.interest):"—")+'</b></span><span><span class="k">交付 </span>'+(_pr&&!r.actual&&!obsPassed(r)?'<span class="'+(_pr.weak?"bad":"good")+'">'+esc(_pr.delivery)+"</span>":esc(r.dep))+"</span>";
   }else if(r.type==="clpgd"){var _ti=triggerInfo(r);
     if(r.refPair){var _pp=r.refPair.split("/");_spot=pairRate(_pp[0],_pp[1]);}
     _strike=_ti?_ti.level:null;_strikeLab="觸發匯率";_pairLab=r.refPair||(r.dep+"/"+r.link);
-    var _d2=daysTo(r.maturity);_sub=esc(r.dep)+" "+fmt(r.amount)+" · "+esc(r.clpgdType||"")+(_d2!=null?" · "+(_d2>=0?_d2+" 日後到期":"已到期 "+(-_d2)+" 日"):"");
+    _amt=esc(r.dep)+" "+fmt(r.amount);_sub=esc(r.clpgdType||"");_cd=_cdOf(daysTo(r.maturity));
     var _int="—";
     if(r.start&&r.maturity&&r.amount!=null){var _id=Math.round((new Date(r.maturity)-new Date(r.start))/86400000);
       if(_id>0&&r.high!=null&&r.low!=null)_int=esc(r.dep)+" "+fmt(interestCalc(r.amount,r.low,_id,r))+"–"+fmt(interestCalc(r.amount,r.high,_id,r));}
     _line='<span><span class="k">預計息（低–高） </span><b>'+_int+'</b></span><span><span class="k">交付 </span>'+esc(r.dep)+" 保本</span>";
   }else{var _p=pairRate(r.from,r.to);_spot=_p;_strike=r.agreed;_strikeLab="約定匯率";
-    _pairLab=_p?_p.pair:(r.from+"/"+r.to);
-    var _d3=daysTo(r.maturity);_sub=esc(r.from)+" "+fmt(r.amount)+(_d3!=null?" · "+(_d3>=0?_d3+" 日後到期":"已到期 "+(-_d3)+" 日"):"");
+    _pairLab=_p?_p.pair:(r.from+"/"+r.to);_amt=esc(r.from)+" "+fmt(r.amount);_sub=esc(r.from)+" → "+esc(r.to);_cd=_cdOf(daysTo(r.maturity));
     _line='<span><span class="k">轉換 </span>'+(r.underlying==="clpgd"?"只轉本金":"本息一併")+'</span><span><span class="k">交付 </span><b>'+esc(r.to)+"</b></span>";
   }
   var _dist=(_spot&&_strike)?dist(_spot.rate,_strike):null;
   var _dc=(r.type==="clpd"||r.type==="clpgd")?'<span class="ds-dc">ACT/'+dayCountBasis(r)+"</span>":"";
-  var _summary='<div class="fx-head"><span class="fx-pair">'+esc(_pairLab)+'</span><span class="tag">'+esc(TYPES[r.type].split(" ")[0])+'</span><span class="spacer"></span>'+_dc+"</div>"
-    +'<div class="fx-sub">'+esc(r.client||"（未填客戶）")+" · "+_sub+badge+"</div>"
+  var _barW=_dist==null?0:Math.max(4,Math.min(100,100-Math.abs(_dist)*8));
+  var _summary='<div class="fx-head"><span class="fx-pair">'+esc(_pairLab)+'</span><span class="tag">'+esc(TYPES[r.type].split(" ")[0])+'</span><span class="spacer"></span>'
+    +(_cd?'<span class="fx-cd '+_cdCls+'">'+esc(_cd)+"</span>":"")+"</div>"
+    +'<div class="fx-sub">'+esc(r.client||"（未填客戶）")+(_sub?" · "+_sub:"")+badge+"</div>"
+    +'<div class="fx-amtrow"><span class="fx-amt">'+_amt+'</span>'+_dc+"</div>"
     +'<div class="fx-grid"><div><div class="k">現價</div><div class="v">'+(_spot?rateFmt(_spot.rate):"—")+'</div></div>'
     +'<div><div class="k">'+_strikeLab+'</div><div class="v">'+(_strike!=null?rateFmt(_strike):"—")+'</div></div>'
     +'<div><div class="k">距離</div><div class="v '+(_dist==null?"":_dist>=0?"good":"bad")+'">'+(_dist==null?"—":pct(_dist))+"</div></div></div>"
+    +(_dist==null?"":'<div class="fx-distbar" role="img" aria-label="距離 '+pct(_dist)+'"><span class="'+(_dist>=0?"good":"bad")+'" style="width:'+_barW+'%"></span></div>')
     +'<div class="fx-line">'+_line+"</div>";
   return '<div class="card'+(alert&&!r.followed?" alert":"")+'" data-card="'+esc(r.id)+'">'+_summary
     +(legs.length>1?'<div class="src">'+plText(r)+'</div>':"")
@@ -1726,5 +1730,106 @@ try{
 }catch(e){console.error("scrollfix",e);}})();
 </script>
 <!-- /scrollfix-v1 -->
-<style id="qa-fix">.ds-header-in{max-width:920px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}.ds-header{z-index:110!important}#lockView{margin-top:calc(8vh + 60px)!important}#themeSheet{z-index:130!important}</style><style id="align-fix">/* desktop alignment: header/tabs/content same centered column */body .ds-header-in,body .rd-header{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 0px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 0px))!important}body .ds-sf-bar,body .mr-tabs,body .rt-tabs,body nav#tabs,body #tabs.tabs,body #lifeChips,body .shortcutbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 0px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 0px))!important}.ds-gear-menu{right:max(16px,calc((100vw - 920px)/2 + 0px))!important}@media print{.ds-sf-bar{display:none!important}}</style></body>
+<style id="qa-fix">.ds-header-in{max-width:920px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}.ds-header{z-index:110!important}#lockView{margin-top:calc(8vh + 60px)!important}#themeSheet{z-index:130!important}</style><style id="align-fix">/* desktop alignment: header/tabs/content same centered column */body .ds-header-in,body .rd-header{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 0px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 0px))!important}body .ds-sf-bar,body .mr-tabs,body .rt-tabs,body nav#tabs,body #tabs.tabs,body #lifeChips,body .shortcutbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 0px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 0px))!important}.ds-gear-menu{right:max(16px,calc((100vw - 920px)/2 + 0px))!important}@media print{.ds-sf-bar{display:none!important}}</style>
+<!-- fx-clean-v1: app-like FX record layout (tabs one row / compact toolbar / reminder strip / narrow cards) -->
+<style id="fx-clean-style">
+#appView{padding-top:2px}
+/* product tabs: one row underline, fixed under header by scrollfix */
+#tabs.tabs{gap:2px;padding-bottom:0!important}
+#tabs .chip{border:0!important;background:transparent!important;border-radius:0!important;
+ padding:11px 12px!important;font-size:14.5px;color:var(--dim);box-shadow:none!important}
+#tabs .chip.on{color:var(--gold-ink);font-weight:800;box-shadow:inset 0 -2px 0 var(--gold)!important}
+/* reminder tiles: one-row horizontal scroll, small */
+#tiles.tiles{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-top:12px;
+ padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#tiles::-webkit-scrollbar{display:none}
+#tiles .tile{flex:0 0 auto;display:flex;align-items:baseline;gap:7px;padding:8px 13px;border-radius:999px}
+#tiles .tile .n{font-size:17px;line-height:1}
+#tiles .tile .l{font-size:12.5px;margin:0;white-space:nowrap}
+#tiles .tile.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+/* compact toolbar: search + sort + group icons in one row */
+.fx-toolbar{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:nowrap}
+.fx-toolbar .search{flex:1;min-width:0;height:42px;padding:9px 13px;border-radius:999px;font-size:16px}
+.fx-toolbar .sortsel{flex:0 1 132px;min-width:0;height:42px;padding:8px 8px;border-radius:999px;font-size:13.5px}
+.fx-toolbar #groupBtn{flex:none;height:42px;padding:8px 13px;border-radius:999px;font-size:13.5px;white-space:nowrap}
+.fx-toolbar #groupBtn.on{border-color:var(--gold);color:var(--gold-ink);font-weight:800}
+/* meta line: rate source + refresh + popup toggle, one small row */
+.fx-meta{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:30px}
+.fx-meta #rateSrc{flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.fx-meta #refreshAllBtn{flex:none;padding:5px 11px!important;font-size:12.5px;border-radius:999px}
+.fx-meta #refreshStatus{margin:0;font-size:12px;white-space:nowrap}
+.fx-meta .poptoggle{flex:none;margin:0;font-size:12.5px;white-space:nowrap}
+.fx-meta .poptoggle input{width:17px;height:17px}
+#rateBanner{margin-top:10px}
+/* cards: narrower, amount big, countdown top-right, distance bar */
+#list .card{padding:13px 15px;margin-top:10px;border-radius:16px}
+.fx-cd{flex:none;font-size:12.5px;font-weight:800;color:var(--gold-ink);white-space:nowrap;
+ border:1px solid var(--border);border-radius:999px;padding:3px 10px}
+.fx-cd.bad{color:#f97066;border-color:#f97066}
+.fx-amtrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px}
+.fx-amt{font-size:21px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.fx-grid{margin-top:10px;padding:9px 4px}
+.fx-grid .v{font-size:15px}
+.fx-distbar{height:5px;border-radius:999px;background:var(--surface2);margin-top:8px;overflow:hidden}
+.fx-distbar span{display:block;height:100%;border-radius:999px}
+.fx-distbar span.good{background:#32d583}.fx-distbar span.bad{background:#f97066}
+.fx-line{margin-top:9px;font-size:13.5px}
+#list .card .acts{gap:6px}
+#list .card .acts .btn.small{padding:6px 12px;font-size:13px;border-radius:999px}
+@media(max-width:560px){
+ .fx-toolbar .sortsel{flex-basis:112px}
+ .fx-amt{font-size:19px}
+ .fx-meta #refreshStatus{display:none}
+}
+</style>
+<script id="fx-clean-script">
+(function(){try{
+ var app=document.getElementById("appView");if(!app)return;
+ var tiles=document.getElementById("tiles"),tabs=document.getElementById("tabs"),
+     search=document.getElementById("search"),sort=document.getElementById("sortSel"),
+     group=document.getElementById("groupBtn"),banner=document.getElementById("rateBanner"),
+     src=document.getElementById("rateSrc"),refresh=document.getElementById("refreshAllBtn"),
+     status=document.getElementById("refreshStatus"),
+     pop=document.querySelector(".poptoggle"),form=document.getElementById("formBox");
+ if(!tiles||!search||!sort)return;
+ /* toolbar row (search + sort + group); addBtn stays hidden, FAB triggers it */
+ var bar=document.createElement("div");bar.className="fx-toolbar";
+ search.placeholder="⌕ 搜尋客戶／RM";search.setAttribute("aria-label","搜尋客戶名稱或 RM");
+ sort.setAttribute("aria-label","排序");sort.title="排序";
+ bar.appendChild(search);bar.appendChild(sort);if(group)bar.appendChild(group);
+ var add=document.getElementById("addBtn");if(add)bar.appendChild(add);
+ /* meta row (rate source + refresh + popup toggle) */
+ var meta=document.createElement("div");meta.className="fx-meta";
+ if(src)meta.appendChild(src);
+ if(refresh){refresh.textContent="↻ 更新";refresh.title="更新所有價格";meta.appendChild(refresh);}
+ if(status)meta.appendChild(status);
+ if(pop){pop.title="彈出提醒（到期／到價，首頁及解鎖後彈出）";
+   pop.childNodes.forEach(function(n){if(n.nodeType===3)n.textContent="彈出提醒";});
+   meta.appendChild(pop);}
+ /* order under fixed tabs: reminder strip -> toolbar -> meta -> banner -> form/list.
+    Insert before formBox; leftover empty .row wrappers collapse via :empty-ish cleanup. */
+ app.insertBefore(tiles,form);app.insertBefore(bar,form);
+ app.insertBefore(meta,form);if(banner)app.insertBefore(banner,form);
+ /* intro fold below list so reminder strip sits right under tabs */
+ var fold=app.querySelector(":scope > .ds-fold"),sec=document.getElementById("security");
+ if(fold&&sec)app.insertBefore(fold,sec);
+ app.querySelectorAll(":scope > .row").forEach(function(r){
+   if(!r.children.length&&!r.textContent.trim())r.remove();});
+ /* keep labels short after re-renders (render() rewrites tiles/group/refresh text) */
+ function shorten(){
+   tiles.querySelectorAll(".tile .l").forEach(function(l){
+     if(l.textContent.indexOf("提示價")>=0&&l.textContent.length>7)l.textContent="到／近提示價";});
+   if(group){var on=group.textContent.indexOf("取消")===0;
+     if(group.textContent!=="⛓ 分組"){group.title=group.textContent;group.textContent="⛓ 分組";}
+     group.classList.toggle("on",on);group.setAttribute("aria-pressed",on);}
+   if(refresh&&refresh.textContent.indexOf("更新所有價格")>=0)refresh.textContent="↻ 更新";
+ }
+ new MutationObserver(shorten).observe(tiles,{childList:true});
+ if(group)new MutationObserver(shorten).observe(group,{childList:true,characterData:true,subtree:true});
+ if(refresh)new MutationObserver(shorten).observe(refresh,{childList:true,characterData:true,subtree:true});
+ shorten();
+}catch(e){console.error("fx-clean",e);}})();
+</script>
+<!-- /fx-clean-v1 -->
+</body>
 </html>
