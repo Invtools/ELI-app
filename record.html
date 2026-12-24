@@ -294,8 +294,8 @@
         background: var(--surface); border: 1px solid var(--border);
         border-radius: var(--radius); padding: 14px; margin-top: 14px;
       }
-      .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-      @media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+      .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+      @media (max-width: 560px) { .tiles { grid-template-columns: repeat(3, 1fr); } .tile { padding: 9px 4px; } }
       .tile {
         border: 1px solid var(--border); background: var(--surface2);
         border-radius: 10px; padding: 10px 8px; text-align: center; color: var(--text);
@@ -713,7 +713,6 @@ section.panel{margin-top:20px}
 
       <div class="summary" id="strip" aria-label="總數"></div>
 
-      <div class="chips" id="lifeChips"></div>
 
       <section class="panel price-panel" aria-label="收市價自動更新">
         <div class="price-head">
@@ -1973,6 +1972,11 @@ var ALERT_TILE_LABELS = {
   issuePending: ["ISSUE 待更新", "資料未齊"]
 };
 var ALERT_ORDER = ["earlyCall", "expiring", "expired", "delivered", "nearCall", "nearDelivery", "issuePending"];
+/* 格仔篩選：全部（預設，清除篩選）＋提醒分類＋已結算，取代舊狀態篩選列。
+   all／settled 唔係提醒類別，唔入 ALERT_ORDER，「已跟進」剔選唔受影響。 */
+var TILE_ORDER = ["all"].concat(ALERT_ORDER, ["settled"]);
+var TILE_LABELS = Object.assign({}, ALERT_TYPE_LABELS, { all: "全部 ALL", settled: "已結算 SETTLED" });
+var TILE_TILE_LABELS = Object.assign({}, ALERT_TILE_LABELS, { all: ["全部", "ALL"], settled: ["已結算", "SETTLED"] });
 /* 舊分類「已跟進」剔選遷移：OVERDUE 改名 EXPIRED；
    EXECUTED／已結算・已接貨合併做 DELIVERED；
    NEAR BARRIER／KI BREACHED 合併做 NEAR DELIVERY。
@@ -2262,7 +2266,7 @@ function enableEventNotices() {
 }
 
 /* ================= UI state ================= */
-var ui = { q: "", lifecycle: "all", alertFilter: null, showDone: false };
+var ui = { q: "", alertFilter: null, showDone: false };
 var editingId = null;
 /* 到期匯率自動拉取狀態（今次開 app 內）：attempted 防止重複拉／無限 render，
    fetching 俾張卡顯示「拉取緊」。人手更改匯率會清走對應 attempted。 */
@@ -2298,9 +2302,8 @@ function render() {
   var today = todayISO();
   renderStrip(today);
   var split = splitAlerts(buildAlerts(trades, today));
-  renderTiles(split.open);
+  renderTiles(split.open, today);
   renderAlertList(split.open, split.done);
-  renderChips(today);
   renderCcy(today);
   ensureDeliveryFx(today);
   renderList(today);
@@ -2330,27 +2333,28 @@ function renderStrip(today) {
     (pendingAmt > 0 ? '<div class="pending-note">待補金額 ' + pendingAmt + " 筆未計入總數</div>" : "") +
     "</div>";
 }
-function renderTiles(alerts) {
-  var counts = {};
+function renderTiles(alerts, today) {
+  var counts = { all: trades.length, settled: 0 };
   ALERT_ORDER.forEach(function (k) { counts[k] = 0; });
   alerts.forEach(function (a) { counts[a.type]++; });
-  document.getElementById("tiles").innerHTML = ALERT_ORDER.map(function (k) {
-    var hot = counts[k] > 0 ? " hot" : "";
-    var sel = ui.alertFilter === k ? " sel" : "";
+  trades.forEach(function (t) { if (lifecycleOf(t, today).stage === "settled") counts.settled++; });
+  document.getElementById("tiles").innerHTML = TILE_ORDER.map(function (k) {
+    var selected = k === "all" ? !ui.alertFilter : ui.alertFilter === k;
+    var hot = k !== "all" && counts[k] > 0 ? " hot" : "";
+    var sel = selected ? " sel" : "";
     return '<button class="tile' + hot + sel + '" data-action="tile" data-type="' + k +
-      '" aria-label="' + esc(ALERT_TYPE_LABELS[k]) + "，" + counts[k] + ' 筆" aria-pressed="' +
-      (ui.alertFilter === k ? "true" : "false") + '">' +
-      (ui.alertFilter === k ? '<span class="tile-check" aria-hidden="true">✓</span>' : "") +
+      '" aria-label="' + esc(TILE_LABELS[k]) + "，" + counts[k] + ' 筆" aria-pressed="' +
+      (selected ? "true" : "false") + '">' +
+      (selected ? '<span class="tile-check" aria-hidden="true">✓</span>' : "") +
       "<b class='num'>" + counts[k] + "</b>" +
-      '<span class="tile-zh">' + esc(ALERT_TILE_LABELS[k][0]) + "</span>" +
-      '<span class="tile-en">' + esc(ALERT_TILE_LABELS[k][1]) + "</span></button>";
+      '<span class="tile-zh">' + esc(TILE_TILE_LABELS[k][0]) + "</span>" +
+      '<span class="tile-en">' + esc(TILE_TILE_LABELS[k][1]) + "</span></button>";
   }).join("");
   var banner = document.getElementById("alertBanner");
   if (ui.alertFilter) {
     banner.classList.add("on");
-    var n = alerts.filter(function (a) { return a.type === ui.alertFilter; }).length;
     document.getElementById("alertBannerText").textContent =
-      "現時顯示：" + ALERT_TYPE_LABELS[ui.alertFilter] + "（" + n + " 筆）";
+      "現時顯示：" + TILE_LABELS[ui.alertFilter] + "（" + counts[ui.alertFilter] + " 筆）";
   } else banner.classList.remove("on");
 }
 function alertItemHtml(a, isDone) {
@@ -2370,11 +2374,11 @@ function alertItemHtml(a, isDone) {
 }
 function renderAlertList(openAlerts, doneAlerts) {
   var box = document.getElementById("alertList");
-  var list = ui.alertFilter ? openAlerts.filter(function (a) { return a.type === ui.alertFilter; }) : openAlerts;
-  var doneList = ui.alertFilter ? doneAlerts.filter(function (a) { return a.type === ui.alertFilter; }) : doneAlerts;
+  var list = ui.alertFilter && ui.alertFilter !== "settled" ? openAlerts.filter(function (a) { return a.type === ui.alertFilter; }) : (ui.alertFilter === "settled" ? [] : openAlerts);
+  var doneList = ui.alertFilter && ui.alertFilter !== "settled" ? doneAlerts.filter(function (a) { return a.type === ui.alertFilter; }) : (ui.alertFilter === "settled" ? [] : doneAlerts);
   if (list.length === 0) {
     box.innerHTML = '<p class="dim small" style="margin:10px 0 0">' +
-      (ui.alertFilter ? "此分類暫時沒有需要跟進的產品。" : "暫時沒有需要跟進的產品。") +
+      (ui.alertFilter === "settled" ? "已結算記錄顯示於下方清單。" : ui.alertFilter ? "此分類暫時沒有需要跟進的產品。" : "暫時沒有需要跟進的產品。") +
       (doneList.length > 0 ? "（已跟進 " + doneList.length + " 項在下方。）" : "") + "</p>";
   } else {
     box.innerHTML = list.map(function (a) { return alertItemHtml(a, false); }).join("");
@@ -2386,16 +2390,6 @@ function renderAlertList(openAlerts, doneAlerts) {
     (ui.showDone ? "▾" : "▸") + " 已跟進（" + doneList.length + "）" +
     '<span class="dim" style="font-weight:400"> — 取消勾選可回復提醒</span></button>' +
     (ui.showDone ? doneList.map(function (a) { return alertItemHtml(a, true); }).join("") : "");
-}
-function renderChips(today) {
-  var stages = [["all", "全部"]];
-  Object.keys(LIFECYCLE_META).forEach(function (k) { stages.push([k, LIFECYCLE_META[k].label]); });
-  document.getElementById("lifeChips").innerHTML = stages.map(function (s) {
-    var n = s[0] === "all" ? trades.length
-      : trades.filter(function (t) { return lifecycleOf(t, today).stage === s[0]; }).length;
-    return '<button class="chip' + (ui.lifecycle === s[0] ? " sel" : "") +
-      '" data-action="chip" data-stage="' + s[0] + '">' + s[1] + " (" + n + ")</button>";
-  }).join("");
 }
 function renderCcy(today) {
   var box = document.getElementById("ccySummary");
@@ -2420,8 +2414,16 @@ function renderCcy(today) {
 }
 function filteredTrades(today) {
   var q = ui.q.trim().toLowerCase();
+  var openIds = null;
+  if (ui.alertFilter && ui.alertFilter !== "settled") {
+    openIds = {};
+    splitAlerts(buildAlerts(trades, today)).open.forEach(function (a) {
+      if (a.type === ui.alertFilter) openIds[a.id] = 1;
+    });
+  }
   return trades.filter(function (t) {
-    if (ui.lifecycle !== "all" && lifecycleOf(t, today).stage !== ui.lifecycle) return false;
+    if (ui.alertFilter === "settled" && lifecycleOf(t, today).stage !== "settled") return false;
+    if (openIds && !openIds[t.id]) return false;
     if (!q) return true;
     var hay = [t.clientName, t.issuer, t.issuerCode || "", t.rmName || "", t.product,
       t.basket.map(function (u) { return u.code; }).join(" ")].join(" ").toLowerCase();
@@ -5894,11 +5896,10 @@ document.addEventListener("click", function (e) {
   var a = el.getAttribute("data-action");
   if (a === "tile") {
     var type = el.getAttribute("data-type");
-    ui.alertFilter = ui.alertFilter === type ? null : type;
+    ui.alertFilter = type === "all" || ui.alertFilter === type ? null : type;
     render();
   } else if (a === "clear-alert-filter") { ui.alertFilter = null; render(); }
   else if (a === "toggle-done") { ui.showDone = !ui.showDone; render(); }
-  else if (a === "chip") { ui.lifecycle = el.getAttribute("data-stage"); render(); }
   else if (a === "notice-dismiss") closeEventPopup();
   else if (a === "notice-list") {
     closeEventPopup();
@@ -5911,7 +5912,7 @@ document.addEventListener("click", function (e) {
     closeModal();
     var card = document.getElementById("card-" + el.getAttribute("data-id"));
     if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-    else { ui.lifecycle = "all"; ui.q = ""; document.getElementById("search").value = ""; render();
+    else { ui.alertFilter = null; ui.q = ""; document.getElementById("search").value = ""; render();
       setTimeout(function () {
         var c2 = document.getElementById("card-" + el.getAttribute("data-id"));
         if (c2) c2.scrollIntoView({ behavior: "smooth" });
@@ -6564,25 +6565,5 @@ try{
 }catch(e){console.error("scrollfix",e);}})();
 </script>
 <!-- /scrollfix-v1 -->
-<style id="qa-fix">.ds-header-in{max-width:920px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}body.locked .ds-header{display:block!important;z-index:110!important}body.locked #lockScreen{padding-top:84px!important;box-sizing:border-box}#themePicker{z-index:130!important}</style><style id="align-fix">/* desktop alignment: header/tabs/content same centered column */body .ds-header-in,body .rd-header{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 14px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 14px))!important}body .ds-sf-bar,body .mr-tabs,body .rt-tabs,body nav#tabs,body #tabs.tabs,body #lifeChips,body .shortcutbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 14px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 14px))!important}.ds-gear-menu{right:max(16px,calc((100vw - 920px)/2 + 14px))!important}@media print{.ds-sf-bar{display:none!important}}</style><style id="lifechips-move">#lifeChips{margin-top:14px;padding-top:2px}#lifeChips:not(.ds-lc-fixed){padding-left:0!important;padding-right:0!important}#lifeChips.ds-lc-fixed{position:fixed!important;z-index:70!important;margin:0!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border,rgba(128,128,128,.3))!important;box-sizing:border-box;padding-top:8px;padding-bottom:8px!important}body.locked #lifeChips{visibility:hidden}@media print{#lifeChips.ds-lc-fixed{position:static!important}}</style>
-<script id="lifechips-move-script">(function(){try{
- var el=document.getElementById("lifeChips");if(!el)return;
- var sp=document.createElement("div");sp.setAttribute("aria-hidden","true");el.parentNode.insertBefore(sp,el);
- function hh(){var h=document.querySelector(".ds-header");return h?Math.ceil(h.getBoundingClientRect().height):53;}
- function sync(){
-  var top=hh();var r=sp.getBoundingClientRect();
-  var stick=r.top<=top && !document.body.classList.contains("locked") && el.children.length;
-  if(stick){
-   if(!el.classList.contains("ds-lc-fixed")){sp.style.height=el.offsetHeight+"px";el.classList.add("ds-lc-fixed");}
-   el.style.top=top+"px";el.style.left="0";el.style.right="0";el.style.width="auto";
-  }else{
-   el.classList.remove("ds-lc-fixed");sp.style.height="0px";
-   el.style.top="";el.style.left="";el.style.right="";el.style.width="";
-  }
- }
- window.addEventListener("scroll",sync,{passive:true});
- window.addEventListener("resize",sync);
- setInterval(sync,400);sync();
-}catch(e){console.error("lifechips",e);}})();</script>
-</body>
+<style id="qa-fix">.ds-header-in{max-width:920px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}body.locked .ds-header{display:block!important;z-index:110!important}body.locked #lockScreen{padding-top:84px!important;box-sizing:border-box}#themePicker{z-index:130!important}</style><style id="align-fix">/* desktop alignment: header/tabs/content same centered column */body .ds-header-in,body .rd-header{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 14px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 14px))!important}body .ds-sf-bar,body .mr-tabs,body .rt-tabs,body nav#tabs,body #tabs.tabs,body .shortcutbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 14px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 14px))!important}.ds-gear-menu{right:max(16px,calc((100vw - 920px)/2 + 14px))!important}@media print{.ds-sf-bar{display:none!important}}</style></body>
 </html>
