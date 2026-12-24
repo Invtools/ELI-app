@@ -130,6 +130,60 @@ table.p .sub{display:block;font-weight:700;margin-top:1px}
 .themeOpt{display:block;width:100%;text-align:left;background:var(--surface2,var(--surface));color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px 16px;font-size:16px;margin-bottom:10px;cursor:pointer}
 .themeOpt.sel{border-color:var(--gold);color:var(--gold-ink);font-weight:800}
 </style>
+<style id="ui-redesign">
+/* ===== UI redesign test override (DESIGN-SYSTEM.md) — restyle only ===== */
+:root{--ds-border:var(--border,var(--line));--ds-text:var(--text,var(--ink));--ds-dim:var(--dim,var(--muted));--ds-surface:var(--surface,var(--card));--ds-header-h:53px}
+*{font-variant-numeric:tabular-nums}
+html,body{overflow-x:hidden}
+body{font-size:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+.homePill,.home-pill{display:none!important}
+.ds-header{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ds-border);padding-top:env(safe-area-inset-top,0px)}
+.ds-header-in{max-width:1080px;margin:0 auto;min-height:var(--ds-header-h);display:flex;align-items:center;gap:10px;padding:6px 16px}
+.ds-back{flex:none;color:var(--ds-text);text-decoration:none;font-weight:700;font-size:14px;padding:8px 4px 8px 0;white-space:nowrap}
+.ds-title{flex:1;min-width:0;font-size:16px;font-weight:700;color:var(--ds-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-header #themeBtn,.ds-header .themeBtn,.ds-header .ghost{position:static!important;flex:none;background:transparent!important;border:1px solid var(--ds-border)!important;color:var(--ds-dim)!important;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px;cursor:pointer}
+h1{font-size:22px!important;font-weight:700}
+h2{font-size:15px!important;font-weight:700}
+.ds-hide-h1{display:none!important}
+.card,.panel,.chart,.market,.sheet,.view,.pair,.crossRow,.tile,.cand,.index{border:1px solid var(--ds-border)!important;border-radius:14px!important;box-shadow:none!important}
+section{margin-top:20px}
+.primary,.terms-cta,.reportBtn{background:var(--gold)!important;color:var(--on-gold)!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+.ghost,.refresh,.chip,button.chip,.chips button{background:transparent;border:1px solid var(--ds-border);color:var(--ds-dim);border-radius:999px;box-shadow:none}
+.chip.on,button.chip.on,.chips button.on{background:transparent!important;color:var(--gold)!important;border-color:var(--gold)!important;font-weight:700}
+@media print{.ds-header{display:none!important}}
+
+body{padding-top:0!important;padding-left:0;padding-right:0}
+.wrap{padding:14px 16px 8px}
+h1 span{color:var(--dim)}
+.note{font-size:12.5px}
+#snapLine{margin-top:12px}
+#snapLine.ds-stale{background:#f7d774;color:#4a3500;border:2px solid #d9a400;border-radius:14px;padding:14px;font-size:15px;font-weight:800;line-height:1.6}
+#snapLine.ds-stale #snapWarn{display:block!important;margin-top:6px;color:#4a3500!important;font-size:15px}
+.ds-section{margin-top:20px}
+.ds-section>summary{cursor:pointer;font-size:15px;font-weight:700;color:var(--text);padding:4px 0;min-height:32px}
+.chart{margin-top:8px}
+.card{margin-top:12px}
+.name{font-size:17px}.name b{color:var(--dim)}
+.rate{font-size:22px;color:var(--gold-ink)}
+.when{border:1px solid var(--border)!important;background:transparent!important;border-radius:14px}
+.when .k{color:var(--dim)}
+.last b,.talk b{color:var(--text)}
+.talk{background:transparent;border-top:1px solid var(--border);border-radius:0;padding:9px 0 0}
+summary{color:var(--text)}
+.ds-collapse{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.ds-collapse>summary{font-size:13.5px}
+.ds-dir-chip{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;white-space:nowrap;line-height:1.45}
+.ds-dir-chip.up{color:var(--up);border-color:var(--up)}
+.ds-dir-chip.dn{color:var(--down);border-color:var(--down)}
+.ds-dir-chip.flat{color:var(--dim)}
+table.scan td.dir,table.scan td.up,table.scan td.dn{white-space:nowrap}
+.path div{border-radius:10px}
+.dates span.next{border-color:var(--gold);background:transparent}
+.ds-header-in{max-width:760px}
+@media(max-width:560px){.chart{padding:10px 8px 6px}table.scan{table-layout:fixed}table.scan th:nth-child(1){width:21%}table.scan th:nth-child(2){width:17%}table.scan td{padding:8px 1px!important}.ds-dir-chip{padding:2px 4px;font-size:11px}table.scan .bp{font-size:9px}table.scan td.now{font-size:11px;padding-right:2px!important}table.scan td:first-child b{font-size:12.5px}}
+@media(max-width:560px){table.scan th:nth-child(1){width:19%}table.scan th:nth-child(2){width:20%}}
+@media(max-width:560px){table.scan td.now{font-size:10.5px;letter-spacing:-.2px}}
+</style>
 </head>
 <body><button id="themeBtn" type="button">主題配色</button>
 <div id="themeSheet"><div class="panel"><h2>主題配色</h2><div id="themeOpts"></div></div></div>
@@ -498,5 +552,437 @@ document.getElementById("themeOpts").onclick=function(e){var b=e.target.closest(
 })();
 </script>
 <script>(function(){var t=document.body.textContent;var y=t.match(/利率及上次決定截至\s*(\d{4})\s*年/);var m=t.match(/市場預期數字為\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日前後掉期快照/);if(!y||!m)return;var d=new Date(+y[1],+m[1]-1,+m[2]);document.getElementById("snapDate").textContent=y[1]+"年"+m[1]+"月"+m[2]+"日前後（掉期快照）";var now=new Date();now.setHours(0,0,0,0);if((now-d)/86400000>7)document.getElementById("snapWarn").style.display="inline";})();</script>
-</body>
+
+<script id="ui-redesign-js">
+(function(){
+  var title="央行利率";
+  document.querySelectorAll(".homePill,.home-pill").forEach(function(a){a.style.display="none";});
+  document.querySelectorAll('a[href="index.html"]').forEach(function(a){
+    if(a.textContent.trim()==="‹ 首頁"&&getComputedStyle(a).position==="fixed")a.style.display="none";
+  });
+  var h=document.createElement("header");h.className="ds-header";
+  h.innerHTML='<div class="ds-header-in"><a class="ds-back" href="index.html">‹ 首頁</a><div class="ds-title"></div></div>';
+  h.querySelector(".ds-title").textContent=title;
+  document.body.insertBefore(h,document.body.firstChild);
+  var tb=document.getElementById("themeBtn");
+  if(tb)h.querySelector(".ds-header-in").appendChild(tb);
+  var h1=document.querySelector(".wrap h1");
+  if(h1)h1.classList.add("ds-hide-h1");
+})();
+
+(function(){
+  var warn=document.getElementById("snapWarn"),line=document.getElementById("snapLine");
+  if(line&&warn&&warn.style.display!=="none"&&getComputedStyle(warn).display!=="none")line.classList.add("ds-stale");
+  var chart=document.querySelector(".chart");
+  if(chart&&!chart.closest(".ds-section")){
+    var det=document.createElement("details");det.className="ds-section";det.open=true;
+    det.innerHTML="<summary>主流貨幣 · 方向一覽</summary>";
+    chart.parentNode.insertBefore(det,chart);det.appendChild(chart);
+    var h=chart.querySelector("h2");if(h)h.style.display="none";
+  }
+  function enhance(){
+    document.querySelectorAll("table.scan td.dir,table.scan td.up,table.scan td.dn").forEach(function(td){
+      if(td.querySelector(".ds-dir-chip"))return;
+      var cls=td.classList.contains("up")?"up":(td.classList.contains("dn")?"dn":"flat");
+      var s=document.createElement("span");s.className="ds-dir-chip "+cls;
+      while(td.firstChild)s.appendChild(td.firstChild);
+      td.appendChild(s);
+    });
+    document.querySelectorAll("#list article.card").forEach(function(card){
+      if(card.querySelector(":scope > .ds-collapse"))return;
+      var parts=card.querySelectorAll(":scope > .last,:scope > .talk,:scope > details");
+      if(!parts.length)return;
+      var d=document.createElement("details");d.className="ds-collapse";
+      d.innerHTML="<summary>詳情 · 上次決定／議息日程</summary>";
+      card.appendChild(d);
+      parts.forEach(function(p){d.appendChild(p);});
+    });
+  }
+  enhance();
+  var t=null;
+  new MutationObserver(function(){clearTimeout(t);t=setTimeout(enhance,60);})
+    .observe(document.body,{childList:true,subtree:true});
+})();
+
+</script>
+
+
+<!-- gear-v1: unified ⚙ + fixed header (test only) -->
+<style id="gear-style">
+.ds-header,.rd-header{position:fixed!important;top:0;left:0;right:0;z-index:80!important;margin:0!important}
+div[style*="position:sticky"]{position:fixed!important;top:0;left:0;right:0;z-index:80!important;margin:0!important}
+.ds-spacer{flex:none}
+body.locked .ds-spacer,body.modal-open .ds-spacer,body.form-open .ds-spacer{display:none!important}
+.ds-gear-hidden{display:none!important}
+.ds-gear{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%!important;border:1px solid var(--border,var(--line,#888))!important;background:transparent!important;color:var(--text,var(--ink,#eee))!important;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0!important;min-height:40px!important}
+.ds-gear:active{background:var(--surface2,rgba(128,128,128,.15))!important}
+.ds-help{flex:none;width:40px;height:40px;border-radius:50%!important;border:1px solid var(--border,var(--line,#888))!important;background:transparent!important;color:var(--text,var(--ink,#eee))!important;font-size:17px;font-weight:700;cursor:pointer;padding:0!important;min-height:40px!important}
+.ds-header,.rd-header{background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}
+.databar{border:0!important;background:transparent!important;box-shadow:none!important;padding:4px 2px!important}
+.databar .dprog{display:none!important}
+.control-lab{color:var(--ink,var(--text))!important}
+.ds-gear-menu{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));right:12px;z-index:95;min-width:230px;max-width:min(320px,calc(100vw - 24px));background:var(--surface,var(--card,#1a2436));color:var(--text,var(--ink,#eee));border:1px solid var(--border,var(--line,#444));border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);padding:6px;display:none}
+.ds-gear-menu.open{display:block}
+.ds-gear-menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;background:transparent;border:0;color:inherit;font:inherit;font-size:15px;font-weight:600;text-align:left;padding:13px 12px;border-radius:10px;cursor:pointer;min-height:48px}
+.ds-gear-menu button:active,.ds-gear-menu button:hover{background:var(--surface2,rgba(128,128,128,.14))}
+.ds-gear-menu .chev{color:var(--dim,var(--muted,#999));font-weight:700}
+.ds-gear-menu .sep{height:1px;background:var(--border,var(--line,#444));margin:4px 8px}
+@media print{.ds-gear,.ds-help,.ds-gear-menu,.ds-spacer{display:none!important}}
+/* screener first-screen compact */
+.ds-help-panel{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:94;max-height:calc(100dvh - 84px);overflow:auto;background:var(--surface,var(--card,#1a2436));color:var(--text,var(--ink,#eee));border:1px solid var(--border,var(--line,#444));border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);padding:14px 16px;display:none;font-size:14px;line-height:1.65}
+.ds-help-panel.open{display:block}
+.ds-help-panel .snapshot{margin:0 0 10px}
+.index .name,.index .dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.index .val,.index .chg{white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<script id="gear-script">
+(function(){
+try{
+ var page=(location.pathname.split("/").pop()||"index.html");
+ var header=document.querySelector(".ds-header,.rd-header")||document.querySelector('div[style*="position:sticky"]');
+ if(page==="index.html"&&!header){
+   header=document.createElement("header");header.className="ds-header";
+   header.innerHTML='<div class="ds-header-in" style="max-width:920px;margin:0 auto;min-height:53px;display:flex;align-items:center;gap:10px;padding:6px 16px"><div class="ds-title" style="flex:1;font-size:16px;font-weight:800">Inv<span style="color:var(--gold-ink)">tools</span></div></div>';
+   document.body.insertBefore(header,document.body.firstChild);
+   var tb=document.querySelector(".topbar");if(tb)tb.style.display="none";
+   var brand=document.querySelector(".rd-brand");if(brand)brand.style.display="none";
+   var log=document.getElementById("logBtn");
+   if(log){log.style.position="static";log.style.order="-1";header.querySelector(".ds-header-in").insertBefore(log,header.querySelector(".ds-title"));}
+ }
+ if(!header)return;
+ var hin=header.querySelector(".ds-header-in")||header;
+ /* spacer so fixed header does not cover content (index already has body padding) */
+ if(page!=="index.html"){
+   var sp=document.createElement("div");sp.className="ds-spacer";sp.setAttribute("aria-hidden","true");
+   header.parentNode.insertBefore(sp,header.nextSibling);
+   var syncSp=function(){sp.style.height=header.offsetHeight+"px";};
+   syncSp();window.addEventListener("resize",syncSp);setTimeout(syncSp,300);
+ }
+ /* hide scattered theme/security header buttons, keep nodes+handlers */
+ var themeBtn=document.getElementById("themeBtn")||document.querySelector(".themeBtn");
+ var secBtn=document.getElementById("secBtn");
+ var recTheme=header.querySelector('[data-action="theme-open"]');
+ var recSec=header.querySelector('[data-action="goto-security"]');
+ [themeBtn,secBtn,recTheme,recSec].forEach(function(b){if(b)b.classList.add("ds-gear-hidden");});
+ /* screener: help ? + compact first screen */
+ var helpPanel=null;
+ if(page==="screener.html"){
+   var help=document.createElement("button");help.type="button";help.className="ds-help";
+   help.textContent="?";help.setAttribute("aria-label","使用說明");help.setAttribute("aria-expanded","false");
+   hin.appendChild(help);
+   helpPanel=document.createElement("div");helpPanel.className="ds-help-panel";helpPanel.setAttribute("role","dialog");helpPanel.setAttribute("aria-label","使用說明");
+   document.body.appendChild(helpPanel);
+   var snap=document.querySelector("#mainView .snapshot");
+   var settings=document.querySelector(".ds-settings");
+   if(snap)helpPanel.appendChild(snap);
+   if(settings)helpPanel.appendChild(settings);
+   var sub=document.querySelector('#suggestPanel .sub');if(sub)helpPanel.appendChild(sub);
+   var rb=document.getElementById('refreshDataBtn');if(rb)rb.textContent='↻ 更新';
+   help.onclick=function(e){e.stopPropagation();var o=helpPanel.classList.toggle("open");help.setAttribute("aria-expanded",o);};
+   /* indices right after tabs, before status/CTA: first screen */
+   var indices=document.getElementById("indices");
+   var bar=document.querySelector(".shortcutbar");
+   if(indices&&bar&&bar.parentNode)bar.parentNode.insertBefore(indices,bar.nextSibling);
+   /* shorten index titles + dates, tabular */
+   var NAMES={"HSI":"恒指 HSI","HSTECH":"科指 HSTECH","SPX":"標普 SPX","IXIC":"納指 IXIC","^HSI":"恒指 HSI","^HSTECH":"科指 HSTECH","^GSPC":"標普 SPX","^IXIC":"納指 IXIC"};
+   function shortIdx(){
+     document.querySelectorAll("#indices .index").forEach(function(card){
+       var code=card.getAttribute("data-code")||"";
+       var nm=card.querySelector(".name");
+       if(nm){var key=Object.keys(NAMES).filter(function(k){return code.indexOf(k)>-1||nm.textContent.indexOf(k)>-1;})[0];
+         if(key)nm.textContent=NAMES[key];}
+       var dt=card.querySelector(".dt");
+       if(dt){var m=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(dt.textContent);
+         if(m)dt.textContent=(+m[2])+"/"+(+m[3])+" 收市";}
+     });
+   }
+   if(indices)new MutationObserver(shortIdx).observe(indices,{childList:true});
+   shortIdx();
+   /* status line: keep one line */
+   var ds=document.getElementById("dataStatus");
+   if(ds){ds.style.whiteSpace="nowrap";ds.style.overflow="hidden";ds.style.textOverflow="ellipsis";}
+ }
+ /* gear button top-right */
+ var gear=document.createElement("button");gear.type="button";gear.className="ds-gear";
+ gear.textContent="⚙";gear.setAttribute("aria-label","設定");gear.setAttribute("aria-haspopup","menu");gear.setAttribute("aria-expanded","false");
+ hin.appendChild(gear);
+ var menu=document.createElement("div");menu.className="ds-gear-menu";menu.setAttribute("role","menu");menu.setAttribute("aria-label","設定");
+ document.body.appendChild(menu);
+ function item(label,fn,id){
+   var b=document.createElement("button");b.type="button";b.setAttribute("role","menuitem");
+   if(id)b.id=id;
+   b.innerHTML="<span></span><span class='chev'>›</span>";b.firstChild.textContent=label;
+   b.onclick=function(){close();fn&&fn();};menu.appendChild(b);return b;
+ }
+ function sep(){var d=document.createElement("div");d.className="sep";menu.appendChild(d);}
+ var THEMES=[["system","跟隨系統"],["navy","深藍金"],["grey","深灰"],["black","純黑"],["light","淺色"],["eva","初號機（期間限定）"],["holiday","節日限定（自動）"]];
+ item("主題配色",function(){
+   if(themeBtn){themeBtn.click();return;}
+   if(recTheme){recTheme.click();return;}
+   /* report page fallback: list themes in menu */
+   menu.innerHTML="";var cur="system";try{cur=localStorage.getItem("eli-fenxiang-theme-v1")||"system";}catch(e){}
+   THEMES.forEach(function(t){item(t[1]+(t[0]===cur?" ✓":""),function(){
+     try{localStorage.setItem("eli-fenxiang-theme-v1",t[0]);}catch(e){}location.reload();});});
+   open();
+ });
+ var secItem=null,lockItem=null;
+ if(page==="record.html"||page==="fx-record.html"){
+   sep();
+   secItem=item("安全設定",function(){
+     if(recSec){recSec.click();return;}
+     if(secBtn){secBtn.click();return;}
+     var s=document.getElementById("security");if(s)s.scrollIntoView({behavior:"smooth"});
+   });
+   lockItem=item("立即鎖定",function(){
+     var b=document.querySelector('[data-action="lock-now"]')||document.getElementById("lockNowBtn");
+     if(b)b.click();
+   });
+ }
+ var colorItem=null;
+ if(page==="screener.html"){
+   sep();
+   colorItem=item("升跌顏色",function(){var c=document.getElementById("colorToggle");if(c)c.click();});
+ }
+ function refreshMenu(){
+   var locked=document.body.classList.contains("locked")||
+     (document.getElementById("appView")&&document.getElementById("appView").classList.contains("hidden"));
+   if(secItem)secItem.style.display=locked?"none":"";
+   if(lockItem)lockItem.style.display=locked?"none":"";
+   if(colorItem){var c=document.getElementById("colorToggle");
+     if(c)colorItem.firstChild.textContent=c.textContent.trim();}
+ }
+ function open(){refreshMenu();menu.classList.add("open");gear.setAttribute("aria-expanded","true");}
+ function close(){menu.classList.remove("open");gear.setAttribute("aria-expanded","false");}
+ gear.onclick=function(e){e.stopPropagation();menu.classList.contains("open")?close():open();};
+ document.addEventListener("click",function(e){
+   if(!menu.contains(e.target)&&e.target!==gear)close();
+   if(helpPanel&&!helpPanel.contains(e.target)&&!e.target.classList.contains("ds-help"))helpPanel.classList.remove("open");
+ });
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();if(helpPanel)helpPanel.classList.remove("open");}});
+}catch(e){console.error("gear",e);}
+})();
+</script>
+
+<!-- /gear-v1 -->
+
+<!-- concise-v1: long explanations folded, app-like (test only) -->
+<style id="concise-style">
+.ds-fold{margin:8px 0;border-top:1px solid var(--border,var(--line,rgba(128,128,128,.25)))}
+.ds-fold>summary{cursor:pointer;list-style:none;padding:10px 2px;font-size:13px;font-weight:600;color:var(--dim,var(--muted,#8a94a6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-fold>summary::-webkit-details-marker{display:none}
+.ds-fold[open]>summary{color:var(--text,var(--ink,inherit))}
+.ds-fold>p,.ds-fold>div,.ds-fold>footer{margin-top:2px}
+#security .ds-fold{margin-top:14px}
+</style>
+<script id="concise-script">
+(function(){try{
+ var EXCL_ID={bioStatus:1,rateSrc:1,snapLine:1,storageWarn:1,lockText:1,fxPopNote:1,fxHomePopNote:1};
+ var sel='p.note,p.sub,p.secNote,p.pctNote,p.small.dim,p.snapshot,p.save-note,p.disclaimer,p.src,p.ecbNote,p.foot,div.redNotice,footer,.page-foot p,p[style*="12.5px"]';
+ document.querySelectorAll(sel).forEach(function(el){
+  if(el.id&&EXCL_ID[el.id])return;
+  if(el.closest('details,.ds-fold,.ds-help-panel,.ds-gear-menu,[role="dialog"],.modal,.modal-wrap,.pop,.popwrap,.sheet,#themeSheet,#themePicker,#lockView,#lockScreen,#security,#bioPanel,.banner,.tile'))return;
+  if(el.querySelector('button,input,select,textarea'))return;
+  var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+  if(txt.length<((el.classList.contains('src')||el.classList.contains('ecbNote')||el.classList.contains('foot'))?40:70))return;
+  if(/^(配對相關性|參考結構)/.test(txt))return;
+  var label;
+  if(txt.indexOf('免責聲明')>=0)label='免責聲明 · 只供內部參考，請勿轉發客戶 ▾';
+  else if(txt.indexOf('數據說明')===0)label='數據說明 · ECB 參考匯率，非即時報價 ▾';
+  else if(/名單日期[:：]?\s*(\d{4}-\d{2}-\d{2})/.test(txt))label='說明 · Eligible List 名單日期 '+txt.match(/名單日期[:：]?\s*(\d{4}-\d{2}-\d{2})/)[1]+' ▾';
+  else if(txt.indexOf('歷史波幅')>=0)label='說明 · 波幅為歷史波幅（IV 代理），非真實 IV ▾';
+  else{
+    var first=txt.split('。')[0];
+    if(first.length>36)first=first.slice(0,36)+'…';
+    label='說明 · '+first+' ▾';
+  }
+  var d=document.createElement('details');d.className='ds-fold';
+  var sm=document.createElement('summary');sm.textContent=label;d.appendChild(sm);
+  el.parentNode.insertBefore(d,el);d.appendChild(el);
+ });
+}catch(e){console.error('concise',e);}})();
+</script>
+<!-- /concise-v1 -->
+
+<!-- rt-v1: rates Antigravity clarity (test only) -->
+<style id="rt-style">
+.rt-tabs{position:fixed;left:0;right:0;top:calc(53px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:26px;max-width:760px;margin:0 auto;padding:0 16px;background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.rt-tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 2px 10px;font:inherit;font-size:15px;font-weight:600;color:var(--dim);cursor:pointer;white-space:nowrap}
+.rt-tabs button.on{color:var(--gold-ink);border-bottom-color:var(--gold);font-weight:800}
+
+#snapLine{margin-top:4px!important}
+#snapLine.ds-stale{background:color-mix(in srgb,var(--gold) 16%,var(--surface))!important;color:var(--text)!important;border:1px solid var(--gold)!important;border-radius:14px;padding:12px 14px!important;font-size:14px!important;font-weight:700;line-height:1.55}
+#snapLine.ds-stale #snapWarn{display:block!important;margin-top:2px;color:var(--gold-ink)!important;font-size:13px!important}
+.howto{margin-top:10px}.howto>summary{font-size:13px;color:var(--dim)}
+#list .card{border-radius:16px!important;padding:16px!important;margin-top:12px;background:var(--surface)}
+#list .name{font-size:16px;display:flex;gap:8px;align-items:baseline}
+#list .name b{color:var(--text);font-size:16px}
+#list .name span{color:var(--dim);font-size:13px;font-weight:600}
+#list .rate{font-size:23px;color:var(--gold-ink);white-space:nowrap}
+#list .when{margin-top:10px;border:0!important;background:transparent!important;padding:0!important;display:block}
+.rt-line{color:var(--dim);font-size:12.5px;letter-spacing:-.2px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-line b{color:var(--text);font-weight:700}
+.rt-exp{font-weight:800}.rt-exp.up{color:var(--up)}.rt-exp.dn{color:var(--down)}.rt-exp.flat{color:var(--dim)}
+.rt-talk{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
+.rt-talk>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;color:var(--dim)}
+.rt-talk>summary::-webkit-details-marker{display:none}
+.rt-talk>summary::after{content:"▾";color:var(--dim)}
+.rt-talk[open]>summary::after{content:"▴"}
+.rt-talk p{margin-top:8px;color:var(--dim);font-size:13.5px;line-height:1.65}
+.ds-collapse{margin-top:10px}
+@media print{.rt-tabs{display:none!important}}
+</style>
+<script id="rt-script">
+(function(){try{
+ var MAIN={FED:1,ECB:1,BOE:1,BOJ:1,HKMA:1},ASIA={BOJ:1,PBOC:1,HKMA:1};
+ var wrap=document.querySelector(".wrap");
+ var snap=document.getElementById("snapLine");
+ if(wrap&&snap)wrap.insertBefore(snap,wrap.firstChild);
+ var intro=wrap?wrap.querySelector("p.note:not(#snapLine)"):null; if(intro)intro.style.display="none";
+ /* single-row overview tabs */
+ var nav=document.createElement("nav");nav.className="rt-tabs";nav.setAttribute("aria-label","央行篩選");
+ [["all","全部"],["main","主要"],["asia","亞洲"]].forEach(function(d,i){
+   var b=document.createElement("button");b.type="button";b.textContent=d[1];b.dataset.f=d[0];
+   if(i===0)b.className="on";
+   b.onclick=function(){nav.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b)});applyFilter(d[0]);};
+   nav.appendChild(b);
+ });
+ if(wrap){wrap.parentNode.insertBefore(nav,wrap);var sp=document.createElement("div");sp.style.height="45px";wrap.parentNode.insertBefore(sp,wrap);}
+ function bankOf(card){var c=card.querySelector(".name b");var code=c?c.textContent.trim():"";
+   return (window.BANKS||[]).filter(function(x){return x.code===code})[0];}
+ function applyFilter(f){
+   document.querySelectorAll("#list article.card").forEach(function(card){
+     var b=bankOf(card),id=b?b.id:"";
+     card.style.display=(f==="all"||(f==="main"&&MAIN[id])||(f==="asia"&&ASIA[id]))?"":"none";});
+   document.querySelectorAll("table.scan tbody tr").forEach(function(tr){
+     var t=tr.textContent,id=/人民幣/.test(t)?"PBOC":/日圓/.test(t)?"BOJ":/港元/.test(t)?"HKMA":/美元/.test(t)?"FED":/歐元/.test(t)?"ECB":/英鎊/.test(t)?"BOE":"";
+     tr.style.display=(f==="all"||(f==="main"&&MAIN[id])||(f==="asia"&&ASIA[id]))?"":"none";});
+ }
+ function expected(b){
+   if(!b)return null;
+   if(b.follow){
+     var fed=(window.BANKS||[]).filter(function(x){return x.id==="FED"})[0];
+     var fe=fed?expected(fed):null;
+     return {text:"跟隨美元"+(fe?" · "+fe.text:""),cls:fe?fe.cls:"flat"};
+   }
+   if(b.lpr)return {text:"預期維持",cls:"flat"};
+   if(!b.fwd)return null;
+   if(b.fwd.next!=null&&b.fwd.base!=null){
+     var diff=b.fwd.next-b.fwd.base, prob=Math.min(100,Math.round(Math.abs(diff)/0.25*100));
+     if(prob<5)return {text:"預期維持",cls:"flat"};
+     var dir=diff>0?"加息":"減息", cls=diff>0?"up":"dn";
+     if(prob>=50){
+       var mag=(Math.max(1,Math.round(Math.abs(diff)/0.25))*0.25).toFixed(2);
+       return {text:"預期"+dir+mag+"%",cls:cls};
+     }
+     return {text:"預期維持（"+dir+prob+"%）",cls:"flat"};
+   }
+   var map={"偏加":{text:"預期加息",cls:"up"},"偏減":{text:"預期減息",cls:"dn"},"維持":{text:"預期維持",cls:"flat"}};
+   return map[b.fwd.nextDir]||null;
+ }
+ function enhance(){
+   document.querySelectorAll("#list article.card").forEach(function(card){
+     var b=bankOf(card);
+     var nm=card.querySelector(".name");
+     if(nm&&b&&!nm.dataset.rt){nm.dataset.rt="1";nm.innerHTML="<b></b><span></span>";
+       nm.querySelector("b").textContent=b.code;nm.querySelector("span").textContent=b.name;}
+     var when=card.querySelector(".when");
+     if(when&&b&&!when.dataset.rt){when.dataset.rt="1";
+       var cnt=card.querySelector(".count"),days="";
+       if(cnt&&cnt.dataset.at){var d=Math.ceil((new Date(cnt.dataset.at)-new Date())/86400000);
+         days=d>0?d+" 日後":(d===0?"今日":"");}
+       var dateEl=when.querySelector(".d"),date=dateEl?dateEl.textContent.trim():"";
+       var exp=expected(b);
+       when.innerHTML='<div class="rt-line">'+(b.lpr?"下次報價":"下次議息")+'：<b></b>'+(days?" · "+days:"")+(exp?' · <span class="rt-exp '+exp.cls+'"></span>':"")+"</div>";
+       when.querySelector("b").textContent=date;
+       if(exp)when.querySelector(".rt-exp").textContent=exp.text;
+     }
+     if(b&&b.noMeet&&!card.querySelector(".rt-line")){
+       var fe2=expected(b),div=document.createElement("div");div.className="when";div.dataset.rt="1";
+       div.innerHTML='<div class="rt-line">無獨立議息 · <span class="rt-exp '+(fe2?fe2.cls:"flat")+'"></span></div>';
+       if(fe2)div.querySelector(".rt-exp").textContent=fe2.text;
+       var top=card.querySelector(".top");if(top)top.after(div);
+     }
+     var talk=card.querySelector(".talk");
+     if(talk&&!card.querySelector(".rt-talk")){
+       var det=document.createElement("details");det.className="rt-talk";
+       det.innerHTML="<summary>RM 溝通參考</summary><p></p>";
+       det.querySelector("p").textContent=talk.textContent.replace(/^溝通參考：/,"").trim();
+       talk.remove();
+       var coll=card.querySelector(".ds-collapse");
+       if(coll)card.insertBefore(det,coll);else card.appendChild(det);
+     }
+   });
+   var cur=nav.querySelector("button.on");
+   if(cur&&cur.dataset.f!=="all")applyFilter(cur.dataset.f);
+ }
+ enhance();
+ var t=null;
+ new MutationObserver(function(){clearTimeout(t);t=setTimeout(enhance,80);})
+   .observe(document.getElementById("list"),{childList:true,subtree:true});
+}catch(e){console.error("rt",e);}})();
+</script>
+<!-- /rt-v1 -->
+
+<!-- scrollfix-v1: tabs/chips fixed below header, not eaten on scroll (test only) -->
+<style id="scrollfix-style">
+.ds-sf-bar{position:fixed!important;z-index:70!important;margin:0!important;
+ background:color-mix(in srgb,var(--bg,#0b1522) 97%,transparent)!important;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ border-bottom:1px solid var(--border,var(--line,rgba(128,128,128,.3)))!important;
+ box-sizing:border-box}
+.ds-sf-spacer{flex:none}
+@media print{.ds-sf-bar{display:none!important}}
+</style>
+<script id="scrollfix-script">
+(function(){try{
+ var SEL=[".shortcutbar","nav#tabs",".mr-tabs",".rt-tabs","#lifeChips","#tabs.tabs"];
+ var bars=[];
+ SEL.forEach(function(s){document.querySelectorAll(s).forEach(function(el){
+   if(bars.indexOf(el)<0)bars.push(el);});});
+ if(!bars.length)return;
+ bars.forEach(function(el){
+   var already=getComputedStyle(el).position==="fixed";
+   el.classList.add("ds-sf-bar");
+   if(!already){
+     var sp=document.createElement("div");sp.className="ds-sf-spacer";sp.setAttribute("aria-hidden","true");
+     el.parentNode.insertBefore(sp,el);el._sfSpacer=sp;
+   }
+ });
+ function headerH(){
+   var h=document.querySelector(".ds-header,.rd-header");
+   return h?Math.ceil(h.getBoundingClientRect().height):53;
+ }
+ function hidden(el){
+   if(document.body.classList.contains("locked"))return true;
+   var n=el;
+   while(n&&n!==document.body){
+     if(n.classList&&(n.classList.contains("hidden")))return true;
+     if(getComputedStyle(n).display==="none"&&!n.classList.contains("ds-sf-bar"))return true;
+     n=n.parentElement;
+   }
+   return false;
+ }
+ function sync(){
+   var hh=headerH();
+   bars.forEach(function(el){
+     var hide=hidden(el)||!el.children.length;
+     el.style.visibility=hide?"hidden":"visible";
+     el.style.top=hh+"px";
+     if(el._sfSpacer){
+       var r=el._sfSpacer.getBoundingClientRect();
+       el.style.left=r.left+"px";
+       el.style.width=r.width+"px";
+       el.style.right="auto";
+       if(!hide)el._sfSpacer.style.height=el.offsetHeight+"px";
+     }
+   });
+   document.documentElement.style.setProperty("--ds-sf-top",(hh+(bars[0]?bars[0].offsetHeight:0))+"px");
+ }
+ sync();window.addEventListener("resize",sync);
+ setTimeout(sync,300);setTimeout(sync,1200);
+ setInterval(sync,350);
+}catch(e){console.error("scrollfix",e);}})();
+</script>
+<!-- /scrollfix-v1 -->
+<style>.chart,details.ds-section:has(.chart){display:none!important}</style></body>
 </html>

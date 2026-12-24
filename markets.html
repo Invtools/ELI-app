@@ -137,6 +137,51 @@ button.chip.on{background:var(--gold);color:var(--on-gold);border-color:var(--go
 .rcard i{font-style:normal;color:var(--gold-ink);font-weight:800;white-space:nowrap}
 .empty{margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;color:var(--dim);line-height:1.7}
 </style>
+<style id="ui-redesign">
+/* ===== UI redesign test override (DESIGN-SYSTEM.md) — restyle only ===== */
+:root{--ds-border:var(--border,var(--line));--ds-text:var(--text,var(--ink));--ds-dim:var(--dim,var(--muted));--ds-surface:var(--surface,var(--card));--ds-header-h:53px}
+*{font-variant-numeric:tabular-nums}
+html,body{overflow-x:hidden}
+body{font-size:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important}
+.homePill,.home-pill{display:none!important}
+.ds-header{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ds-border);padding-top:env(safe-area-inset-top,0px)}
+.ds-header-in{max-width:1080px;margin:0 auto;min-height:var(--ds-header-h);display:flex;align-items:center;gap:10px;padding:6px 16px}
+.ds-back{flex:none;color:var(--ds-text);text-decoration:none;font-weight:700;font-size:14px;padding:8px 4px 8px 0;white-space:nowrap}
+.ds-title{flex:1;min-width:0;font-size:16px;font-weight:700;color:var(--ds-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-header #themeBtn,.ds-header .themeBtn,.ds-header .ghost{position:static!important;flex:none;background:transparent!important;border:1px solid var(--ds-border)!important;color:var(--ds-dim)!important;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px;cursor:pointer}
+h1{font-size:22px!important;font-weight:700}
+h2{font-size:15px!important;font-weight:700}
+.ds-hide-h1{display:none!important}
+.card,.panel,.chart,.market,.sheet,.view,.pair,.crossRow,.tile,.cand,.index{border:1px solid var(--ds-border)!important;border-radius:14px!important;box-shadow:none!important}
+section{margin-top:20px}
+.primary,.terms-cta,.reportBtn{background:var(--gold)!important;color:var(--on-gold)!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+.ghost,.refresh,.chip,button.chip,.chips button{background:transparent;border:1px solid var(--ds-border);color:var(--ds-dim);border-radius:999px;box-shadow:none}
+.chip.on,button.chip.on,.chips button.on{background:transparent!important;color:var(--gold)!important;border-color:var(--gold)!important;font-weight:700}
+@media print{.ds-header{display:none!important}}
+
+body{padding-top:0!important;padding-left:0;padding-right:0}
+.wrap{padding:14px 16px 8px}
+h1 span{color:var(--dim)}
+.reportBtn{font-size:16px!important;padding:14px 16px!important;margin-top:14px}
+a[href="rates.html"]{border:1px solid var(--border)!important;color:var(--dim)!important}
+.bar{top:calc(var(--ds-header-h) + env(safe-area-inset-top,0px))!important;z-index:55;border-bottom:1px solid var(--border)}
+.filterRow,.assets,.markets{border-bottom:1px solid var(--border);gap:2px!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.filterRow button.chip,.assets button.chip,.markets button.chip{border:0!important;background:transparent!important;border-radius:0!important;color:var(--dim);padding:11px 10px;min-height:44px;white-space:nowrap;box-shadow:inset 0 -2px 0 transparent}
+.filterRow button.chip.on,.assets button.chip.on,.markets button.chip.on{color:var(--text)!important;box-shadow:inset 0 -2px 0 var(--gold)}
+.more{border:0!important;background:transparent!important;padding:0!important;border-radius:0!important;margin-top:20px}
+.sec{border-radius:14px;background:transparent}
+.tile{background:transparent}
+.stale{border-radius:14px;border-width:2px;padding:14px;font-size:15px}
+.sheet h3{background:transparent;border-bottom:1px solid var(--border)}
+.talk{background:transparent}
+.brief .reload{border-color:var(--border);color:var(--dim);border-radius:999px}
+.news a{border-radius:14px}
+.ds-header-in{max-width:920px}
+.hl{color:var(--text)!important}
+.talk b{color:var(--text)}
+.pill{white-space:nowrap;flex:none}
+.tile .tname{gap:4px}
+</style>
 </head>
 <body><button id="themeBtn" type="button">主題配色</button>
 <div id="themeSheet"><div class="panel"><h2>主題配色</h2><div id="themeOpts"></div></div></div>
@@ -539,5 +584,354 @@ document.getElementById("themeOpts").onclick=function(e){var b=e.target.closest(
   if(document.readyState!=="loading")sync();else document.addEventListener("DOMContentLoaded",sync);
 })();
 </script>
+
+<script id="ui-redesign-js">
+(function(){
+  var title="環球市場分析";
+  document.querySelectorAll(".homePill,.home-pill").forEach(function(a){a.style.display="none";});
+  document.querySelectorAll('a[href="index.html"]').forEach(function(a){
+    if(a.textContent.trim()==="‹ 首頁"&&getComputedStyle(a).position==="fixed")a.style.display="none";
+  });
+  var h=document.createElement("header");h.className="ds-header";
+  h.innerHTML='<div class="ds-header-in"><a class="ds-back" href="index.html">‹ 首頁</a><div class="ds-title"></div></div>';
+  h.querySelector(".ds-title").textContent=title;
+  document.body.insertBefore(h,document.body.firstChild);
+  var tb=document.getElementById("themeBtn");
+  if(tb)h.querySelector(".ds-header-in").appendChild(tb);
+  var h1=document.querySelector(".wrap h1");
+  if(h1)h1.classList.add("ds-hide-h1");
+})();
+
+</script>
+
+
+<!-- gear-v1: unified ⚙ + fixed header (test only) -->
+<style id="gear-style">
+.ds-header,.rd-header{position:fixed!important;top:0;left:0;right:0;z-index:80!important;margin:0!important}
+div[style*="position:sticky"]{position:fixed!important;top:0;left:0;right:0;z-index:80!important;margin:0!important}
+.ds-spacer{flex:none}
+body.locked .ds-spacer,body.modal-open .ds-spacer,body.form-open .ds-spacer{display:none!important}
+.ds-gear-hidden{display:none!important}
+.ds-gear{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%!important;border:1px solid var(--border,var(--line,#888))!important;background:transparent!important;color:var(--text,var(--ink,#eee))!important;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0!important;min-height:40px!important}
+.ds-gear:active{background:var(--surface2,rgba(128,128,128,.15))!important}
+.ds-help{flex:none;width:40px;height:40px;border-radius:50%!important;border:1px solid var(--border,var(--line,#888))!important;background:transparent!important;color:var(--text,var(--ink,#eee))!important;font-size:17px;font-weight:700;cursor:pointer;padding:0!important;min-height:40px!important}
+.ds-header,.rd-header{background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}
+.databar{border:0!important;background:transparent!important;box-shadow:none!important;padding:4px 2px!important}
+.databar .dprog{display:none!important}
+.control-lab{color:var(--ink,var(--text))!important}
+.ds-gear-menu{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));right:12px;z-index:95;min-width:230px;max-width:min(320px,calc(100vw - 24px));background:var(--surface,var(--card,#1a2436));color:var(--text,var(--ink,#eee));border:1px solid var(--border,var(--line,#444));border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);padding:6px;display:none}
+.ds-gear-menu.open{display:block}
+.ds-gear-menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;background:transparent;border:0;color:inherit;font:inherit;font-size:15px;font-weight:600;text-align:left;padding:13px 12px;border-radius:10px;cursor:pointer;min-height:48px}
+.ds-gear-menu button:active,.ds-gear-menu button:hover{background:var(--surface2,rgba(128,128,128,.14))}
+.ds-gear-menu .chev{color:var(--dim,var(--muted,#999));font-weight:700}
+.ds-gear-menu .sep{height:1px;background:var(--border,var(--line,#444));margin:4px 8px}
+@media print{.ds-gear,.ds-help,.ds-gear-menu,.ds-spacer{display:none!important}}
+/* screener first-screen compact */
+.ds-help-panel{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:94;max-height:calc(100dvh - 84px);overflow:auto;background:var(--surface,var(--card,#1a2436));color:var(--text,var(--ink,#eee));border:1px solid var(--border,var(--line,#444));border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);padding:14px 16px;display:none;font-size:14px;line-height:1.65}
+.ds-help-panel.open{display:block}
+.ds-help-panel .snapshot{margin:0 0 10px}
+.index .name,.index .dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.index .val,.index .chg{white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<script id="gear-script">
+(function(){
+try{
+ var page=(location.pathname.split("/").pop()||"index.html");
+ var header=document.querySelector(".ds-header,.rd-header")||document.querySelector('div[style*="position:sticky"]');
+ if(page==="index.html"&&!header){
+   header=document.createElement("header");header.className="ds-header";
+   header.innerHTML='<div class="ds-header-in" style="max-width:920px;margin:0 auto;min-height:53px;display:flex;align-items:center;gap:10px;padding:6px 16px"><div class="ds-title" style="flex:1;font-size:16px;font-weight:800">Inv<span style="color:var(--gold-ink)">tools</span></div></div>';
+   document.body.insertBefore(header,document.body.firstChild);
+   var tb=document.querySelector(".topbar");if(tb)tb.style.display="none";
+   var brand=document.querySelector(".rd-brand");if(brand)brand.style.display="none";
+   var log=document.getElementById("logBtn");
+   if(log){log.style.position="static";log.style.order="-1";header.querySelector(".ds-header-in").insertBefore(log,header.querySelector(".ds-title"));}
+ }
+ if(!header)return;
+ var hin=header.querySelector(".ds-header-in")||header;
+ /* spacer so fixed header does not cover content (index already has body padding) */
+ if(page!=="index.html"){
+   var sp=document.createElement("div");sp.className="ds-spacer";sp.setAttribute("aria-hidden","true");
+   header.parentNode.insertBefore(sp,header.nextSibling);
+   var syncSp=function(){sp.style.height=header.offsetHeight+"px";};
+   syncSp();window.addEventListener("resize",syncSp);setTimeout(syncSp,300);
+ }
+ /* hide scattered theme/security header buttons, keep nodes+handlers */
+ var themeBtn=document.getElementById("themeBtn")||document.querySelector(".themeBtn");
+ var secBtn=document.getElementById("secBtn");
+ var recTheme=header.querySelector('[data-action="theme-open"]');
+ var recSec=header.querySelector('[data-action="goto-security"]');
+ [themeBtn,secBtn,recTheme,recSec].forEach(function(b){if(b)b.classList.add("ds-gear-hidden");});
+ /* screener: help ? + compact first screen */
+ var helpPanel=null;
+ if(page==="screener.html"){
+   var help=document.createElement("button");help.type="button";help.className="ds-help";
+   help.textContent="?";help.setAttribute("aria-label","使用說明");help.setAttribute("aria-expanded","false");
+   hin.appendChild(help);
+   helpPanel=document.createElement("div");helpPanel.className="ds-help-panel";helpPanel.setAttribute("role","dialog");helpPanel.setAttribute("aria-label","使用說明");
+   document.body.appendChild(helpPanel);
+   var snap=document.querySelector("#mainView .snapshot");
+   var settings=document.querySelector(".ds-settings");
+   if(snap)helpPanel.appendChild(snap);
+   if(settings)helpPanel.appendChild(settings);
+   var sub=document.querySelector('#suggestPanel .sub');if(sub)helpPanel.appendChild(sub);
+   var rb=document.getElementById('refreshDataBtn');if(rb)rb.textContent='↻ 更新';
+   help.onclick=function(e){e.stopPropagation();var o=helpPanel.classList.toggle("open");help.setAttribute("aria-expanded",o);};
+   /* indices right after tabs, before status/CTA: first screen */
+   var indices=document.getElementById("indices");
+   var bar=document.querySelector(".shortcutbar");
+   if(indices&&bar&&bar.parentNode)bar.parentNode.insertBefore(indices,bar.nextSibling);
+   /* shorten index titles + dates, tabular */
+   var NAMES={"HSI":"恒指 HSI","HSTECH":"科指 HSTECH","SPX":"標普 SPX","IXIC":"納指 IXIC","^HSI":"恒指 HSI","^HSTECH":"科指 HSTECH","^GSPC":"標普 SPX","^IXIC":"納指 IXIC"};
+   function shortIdx(){
+     document.querySelectorAll("#indices .index").forEach(function(card){
+       var code=card.getAttribute("data-code")||"";
+       var nm=card.querySelector(".name");
+       if(nm){var key=Object.keys(NAMES).filter(function(k){return code.indexOf(k)>-1||nm.textContent.indexOf(k)>-1;})[0];
+         if(key)nm.textContent=NAMES[key];}
+       var dt=card.querySelector(".dt");
+       if(dt){var m=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(dt.textContent);
+         if(m)dt.textContent=(+m[2])+"/"+(+m[3])+" 收市";}
+     });
+   }
+   if(indices)new MutationObserver(shortIdx).observe(indices,{childList:true});
+   shortIdx();
+   /* status line: keep one line */
+   var ds=document.getElementById("dataStatus");
+   if(ds){ds.style.whiteSpace="nowrap";ds.style.overflow="hidden";ds.style.textOverflow="ellipsis";}
+ }
+ /* gear button top-right */
+ var gear=document.createElement("button");gear.type="button";gear.className="ds-gear";
+ gear.textContent="⚙";gear.setAttribute("aria-label","設定");gear.setAttribute("aria-haspopup","menu");gear.setAttribute("aria-expanded","false");
+ hin.appendChild(gear);
+ var menu=document.createElement("div");menu.className="ds-gear-menu";menu.setAttribute("role","menu");menu.setAttribute("aria-label","設定");
+ document.body.appendChild(menu);
+ function item(label,fn,id){
+   var b=document.createElement("button");b.type="button";b.setAttribute("role","menuitem");
+   if(id)b.id=id;
+   b.innerHTML="<span></span><span class='chev'>›</span>";b.firstChild.textContent=label;
+   b.onclick=function(){close();fn&&fn();};menu.appendChild(b);return b;
+ }
+ function sep(){var d=document.createElement("div");d.className="sep";menu.appendChild(d);}
+ var THEMES=[["system","跟隨系統"],["navy","深藍金"],["grey","深灰"],["black","純黑"],["light","淺色"],["eva","初號機（期間限定）"],["holiday","節日限定（自動）"]];
+ item("主題配色",function(){
+   if(themeBtn){themeBtn.click();return;}
+   if(recTheme){recTheme.click();return;}
+   /* report page fallback: list themes in menu */
+   menu.innerHTML="";var cur="system";try{cur=localStorage.getItem("eli-fenxiang-theme-v1")||"system";}catch(e){}
+   THEMES.forEach(function(t){item(t[1]+(t[0]===cur?" ✓":""),function(){
+     try{localStorage.setItem("eli-fenxiang-theme-v1",t[0]);}catch(e){}location.reload();});});
+   open();
+ });
+ var secItem=null,lockItem=null;
+ if(page==="record.html"||page==="fx-record.html"){
+   sep();
+   secItem=item("安全設定",function(){
+     if(recSec){recSec.click();return;}
+     if(secBtn){secBtn.click();return;}
+     var s=document.getElementById("security");if(s)s.scrollIntoView({behavior:"smooth"});
+   });
+   lockItem=item("立即鎖定",function(){
+     var b=document.querySelector('[data-action="lock-now"]')||document.getElementById("lockNowBtn");
+     if(b)b.click();
+   });
+ }
+ var colorItem=null;
+ if(page==="screener.html"){
+   sep();
+   colorItem=item("升跌顏色",function(){var c=document.getElementById("colorToggle");if(c)c.click();});
+ }
+ function refreshMenu(){
+   var locked=document.body.classList.contains("locked")||
+     (document.getElementById("appView")&&document.getElementById("appView").classList.contains("hidden"));
+   if(secItem)secItem.style.display=locked?"none":"";
+   if(lockItem)lockItem.style.display=locked?"none":"";
+   if(colorItem){var c=document.getElementById("colorToggle");
+     if(c)colorItem.firstChild.textContent=c.textContent.trim();}
+ }
+ function open(){refreshMenu();menu.classList.add("open");gear.setAttribute("aria-expanded","true");}
+ function close(){menu.classList.remove("open");gear.setAttribute("aria-expanded","false");}
+ gear.onclick=function(e){e.stopPropagation();menu.classList.contains("open")?close():open();};
+ document.addEventListener("click",function(e){
+   if(!menu.contains(e.target)&&e.target!==gear)close();
+   if(helpPanel&&!helpPanel.contains(e.target)&&!e.target.classList.contains("ds-help"))helpPanel.classList.remove("open");
+ });
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();if(helpPanel)helpPanel.classList.remove("open");}});
+}catch(e){console.error("gear",e);}
+})();
+</script>
+
+<!-- /gear-v1 -->
+
+<!-- concise-v1: long explanations folded, app-like (test only) -->
+<style id="concise-style">
+.ds-fold{margin:8px 0;border-top:1px solid var(--border,var(--line,rgba(128,128,128,.25)))}
+.ds-fold>summary{cursor:pointer;list-style:none;padding:10px 2px;font-size:13px;font-weight:600;color:var(--dim,var(--muted,#8a94a6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds-fold>summary::-webkit-details-marker{display:none}
+.ds-fold[open]>summary{color:var(--text,var(--ink,inherit))}
+.ds-fold>p,.ds-fold>div,.ds-fold>footer{margin-top:2px}
+#security .ds-fold{margin-top:14px}
+</style>
+<script id="concise-script">
+(function(){try{
+ var EXCL_ID={bioStatus:1,rateSrc:1,snapLine:1,storageWarn:1,lockText:1,fxPopNote:1,fxHomePopNote:1};
+ var sel='p.note,p.sub,p.secNote,p.pctNote,p.small.dim,p.snapshot,p.save-note,p.disclaimer,p.src,p.ecbNote,p.foot,div.redNotice,footer,.page-foot p,p[style*="12.5px"]';
+ document.querySelectorAll(sel).forEach(function(el){
+  if(el.id&&EXCL_ID[el.id])return;
+  if(el.closest('details,.ds-fold,.ds-help-panel,.ds-gear-menu,[role="dialog"],.modal,.modal-wrap,.pop,.popwrap,.sheet,#themeSheet,#themePicker,#lockView,#lockScreen,#security,#bioPanel,.banner,.tile'))return;
+  if(el.querySelector('button,input,select,textarea'))return;
+  var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+  if(txt.length<((el.classList.contains('src')||el.classList.contains('ecbNote')||el.classList.contains('foot'))?40:70))return;
+  if(/^(配對相關性|參考結構)/.test(txt))return;
+  var label;
+  if(txt.indexOf('免責聲明')>=0)label='免責聲明 · 只供內部參考，請勿轉發客戶 ▾';
+  else if(txt.indexOf('數據說明')===0)label='數據說明 · ECB 參考匯率，非即時報價 ▾';
+  else if(/名單日期[:：]?\s*(\d{4}-\d{2}-\d{2})/.test(txt))label='說明 · Eligible List 名單日期 '+txt.match(/名單日期[:：]?\s*(\d{4}-\d{2}-\d{2})/)[1]+' ▾';
+  else if(txt.indexOf('歷史波幅')>=0)label='說明 · 波幅為歷史波幅（IV 代理），非真實 IV ▾';
+  else{
+    var first=txt.split('。')[0];
+    if(first.length>36)first=first.slice(0,36)+'…';
+    label='說明 · '+first+' ▾';
+  }
+  var d=document.createElement('details');d.className='ds-fold';
+  var sm=document.createElement('summary');sm.textContent=label;d.appendChild(sm);
+  el.parentNode.insertBefore(d,el);d.appendChild(el);
+ });
+}catch(e){console.error('concise',e);}})();
+</script>
+<!-- /concise-v1 -->
+
+<!-- mr-v1: 市場與早報 unified (test only, Antigravity-inspired) -->
+<style id="mr-style">
+.mr-tabs{position:fixed;left:0;right:0;top:calc(53px + env(safe-area-inset-top,0px));z-index:70;display:flex;gap:26px;max-width:920px;margin:0 auto;padding:0 16px;background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.mr-tabs a{padding:12px 2px 10px;font-size:15px;font-weight:600;color:var(--dim);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.mr-tabs a.on{color:var(--gold-ink);border-bottom-color:var(--gold);font-weight:800}
+.mr-pdf{flex:none;margin-left:auto;background:transparent;border:0;color:var(--gold-ink);font:inherit;font-size:14px;font-weight:800;letter-spacing:.5px;cursor:pointer;text-decoration:none;padding:8px 6px;min-height:40px;display:flex;align-items:center}
+.mr-pdf+.ds-gear{margin-left:2px!important}
+.wrap>h1{display:none!important}
+.reportBtn{display:none!important}
+.wrap a.mr-rates{border:0!important;background:transparent!important}.mr-rates{display:inline-block!important;width:auto!important;margin-top:2px!important;border:0!important;padding:4px 2px!important;font-size:13px;text-align:left!important}
+.outHead{margin-top:8px!important}
+.outHead h2,.more>h2{font-size:17px!important}
+.more{margin-top:24px!important}
+.more .srcLine{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filterRow{border-bottom:0!important;gap:8px!important;margin:14px 0 6px!important;padding-bottom:2px}
+.filterRow button.chip{border:1px solid var(--border)!important;border-radius:999px!important;padding:7px 14px!important;min-height:36px!important;color:var(--dim)!important;background:transparent!important;box-shadow:none!important;font-size:13px}
+.filterRow button.chip.on{color:var(--gold-ink)!important;border-color:var(--gold)!important;background:color-mix(in srgb,var(--gold) 14%,transparent)!important;font-weight:800}
+.tiles{grid-template-columns:1fr!important;gap:10px!important}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.tile{background:var(--surface)!important;border:1px solid var(--border)!important;border-radius:16px!important;padding:14px 16px!important}
+.tile .tname{font-size:15px;align-items:center}
+.tile .tname>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .pill{font-size:11px;padding:3px 9px;background:transparent}
+.tile .tconc{margin-top:6px;font-size:13px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tile.open .tconc{-webkit-line-clamp:unset}
+.tileGroup{margin-top:20px}.tileGroup h3{font-size:14px;color:var(--dim);letter-spacing:.5px}
+.sheet{border-radius:16px!important}
+.rd-filter{margin-top:14px!important;gap:20px!important}
+.rcard{border-radius:16px!important;padding:15px 16px!important}
+.rcard b{font-size:15px!important}
+@media print{.mr-tabs,.mr-pdf{display:none!important}}
+</style>
+<script id="mr-script">
+(function(){try{
+ var page=(location.pathname.split("/").pop()||"");
+ var isM=page==="markets.html",isR=page==="reports.html";
+ if(!isM&&!isR)return;
+ var header=document.querySelector(".ds-header,.rd-header");
+ var hin=header?(header.querySelector(".ds-header-in")||header):null;
+ var title=header?header.querySelector(".ds-title,.rd-title"):null;
+ if(title)title.textContent="市場與早報";
+ document.title="市場與早報 · Invtools";
+ /* PDF / print top-right, before gear */
+ if(hin&&!hin.querySelector(".mr-pdf")){
+   var pdf;
+   if(isM){pdf=document.createElement("button");pdf.type="button";pdf.onclick=function(){window.print();};}
+   else{pdf=document.createElement("a");var first=document.querySelector(".rcard");pdf.href=first?first.getAttribute("href"):"reports.html";}
+   pdf.className="mr-pdf";pdf.textContent="PDF";
+   pdf.setAttribute("aria-label",isM?"列印／儲存 PDF":"開啟最新報告（可列印／儲存 PDF）");
+   pdf.title=pdf.getAttribute("aria-label");
+   var gear=hin.querySelector(".ds-gear");
+   if(gear)hin.insertBefore(pdf,gear);else hin.appendChild(pdf);
+ }
+ /* underline cross tabs */
+ if(!document.querySelector(".mr-tabs")){
+   var nav=document.createElement("nav");nav.className="mr-tabs";nav.setAttribute("aria-label","市場與早報");
+   nav.innerHTML='<a href="markets.html"'+(isM?' class="on" aria-current="page"':'')+'>市場分析</a>'+
+                 '<a href="reports.html"'+(isR?' class="on" aria-current="page"':'')+'>每日早報</a>';
+   var wrap=document.querySelector(".wrap");
+   if(wrap){wrap.parentNode.insertBefore(nav,wrap);var sp=document.createElement('div');sp.style.height='45px';wrap.parentNode.insertBefore(sp,wrap);}
+ }
+ if(isM){
+   var rates=document.querySelector('a[href="rates.html"]');
+   if(rates)rates.classList.add("mr-rates");
+   var meta=document.querySelector(".more .srcLine");
+   if(meta)meta.title=meta.textContent.trim();
+ }
+}catch(e){console.error("mr",e);}})();
+</script>
+<!-- /mr-v1 -->
+
+<!-- scrollfix-v1: tabs/chips fixed below header, not eaten on scroll (test only) -->
+<style id="scrollfix-style">
+.ds-sf-bar{position:fixed!important;z-index:70!important;margin:0!important;
+ background:color-mix(in srgb,var(--bg,#0b1522) 97%,transparent)!important;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ border-bottom:1px solid var(--border,var(--line,rgba(128,128,128,.3)))!important;
+ box-sizing:border-box}
+.ds-sf-spacer{flex:none}
+@media print{.ds-sf-bar{display:none!important}}
+</style>
+<script id="scrollfix-script">
+(function(){try{
+ var SEL=[".shortcutbar","nav#tabs",".mr-tabs",".rt-tabs","#lifeChips","#tabs.tabs"];
+ var bars=[];
+ SEL.forEach(function(s){document.querySelectorAll(s).forEach(function(el){
+   if(bars.indexOf(el)<0)bars.push(el);});});
+ if(!bars.length)return;
+ bars.forEach(function(el){
+   var already=getComputedStyle(el).position==="fixed";
+   el.classList.add("ds-sf-bar");
+   if(!already){
+     var sp=document.createElement("div");sp.className="ds-sf-spacer";sp.setAttribute("aria-hidden","true");
+     el.parentNode.insertBefore(sp,el);el._sfSpacer=sp;
+   }
+ });
+ function headerH(){
+   var h=document.querySelector(".ds-header,.rd-header");
+   return h?Math.ceil(h.getBoundingClientRect().height):53;
+ }
+ function hidden(el){
+   if(document.body.classList.contains("locked"))return true;
+   var n=el;
+   while(n&&n!==document.body){
+     if(n.classList&&(n.classList.contains("hidden")))return true;
+     if(getComputedStyle(n).display==="none"&&!n.classList.contains("ds-sf-bar"))return true;
+     n=n.parentElement;
+   }
+   return false;
+ }
+ function sync(){
+   var hh=headerH();
+   bars.forEach(function(el){
+     var hide=hidden(el)||!el.children.length;
+     el.style.visibility=hide?"hidden":"visible";
+     el.style.top=hh+"px";
+     if(el._sfSpacer){
+       var r=el._sfSpacer.getBoundingClientRect();
+       el.style.left=r.left+"px";
+       el.style.width=r.width+"px";
+       el.style.right="auto";
+       if(!hide)el._sfSpacer.style.height=el.offsetHeight+"px";
+     }
+   });
+   document.documentElement.style.setProperty("--ds-sf-top",(hh+(bars[0]?bars[0].offsetHeight:0))+"px");
+ }
+ sync();window.addEventListener("resize",sync);
+ setTimeout(sync,300);setTimeout(sync,1200);
+ setInterval(sync,350);
+}catch(e){console.error("scrollfix",e);}})();
+</script>
+<!-- /scrollfix-v1 -->
 </body>
 </html>

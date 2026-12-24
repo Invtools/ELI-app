@@ -105,7 +105,68 @@ th,td{border:1px solid #e3d8bf;padding:3mm;text-align:left}th{background:#123a5c
 body{padding:0}
 }
 
-</style></head><body><div style="position:sticky;top:0;z-index:10;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:calc(20px + env(safe-area-inset-top)) 12px 14px;background:var(--surface);border-bottom:1px solid #dde3ec">
+</style>
+
+
+
+<style id="rd-style">
+/* ===== ui-redesign-test override (screen only; print untouched) ===== */
+@media screen{
+*{font-variant-numeric:tabular-nums}
+.rd-header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
+ padding:calc(10px + env(safe-area-inset-top)) 16px 10px;margin:0 -16px;
+ background:color-mix(in srgb,var(--bg) 88%,transparent);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ border-bottom:1px solid var(--border)}
+.rd-back{flex:none;text-decoration:none;color:var(--text);font-size:14px;font-weight:700;
+ padding:7px 10px;margin-left:-10px;border-radius:10px}
+.rd-back:active{background:var(--surface2)}
+.rd-title{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-title small{display:block;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:1.5px}
+}
+@media print{.rd-header,.rd-strip,.rd-filter,.rd-banner,.rd-htitle{display:none!important}}
+
+@media screen{
+body{padding:0 16px calc(40px + env(safe-area-inset-bottom));font-size:14px}
+div[style*="position:sticky"]{margin:0 -16px!important;justify-content:flex-start!important;align-items:center;flex-wrap:wrap!important;
+ gap:6px!important;padding:calc(10px + env(safe-area-inset-top)) 16px 10px!important;
+ background:color-mix(in srgb,var(--bg) 88%,transparent)!important;
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+div[style*="position:sticky"] a{color:var(--text)!important;border:0!important;border-radius:10px!important;
+ padding:7px 8px!important;font-size:14px;white-space:nowrap}
+div[style*="position:sticky"] a:active{background:var(--surface2)}
+#pdfBtn{background:var(--gold)!important;color:var(--on-gold)!important;border-radius:10px!important;
+ padding:8px 14px!important;font-size:14px!important;white-space:nowrap}
+.rd-htitle{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:700;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.rd-htitle{display:none}
+ div[style*="position:sticky"]{justify-content:space-between!important}}
+div[style*="max-width:920px"]{border:1px solid var(--border)!important;border-radius:10px!important;
+ color:var(--dim)!important;font-size:12px!important;font-weight:600!important;padding:8px 12px!important}
+.pdfHint{font-size:12px!important;color:var(--dim)}
+.rd-banner{max-width:760px;margin:14px auto 0;border:1px solid var(--border);border-radius:10px;
+ color:var(--dim);font-size:12px;font-weight:600;text-align:center;padding:8px 12px}
+.page{max-width:760px;margin:0 auto;padding:20px 2px 4px;background:transparent;border:0;border-radius:0}
+section.page+section.page{border-top:1px solid var(--border);margin-top:8px}
+body .kicker{color:var(--dim);letter-spacing:.2em}
+body h1{font-size:26px;line-height:1.35}
+body h2{font-size:17px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:8px;margin:6px 0 14px}
+body h3{font-size:15px;font-weight:700;border-left:2px solid var(--gold);padding-left:10px}
+body p{font-size:15px;line-height:1.8}
+body .lead{font-size:15.5px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{flex:none;background:var(--surface);border-radius:14px;padding:14px}
+body .tile .l{color:var(--dim)}
+body .tile .n{font-size:19px;color:var(--gold-ink)}
+body .card{background:var(--surface);border-radius:14px;padding:14px 16px;box-shadow:none}
+body .callout{background:var(--surface);border-left:2px solid var(--gold);border-radius:0 14px 14px 0}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+th{background:var(--surface2)}
+#pdfModal button{border-radius:10px!important}
+}
+</style>
+</head><body><div style="position:sticky;top:0;z-index:10;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:calc(20px + env(safe-area-inset-top)) 12px 14px;background:var(--surface);border-bottom:1px solid #dde3ec">
 <a href="../reports.html" style="text-decoration:none;font-weight:800;color:#8a6414;border:1px solid #b98a2f;border-radius:999px;padding:9px 18px">‹ 報告列表</a>
 <button type="button" id="pdfBtn" style="font-weight:800;color:#10243e;background:#d9b45c;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:16px">列印／儲存 PDF</button>
 <a href="../index.html" style="text-decoration:none;font-weight:800;color:#8a6414;border:1px solid #b98a2f;border-radius:999px;padding:9px 18px">‹ 首頁</a></div<div style="max-width:920px;margin:14px auto 0;padding:10px 14px;border:1px solid var(--gold,#d9b45c);border-radius:12px;text-align:center;font-size:13px;font-weight:700;color:var(--gold-ink,#d9b45c)">只供內部同事參考，請勿轉發客戶</div>
@@ -244,4 +305,258 @@ figcaption,.foot{color:#7a6a4a}
 <div class="card"><p><strong>JPMorgan（JPM）｜高息特徵</strong>：星期三收報308.99美元，<span class="up">升約0.48%</span>，較52周高位366.50美元低約16%。</p><p><strong>篩選理據</strong>：高息環境有利淨息差，派息紀錄穩定，金融板塊星期三跟隨大市上升；消費者信心及房屋數據轉弱，信貸成本傳導屬主要監察點。</p><p><strong>參考條款範圍</strong>：參考接貨區約265至281美元，行使價約86%至91%，參考年期6至9個月；銀行股波幅中等。</p><p><strong>風險級別參考</strong>：風險3。<strong>接貨風險</strong>：信貸周期、利率見頂後淨息差收窄。</p></div>
 <div class="card"><p><strong>美股相對弱名單</strong>：Meta（META）及Alphabet（GOOGL）星期三逆市輕微下跌，假期前動能相對弱，評分較低；房屋建造相關股份受新屋銷售年率跌至56.2萬間拖累，需求壓力未除。</p></div>
 <p>實際年期、行使價及票息以當日報價及文件為準，能否掛鉤視乎發行商。屬一般方向分析，並非報價、推介或個人化建議。</p>
-<div class="foot"><span>投資早報 2026-12-24（星期四）｜內容只供參考，並非投資建議</span><span></span></div></section><p style="max-width:760px;margin:24px auto;padding:16px;font-size:13px;line-height:1.8;color:var(--dim);border-top:1px solid var(--border)">免責聲明：本報告只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約；數據可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現；請自行評估風險，並考慮尋求專業意見。基金派息不保證，派息可由本金支付；外幣及股票掛鉤產品到期可能以股份或外幣結算，投資者可能蒙受本金損失，詳情參閱有關文件。</p><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
+<div class="foot"><span>投資早報 2026-12-24（星期四）｜內容只供參考，並非投資建議</span><span></span></div></section><p style="max-width:760px;margin:24px auto;padding:16px;font-size:13px;line-height:1.8;color:var(--dim);border-top:1px solid var(--border)">免責聲明：本報告只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約；數據可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現；請自行評估風險，並考慮尋求專業意見。基金派息不保證，派息可由本金支付；外幣及股票掛鉤產品到期可能以股份或外幣結算，投資者可能蒙受本金損失，詳情參閱有關文件。</p><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+
+
+<script id="rd-script">
+/* ui-redesign-test: title into existing sticky bar; banner moved out of bar.
+   Original links/buttons/handlers untouched; print rules unchanged. */
+(function(){
+  try{
+    var bar=document.querySelector('div[style*="position:sticky"]');
+    if(!bar)return;
+    var pdf=document.getElementById("pdfBtn");
+    var title=document.createElement("span");title.className="rd-htitle";
+    title.textContent="投資早報 · 2026年12月24日";
+    if(pdf)bar.insertBefore(title,pdf);
+    /* original markup has </div<div ...> (missing >): banner ends up inside the
+       sticky bar; move it out so the header stays one row. Content unchanged. */
+    /* banner markup is </div<div ...>text</div>: the div never becomes an
+       element, its text sits as a text node inside the bar. Wrap that exact
+       text into a banner div after the bar. */
+    for(var i=0;i<bar.childNodes.length;i++){
+      var n=bar.childNodes[i];
+      if(n.nodeType===3&&n.textContent.indexOf("只供內部同事參考")>-1){
+        var banner=document.createElement("div");banner.className="rd-banner";
+        banner.textContent=n.textContent.trim();
+        n.parentNode.removeChild(n);
+        if(bar.parentNode)bar.parentNode.insertBefore(banner,bar.nextSibling);
+        break;
+      }
+    }
+  }catch(e){}
+})();
+</script>
+
+
+<!-- gear-v1: unified ⚙ + fixed header (test only) -->
+<style id="gear-style">
+.ds-header,.rd-header{position:fixed!important;top:0;left:0;right:0;z-index:80!important;margin:0!important}
+div[style*="position:sticky"]{position:fixed!important;top:0;left:0;right:0;z-index:80!important;margin:0!important}
+.ds-spacer{flex:none}
+body.locked .ds-spacer,body.modal-open .ds-spacer,body.form-open .ds-spacer{display:none!important}
+.ds-gear-hidden{display:none!important}
+.ds-gear{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%!important;border:1px solid var(--border,var(--line,#888))!important;background:transparent!important;color:var(--text,var(--ink,#eee))!important;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0!important;min-height:40px!important}
+.ds-gear:active{background:var(--surface2,rgba(128,128,128,.15))!important}
+.ds-help{flex:none;width:40px;height:40px;border-radius:50%!important;border:1px solid var(--border,var(--line,#888))!important;background:transparent!important;color:var(--text,var(--ink,#eee))!important;font-size:17px;font-weight:700;cursor:pointer;padding:0!important;min-height:40px!important}
+.ds-header,.rd-header{background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}
+.databar{border:0!important;background:transparent!important;box-shadow:none!important;padding:4px 2px!important}
+.databar .dprog{display:none!important}
+.control-lab{color:var(--ink,var(--text))!important}
+.ds-gear-menu{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));right:12px;z-index:95;min-width:230px;max-width:min(320px,calc(100vw - 24px));background:var(--surface,var(--card,#1a2436));color:var(--text,var(--ink,#eee));border:1px solid var(--border,var(--line,#444));border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);padding:6px;display:none}
+.ds-gear-menu.open{display:block}
+.ds-gear-menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;background:transparent;border:0;color:inherit;font:inherit;font-size:15px;font-weight:600;text-align:left;padding:13px 12px;border-radius:10px;cursor:pointer;min-height:48px}
+.ds-gear-menu button:active,.ds-gear-menu button:hover{background:var(--surface2,rgba(128,128,128,.14))}
+.ds-gear-menu .chev{color:var(--dim,var(--muted,#999));font-weight:700}
+.ds-gear-menu .sep{height:1px;background:var(--border,var(--line,#444));margin:4px 8px}
+@media print{.ds-gear,.ds-help,.ds-gear-menu,.ds-spacer{display:none!important}}
+/* screener first-screen compact */
+.ds-help-panel{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:94;max-height:calc(100dvh - 84px);overflow:auto;background:var(--surface,var(--card,#1a2436));color:var(--text,var(--ink,#eee));border:1px solid var(--border,var(--line,#444));border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4);padding:14px 16px;display:none;font-size:14px;line-height:1.65}
+.ds-help-panel.open{display:block}
+.ds-help-panel .snapshot{margin:0 0 10px}
+.index .name,.index .dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.index .val,.index .chg{white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<script id="gear-script">
+(function(){
+try{
+ var page=(location.pathname.split("/").pop()||"index.html");
+ var header=document.querySelector(".ds-header,.rd-header")||document.querySelector('div[style*="position:sticky"]');
+ if(page==="index.html"&&!header){
+   header=document.createElement("header");header.className="ds-header";
+   header.innerHTML='<div class="ds-header-in" style="max-width:920px;margin:0 auto;min-height:53px;display:flex;align-items:center;gap:10px;padding:6px 16px"><div class="ds-title" style="flex:1;font-size:16px;font-weight:800">Inv<span style="color:var(--gold-ink)">tools</span></div></div>';
+   document.body.insertBefore(header,document.body.firstChild);
+   var tb=document.querySelector(".topbar");if(tb)tb.style.display="none";
+   var brand=document.querySelector(".rd-brand");if(brand)brand.style.display="none";
+   var log=document.getElementById("logBtn");
+   if(log){log.style.position="static";log.style.order="-1";header.querySelector(".ds-header-in").insertBefore(log,header.querySelector(".ds-title"));}
+ }
+ if(!header)return;
+ var hin=header.querySelector(".ds-header-in")||header;
+ /* spacer so fixed header does not cover content (index already has body padding) */
+ if(page!=="index.html"){
+   var sp=document.createElement("div");sp.className="ds-spacer";sp.setAttribute("aria-hidden","true");
+   header.parentNode.insertBefore(sp,header.nextSibling);
+   var syncSp=function(){sp.style.height=header.offsetHeight+"px";};
+   syncSp();window.addEventListener("resize",syncSp);setTimeout(syncSp,300);
+ }
+ /* hide scattered theme/security header buttons, keep nodes+handlers */
+ var themeBtn=document.getElementById("themeBtn")||document.querySelector(".themeBtn");
+ var secBtn=document.getElementById("secBtn");
+ var recTheme=header.querySelector('[data-action="theme-open"]');
+ var recSec=header.querySelector('[data-action="goto-security"]');
+ [themeBtn,secBtn,recTheme,recSec].forEach(function(b){if(b)b.classList.add("ds-gear-hidden");});
+ /* screener: help ? + compact first screen */
+ var helpPanel=null;
+ if(page==="screener.html"){
+   var help=document.createElement("button");help.type="button";help.className="ds-help";
+   help.textContent="?";help.setAttribute("aria-label","使用說明");help.setAttribute("aria-expanded","false");
+   hin.appendChild(help);
+   helpPanel=document.createElement("div");helpPanel.className="ds-help-panel";helpPanel.setAttribute("role","dialog");helpPanel.setAttribute("aria-label","使用說明");
+   document.body.appendChild(helpPanel);
+   var snap=document.querySelector("#mainView .snapshot");
+   var settings=document.querySelector(".ds-settings");
+   if(snap)helpPanel.appendChild(snap);
+   if(settings)helpPanel.appendChild(settings);
+   var sub=document.querySelector('#suggestPanel .sub');if(sub)helpPanel.appendChild(sub);
+   var rb=document.getElementById('refreshDataBtn');if(rb)rb.textContent='↻ 更新';
+   help.onclick=function(e){e.stopPropagation();var o=helpPanel.classList.toggle("open");help.setAttribute("aria-expanded",o);};
+   /* indices right after tabs, before status/CTA: first screen */
+   var indices=document.getElementById("indices");
+   var bar=document.querySelector(".shortcutbar");
+   if(indices&&bar&&bar.parentNode)bar.parentNode.insertBefore(indices,bar.nextSibling);
+   /* shorten index titles + dates, tabular */
+   var NAMES={"HSI":"恒指 HSI","HSTECH":"科指 HSTECH","SPX":"標普 SPX","IXIC":"納指 IXIC","^HSI":"恒指 HSI","^HSTECH":"科指 HSTECH","^GSPC":"標普 SPX","^IXIC":"納指 IXIC"};
+   function shortIdx(){
+     document.querySelectorAll("#indices .index").forEach(function(card){
+       var code=card.getAttribute("data-code")||"";
+       var nm=card.querySelector(".name");
+       if(nm){var key=Object.keys(NAMES).filter(function(k){return code.indexOf(k)>-1||nm.textContent.indexOf(k)>-1;})[0];
+         if(key)nm.textContent=NAMES[key];}
+       var dt=card.querySelector(".dt");
+       if(dt){var m=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(dt.textContent);
+         if(m)dt.textContent=(+m[2])+"/"+(+m[3])+" 收市";}
+     });
+   }
+   if(indices)new MutationObserver(shortIdx).observe(indices,{childList:true});
+   shortIdx();
+   /* status line: keep one line */
+   var ds=document.getElementById("dataStatus");
+   if(ds){ds.style.whiteSpace="nowrap";ds.style.overflow="hidden";ds.style.textOverflow="ellipsis";}
+ }
+ /* gear button top-right */
+ var gear=document.createElement("button");gear.type="button";gear.className="ds-gear";
+ gear.textContent="⚙";gear.setAttribute("aria-label","設定");gear.setAttribute("aria-haspopup","menu");gear.setAttribute("aria-expanded","false");
+ hin.appendChild(gear);
+ var menu=document.createElement("div");menu.className="ds-gear-menu";menu.setAttribute("role","menu");menu.setAttribute("aria-label","設定");
+ document.body.appendChild(menu);
+ function item(label,fn,id){
+   var b=document.createElement("button");b.type="button";b.setAttribute("role","menuitem");
+   if(id)b.id=id;
+   b.innerHTML="<span></span><span class='chev'>›</span>";b.firstChild.textContent=label;
+   b.onclick=function(){close();fn&&fn();};menu.appendChild(b);return b;
+ }
+ function sep(){var d=document.createElement("div");d.className="sep";menu.appendChild(d);}
+ var THEMES=[["system","跟隨系統"],["navy","深藍金"],["grey","深灰"],["black","純黑"],["light","淺色"],["eva","初號機（期間限定）"],["holiday","節日限定（自動）"]];
+ item("主題配色",function(){
+   if(themeBtn){themeBtn.click();return;}
+   if(recTheme){recTheme.click();return;}
+   /* report page fallback: list themes in menu */
+   menu.innerHTML="";var cur="system";try{cur=localStorage.getItem("eli-fenxiang-theme-v1")||"system";}catch(e){}
+   THEMES.forEach(function(t){item(t[1]+(t[0]===cur?" ✓":""),function(){
+     try{localStorage.setItem("eli-fenxiang-theme-v1",t[0]);}catch(e){}location.reload();});});
+   open();
+ });
+ var secItem=null,lockItem=null;
+ if(page==="record.html"||page==="fx-record.html"){
+   sep();
+   secItem=item("安全設定",function(){
+     if(recSec){recSec.click();return;}
+     if(secBtn){secBtn.click();return;}
+     var s=document.getElementById("security");if(s)s.scrollIntoView({behavior:"smooth"});
+   });
+   lockItem=item("立即鎖定",function(){
+     var b=document.querySelector('[data-action="lock-now"]')||document.getElementById("lockNowBtn");
+     if(b)b.click();
+   });
+ }
+ var colorItem=null;
+ if(page==="screener.html"){
+   sep();
+   colorItem=item("升跌顏色",function(){var c=document.getElementById("colorToggle");if(c)c.click();});
+ }
+ function refreshMenu(){
+   var locked=document.body.classList.contains("locked")||
+     (document.getElementById("appView")&&document.getElementById("appView").classList.contains("hidden"));
+   if(secItem)secItem.style.display=locked?"none":"";
+   if(lockItem)lockItem.style.display=locked?"none":"";
+   if(colorItem){var c=document.getElementById("colorToggle");
+     if(c)colorItem.firstChild.textContent=c.textContent.trim();}
+ }
+ function open(){refreshMenu();menu.classList.add("open");gear.setAttribute("aria-expanded","true");}
+ function close(){menu.classList.remove("open");gear.setAttribute("aria-expanded","false");}
+ gear.onclick=function(e){e.stopPropagation();menu.classList.contains("open")?close():open();};
+ document.addEventListener("click",function(e){
+   if(!menu.contains(e.target)&&e.target!==gear)close();
+   if(helpPanel&&!helpPanel.contains(e.target)&&!e.target.classList.contains("ds-help"))helpPanel.classList.remove("open");
+ });
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();if(helpPanel)helpPanel.classList.remove("open");}});
+}catch(e){console.error("gear",e);}
+})();
+</script>
+
+<!-- /gear-v1 -->
+
+<!-- scrollfix-v1: tabs/chips fixed below header, not eaten on scroll (test only) -->
+<style id="scrollfix-style">
+.ds-sf-bar{position:fixed!important;z-index:70!important;margin:0!important;
+ background:color-mix(in srgb,var(--bg,#0b1522) 97%,transparent)!important;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ border-bottom:1px solid var(--border,var(--line,rgba(128,128,128,.3)))!important;
+ box-sizing:border-box}
+.ds-sf-spacer{flex:none}
+@media print{.ds-sf-bar{display:none!important}}
+</style>
+<script id="scrollfix-script">
+(function(){try{
+ var SEL=[".shortcutbar","nav#tabs",".mr-tabs",".rt-tabs","#lifeChips","#tabs.tabs"];
+ var bars=[];
+ SEL.forEach(function(s){document.querySelectorAll(s).forEach(function(el){
+   if(bars.indexOf(el)<0)bars.push(el);});});
+ if(!bars.length)return;
+ bars.forEach(function(el){
+   var already=getComputedStyle(el).position==="fixed";
+   el.classList.add("ds-sf-bar");
+   if(!already){
+     var sp=document.createElement("div");sp.className="ds-sf-spacer";sp.setAttribute("aria-hidden","true");
+     el.parentNode.insertBefore(sp,el);el._sfSpacer=sp;
+   }
+ });
+ function headerH(){
+   var h=document.querySelector(".ds-header,.rd-header");
+   return h?Math.round(h.getBoundingClientRect().height):53;
+ }
+ function hidden(el){
+   if(document.body.classList.contains("locked"))return true;
+   var n=el;
+   while(n&&n!==document.body){
+     if(n.classList&&(n.classList.contains("hidden")))return true;
+     if(getComputedStyle(n).display==="none"&&!n.classList.contains("ds-sf-bar"))return true;
+     n=n.parentElement;
+   }
+   return false;
+ }
+ function sync(){
+   var hh=headerH();
+   bars.forEach(function(el){
+     var hide=hidden(el);
+     el.style.visibility=hide?"hidden":"visible";
+     el.style.top=hh+"px";
+     if(el._sfSpacer){
+       var r=el._sfSpacer.getBoundingClientRect();
+       el.style.left=r.left+"px";
+       el.style.width=r.width+"px";
+       el.style.right="auto";
+       if(!hide)el._sfSpacer.style.height=el.offsetHeight+"px";
+     }
+   });
+   document.documentElement.style.setProperty("--ds-sf-top",(hh+(bars[0]?bars[0].offsetHeight:0))+"px");
+ }
+ sync();window.addEventListener("resize",sync);
+ setTimeout(sync,300);setTimeout(sync,1200);
+ setInterval(sync,350);
+}catch(e){console.error("scrollfix",e);}})();
+</script>
+<!-- /scrollfix-v1 -->
+</body></html>
