@@ -4641,5 +4641,9 @@ img,canvas,svg,table{max-width:100%}
 }catch(e){console.error('appfeel',e);}})();
 </script>
 <!-- /appfeel-v1 -->
-</body>
+<style id="solid-header-fix">/* solid header: no frosted/white wash, safe-area same theme colour */
+html{background:var(--bg,#0b1522)!important}
+body{background:var(--bg,#0b1522)!important;background-image:none!important}
+.ds-header,.rd-header,.topbar,.mr-tabs,.rt-tabs,nav#tabs,#tabs.tabs,.ds-sf-bar,.shortcutbar,.bar{background:var(--bg,#0b1522)!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+</style></body>
 </html>
