@@ -923,10 +923,10 @@ function scoreOf(s,mode){
   return clamp(out,0,100);
 }
 function gradeOf(sc){
-  if(sc>=68)return{t:"評分較高",c:"g1"};
-  if(sc>=58)return{t:"評分中等",c:"g2"};
-  if(sc>=47)return{t:"評分一般 · 慎選結構",c:"g3"};
-  return{t:"評分較低",c:"g4"};
+  if(sc>=75)return{t:"評分較高",c:"g1"};
+  if(sc>=65)return{t:"評分中高",c:"g2"};
+  if(sc>=55)return{t:"評分中等",c:"g3"};
+  return{t:"評分較低 · 慎選結構",c:"g4"};
 }
 function reasonsOf(s){
   var good=[],warn=[];
@@ -1033,8 +1033,8 @@ function renderPool(){
     '<div class="head"><div><span class="rank">#'+(i+1)+'</span><span class="nm">'+esc(s.name)+'</span>'+(s.custom?'<span class="customtag">自行加入</span>':"")+
     '<div class="cd">'+esc(s.code)+' · '+(s.market==="HK"?"港股":"美股")+' · '+esc(s.currency)+' · 數據截至 '+esc(s.asOf||SNAPSHOT_DATE)+' 收市'+(s.asOf&&marketLatest[s.market]&&s.asOf<marketLatest[s.market]?' <span class="staletag">⚠ 舊數據（本次未能更新）</span>':"")+'</div></div>'+
     '<div><div class="pr">'+fmt(s.price)+'</div><div class="ch '+cls(s.changePct)+'">'+arrow(s.changePct)+sign(s.changePct)+'%</div></div></div>'+
-    '<span class="grade '+g.c+'">'+g.t+' · '+x.score+' 分</span>'+
-    '<div class="scorebar"><i style="width:'+x.score+'%"></i></div>'+
+    '<div class="scorerow"><span class="grade '+g.c+'">'+g.t+' · '+x.score+' 分</span>'+
+    '<div class="scorebar '+g.c+'"><i style="width:'+x.score+'%"></i></div></div>'+
     '<div class="scorelab">ELI 適合度（'+MODES[poolMode].label+'）· 參考 Strike 約現價 '+suggestStrike(s)+'%</div>'+
     trendBlock(s)+
     '<div class="metrics">'+
@@ -1482,7 +1482,7 @@ function renderSuggest(){
       return '<button type="button" class="member" data-chart="'+esc(s.code)+'" aria-label="查看 '+esc(s.name)+' 圖表及技術走勢">'+
         '<span class="mhead"><span><span class="mnm">'+esc(s.name)+'</span>'+(s.custom?'<span class="customtag">自行加入</span>':"")+
         '<span class="mcd" style="display:block">'+esc(s.code)+' · '+esc(sectorOf(s))+' · '+esc(s.currency)+'</span></span>'+
-        '<span class="mgrade">'+g.t+'<br>'+x.score+' 分</span></span>'+
+        '<span class="mgrade '+g.c+'">'+g.t+'<br>'+x.score+' 分</span></span>'+
         '<span class="mstats"><span>波幅60日 <b>'+fmt(s.vol60,0)+'%</b></span><span>趨勢 <b>'+s.trend+'</b></span>'+
         '<span>RSI <b>'+fmt(s.rsi,0)+'</b></span><span>現價 <b>'+fmt(s.price)+'</b></span>'+
         '<span>距52週高位 <b>'+fmt(s.fromHigh,1)+'%</b></span>'+
@@ -1943,7 +1943,7 @@ function renderPreview(){
     '<span class="grade '+g.c+'">'+g.t+' · '+sc+' 分</span></div>'+
     '<div style="text-align:right"><div class="big">'+fmt(s.price)+'</div>'+
     '<div class="'+cls(s.change)+'" style="font-weight:800">'+arrow(s.change)+sign(s.change)+' ('+sign(s.changePct)+'%)</div></div></div>'+
-    '<div class="scorebar"><i style="width:'+sc+'%"></i></div>'+
+    '<div class="scorebar '+g.c+'"><i style="width:'+sc+'%"></i></div>'+
     '<div class="scorelab">ELI 適合度（'+MODES[poolMode].label+'）· 參考 Strike 約現價 '+suggestStrike(s)+'% · 與候選池同一套評分方法</div>'+
     '<div class="toolbar" style="margin:12px 0 0"><div class="seg" role="group" aria-label="查詢圖表範圍">'+
       ranges.map(function(x){return '<button type="button" data-prange="'+x[0]+'" aria-pressed="'+(previewRange===x[0])+'">'+x[1]+'</button>';}).join("")+
@@ -4531,14 +4531,31 @@ body{padding-bottom:96px}
 .af-recent button{border:1px solid var(--border,var(--line,rgba(128,128,128,.4)));background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
 #pool{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:900px){#pool{grid-template-columns:1fr 1fr}}
-#pool .cand{border-radius:16px!important;padding:14px 16px!important;margin:0!important}
+#pool .cand{display:block;border-radius:16px!important;padding:14px 16px!important;margin:0!important}
 #pool .cand .rank{display:inline-flex;min-width:34px;justify-content:center;padding:3px 8px;margin-right:8px;border-radius:999px;background:color-mix(in srgb,var(--gold,#d9b45c) 20%,transparent);color:var(--gold-ink,var(--gold,#d9b45c));font-weight:800;font-variant-numeric:tabular-nums}
 #pool .cand .nm{font-size:17px;font-weight:800}
 #pool .cand .pr{font-size:24px!important;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
 #pool .cand .ch{text-align:right;font-variant-numeric:tabular-nums}
-#pool .cand .grade{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:999px;font-weight:800;font-size:13px}
+#pool .cand .head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+#pool .cand .head>div:first-child{min-width:0;flex:1}
+#pool .cand .head>div:last-child{flex:0 0 auto}
+#pool .cand .scorerow{display:flex;align-items:center;gap:10px;margin-top:10px}
+#pool .cand .grade{display:inline-block;margin-top:0;padding:5px 11px;border-radius:999px;font-weight:800;font-size:13px;white-space:nowrap;flex:0 0 auto}
+#pool .cand .scorebar{flex:1;min-width:0;height:8px;margin:0;background:var(--bg2);border-radius:99px;overflow:hidden}
+#pool .cand .scorebar i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 55%,#000),var(--gold));border-radius:99px}
+#pool .cand .scorelab{margin-top:6px}
 #pool .cand .scorelab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 
+
+/* score color scale: >=75 gold, 65-74 green, 55-64 amber, <55 grey-red */
+.grade.g1,.mgrade.g1{background:var(--gold)!important;color:var(--on-gold)!important}
+.grade.g2,.mgrade.g2{background:color-mix(in srgb,#2e9e5b 30%,var(--card))!important;color:#4cc38a!important}
+.grade.g3,.mgrade.g3{background:color-mix(in srgb,#d9a441 28%,var(--card))!important;color:#e0aa4e!important}
+.grade.g4,.mgrade.g4{background:color-mix(in srgb,#b0504a 26%,var(--card))!important;color:#d98a84!important}
+.scorebar.g1 i{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 55%,#000),var(--gold))!important}
+.scorebar.g2 i{background:linear-gradient(90deg,#1f7a45,#4cc38a)!important}
+.scorebar.g3 i{background:linear-gradient(90deg,#a8742a,#e0aa4e)!important}
+.scorebar.g4 i{background:linear-gradient(90deg,#7a3a36,#c46a64)!important}
 /* overflow-fix: cards never exceed column */
 .suggest-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 @media(max-width:860px){.suggest-grid{grid-template-columns:minmax(0,1fr)!important}}
