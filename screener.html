@@ -744,37 +744,37 @@ h1 .tag{background:transparent;color:var(--muted);border:1px solid var(--line)}
       到期回報<b>取高</b>：Flat Bonus Coupon 下限 %，或表現最差（升幅最小）掛鈎股票的升幅，以較高者為準收取（按發行商條款觸發條件為準，並非保證回報）。Potential Bonus Enhancement Amount 只是按 Flat % 計算的<b>下限金額，並非封頂</b>——如最差股票升幅高於 Flat，到期便按該升幅收取，升幅愈大，收取金額愈高。下方計算說明及條款圖會按您輸入的本金與 Flat % 即時計算例子。
     </div>
     <div class="terms-grid">
-      <label id="koTypeWrap">Knock-out Type 自動贖回機制
+      <label id="koTypeWrap">KO Type 自動贖回
         <select id="tKoType">
           <option value="Daily">Daily</option>
           <option value="Memory Daily">Memory Daily</option>
           <option value="Period End">Period End</option>
         </select></label>
-      <label>Barrier Type 觸及生效機制
+      <label>Barrier Type 觸及生效
         <select id="tBarrierType">
           <option value="None">None</option>
           <option value="EKI">EKI</option>
           <option value="AKI">AKI</option>
         </select></label>
-      <label><span id="tBarrierPctLab">Knock-out Barrier 參考贖回價 %</span>
+      <label><span id="tBarrierPctLab">KO Barrier 贖回價 %</span>
         <input id="tBarrierPct" aria-label="KO 或 Coupon Barrier 百分比" type="number" step="any" min="0" placeholder="例如 105"></label>
-      <label>Strike price 參考買貨價 %
+      <label>Strike 買貨價 %
         <input id="tStrikePct" aria-label="Strike 百分比" type="number" step="any" min="0" placeholder="例如 75"></label>
-      <label>Knock-in Barrier 參考氣墊價 %（如沒有請填 0）
+      <label>KI Barrier 氣墊價 %（沒有填 0）
         <input id="tKiPct" aria-label="KI 百分比" type="number" step="any" min="0" placeholder="例如 65；如沒有請填 0"></label>
-      <label>Tenor (months) 時期（月）
+      <label>Tenor 時期（月）
         <input id="tTenor" aria-label="Tenor 月數" type="number" step="1" min="1" placeholder="例如 6"></label>
       <label id="tRateWrap"><span id="tRateLab">Interest rate 利息 %（年率）</span>
         <input id="tRate" aria-label="利息或 Flat Bonus Coupon 百分比" type="number" step="any" min="0" placeholder="例如輸入 10，自動進位至 10.08">
         <span id="tRateHint" aria-live="polite" style="display:block;color:var(--gold2);font-size:12.5px;font-weight:700;line-height:1.55;margin-top:5px"></span></label>
-      <label>Principal 本金貨幣
+      <label>本金貨幣
         <select id="tCurrency">
           <option>USD</option><option>HKD</option><option>AUD</option><option>EUR</option>
           <option>GBP</option><option>CAD</option><option>CNH</option><option>NZD</option><option>JPY</option>
         </select></label>
-      <label>Principal 本金金額
+      <label>本金金額
         <input id="tPrincipal" aria-label="本金金額（自動加千分位逗號）" type="text" inputmode="decimal" autocomplete="off" placeholder="例如 100,000（輸入 100000 自動分位）"></label>
-      <label id="tOverrideWrap" hidden>Potential Bonus Enhancement Amount 潛在紅利增強金額（下限金額，按 Flat % 計算，並非封頂；留空將自動計算，可手動覆寫）
+      <label id="tOverrideWrap" hidden>潛在紅利金額（下限，留空自動計算）
         <input id="tOverride" aria-label="潛在紅利增強金額覆寫（自動加千分位逗號）" type="text" inputmode="decimal" autocomplete="off" placeholder="留空＝本金 × Flat Bonus Coupon %（輸入數字自動分位）"></label>
     </div>
     <p class="note" id="termsCalcNote"></p>
@@ -2897,10 +2897,10 @@ function clientRows(model){
     values:per(function(m){return model.barrierPct==null?"—":priceText(m.initial*model.barrierPct/100);})});
   rows.push({label:"Strike price 參考買貨價",pct:pctText(model.strikePct),
     values:per(function(m){return model.strikePct==null?"—":priceText(m.initial*model.strikePct/100);})});
-  rows.push({label:"Barrier Type 觸及生效機制",center:true,span:model.barrierType});
+  rows.push({label:"Barrier Type 觸及生效",center:true,span:model.barrierType});
   rows.push({label:"Knock-in Barrier 參考氣墊價",pct:model.hasKI?pctText(model.kiPct):"0.00%",
     values:per(function(m){return model.hasKI?priceText(m.initial*model.kiPct/100):"無";})});
-  rows.push({label:"Tenor (months) 時期（月）",center:true,span:model.tenor==null?"—":fmt(model.tenor,0)});
+  rows.push({label:"Tenor 時期（月）",center:true,span:model.tenor==null?"—":fmt(model.tenor,0)});
   rows.push({label:model.isFCN?"Interest rate 利息 %（年率）":"Flat Bonus Coupon 下限票息率 (%)",
     span:model.rate==null?"—":(model.isFCN?
       pctText(model.rate)+"（年率）· 每月 "+fmt(model.rate/12,2)+"%":pctText(model.rate))});
@@ -3088,9 +3088,9 @@ function syncProductUI(){
     b.setAttribute("aria-pressed",b.dataset.termsProduct===terms.product?"true":"false");});
   document.getElementById("koTypeWrap").style.display=isFCN?"":"none";
   document.getElementById("tBarrierPctLab").textContent=isFCN?
-    "Knock-out Barrier 參考贖回價 %":"Coupon Barrier 票息觸發水平 %";
+    "KO Barrier 贖回價 %":"Coupon Barrier 票息觸發 %";
   document.getElementById("tRateLab").textContent=isFCN?
-    "Interest rate 利息 %（年率）":"Flat Bonus Coupon 下限票息率 %";
+    "Interest rate 利息 %（年率）":"Flat Coupon 下限 %";
   document.getElementById("tRate").placeholder=isFCN?"例如輸入 10，自動進位至 10.08":"例如 5.00";
   document.getElementById("tOverrideWrap").hidden=isFCN;
   document.getElementById("pbeExplain").hidden=isFCN;
@@ -4645,5 +4645,37 @@ img,canvas,svg,table{max-width:100%}
 html{background:var(--bg,#0b1522)!important}
 body{background:var(--bg,#0b1522)!important;background-image:none!important}
 .ds-header,.rd-header,.topbar,.mr-tabs,.rt-tabs,nav#tabs,#tabs.tabs,.ds-sf-bar,.shortcutbar,.bar{background:var(--bg,#0b1522)!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
-</style></body>
+</style><style id="terms-responsive-fix">/* Issuer Terms responsive: mobile 2-col, desktop grouped 4-col */
+.terms-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:2px 14px!important}
+.terms-grid>label{min-width:0!important;margin-top:12px!important;font-size:13px;line-height:1.45;overflow-wrap:break-word}
+.terms-grid input,.terms-grid select{box-sizing:border-box!important;width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;font-size:16px!important;padding:10px 12px!important}
+.terms-grid label:has(#tPrincipal){grid-column:span 2}
+#tOverrideWrap{grid-column:1/-1}
+#tRateHint{width:100%}
+@media(max-width:860px){.terms-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.terms-grid label:has(#tPrincipal){grid-column:span 2}}
+@media(max-width:640px){
+ .terms-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px 10px!important}
+ .terms-grid label:has(#tPrincipal),#tRateWrap,#tOverrideWrap{grid-column:1/-1!important}
+ #tRateHint{display:block!important;width:100%!important}
+}
+</style><style id="terms-redesign">/* Issuer Terms app-style redesign */
+#termsView{max-width:920px;margin:0 auto}
+#termsView h1{font-size:24px;margin:10px 0 4px}
+#termsView .panel{border-radius:18px!important;padding:18px!important;margin-top:14px!important}
+#termsView .panel h2{font-size:17px;margin:0 0 10px}
+#termsView .seg{display:flex;gap:22px;background:none!important;border:0!important;border-bottom:1px solid var(--line);border-radius:0!important;padding:0!important}
+#termsView .seg button{background:none!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;padding:10px 2px!important;font-weight:800;color:var(--muted)}
+#termsView .seg button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--gold)!important}
+#termsView .primary{background:linear-gradient(180deg,var(--gold2),var(--gold))!important;color:var(--on-gold)!important;border:0!important;border-radius:999px!important;padding:14px 22px!important;font-weight:800}
+#termsView details.terms-fold{margin:6px 0 10px}
+#termsView details.terms-fold>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--muted);padding:4px 0}
+#termsView details.terms-fold>summary::-webkit-details-marker{display:none}
+#indicatorToggles{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important}
+#indicatorToggles label{display:flex!important;align-items:center;gap:7px;min-width:0;margin:0!important;padding:9px 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;min-height:40px;box-sizing:border-box;white-space:normal;overflow:visible;line-height:1.35}
+#indicatorToggles input[type=checkbox]{width:18px;height:18px;min-height:18px;flex:0 0 auto;margin:0;accent-color:var(--gold)}
+@media(max-width:860px){#indicatorToggles{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:640px){#termsView .panel{padding:14px!important;border-radius:16px!important}#indicatorToggles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}#indicatorToggles label{padding:8px 9px;font-size:12.5px}}
+</style>
+<script id="terms-fold-script">(function(){try{document.querySelectorAll('#termsView .snapshot,#termsView .panel .sub').forEach(function(p){if(p.closest('details'))return;var d=document.createElement('details');d.className='terms-fold';var sm=document.createElement('summary');sm.textContent='說明 ▾';p.parentNode.insertBefore(d,p);d.appendChild(sm);d.appendChild(p);});}catch(e){}})();</script>
+</body>
 </html>
