@@ -713,6 +713,8 @@ section.panel{margin-top:20px}
 
       <div class="summary" id="strip" aria-label="總數"></div>
 
+      <div class="chips" id="lifeChips"></div>
+
       <section class="panel price-panel" aria-label="收市價自動更新">
         <div class="price-head">
           <h2>收市價自動更新</h2>
@@ -751,7 +753,6 @@ section.panel{margin-top:20px}
         <button class="btn goldbtn" data-action="goto-security">安全設定</button>
         <p class="upload-compliance-note" id="termsheetComplianceNote" role="note"><strong>注意：</strong>請勿於公司電腦使用上載功能（合規問題），請使用個人裝置。</p>
       </div>
-      <div class="chips" id="lifeChips"></div>
 
       <section class="panel" id="ccyPanel" aria-label="貨幣總覽">
         <h3>貨幣總覽（金額按狀態）</h3>
@@ -6514,7 +6515,7 @@ try{
 </style>
 <script id="scrollfix-script">
 (function(){try{
- var SEL=[".shortcutbar","nav#tabs",".mr-tabs",".rt-tabs","#lifeChips","#tabs.tabs"];
+ var SEL=[".shortcutbar","nav#tabs",".mr-tabs",".rt-tabs","#tabs.tabs"];
  var bars=[];
  SEL.forEach(function(s){document.querySelectorAll(s).forEach(function(el){
    if(bars.indexOf(el)<0)bars.push(el);});});
@@ -6563,5 +6564,25 @@ try{
 }catch(e){console.error("scrollfix",e);}})();
 </script>
 <!-- /scrollfix-v1 -->
-<style id="qa-fix">.ds-header-in{max-width:920px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}body.locked .ds-header{display:block!important;z-index:110!important}body.locked #lockScreen{padding-top:84px!important;box-sizing:border-box}#themePicker{z-index:130!important}</style><style id="align-fix">/* desktop alignment: header/tabs/content same centered column */body .ds-header-in,body .rd-header{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 14px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 14px))!important}body .ds-sf-bar,body .mr-tabs,body .rt-tabs,body nav#tabs,body #tabs.tabs,body #lifeChips,body .shortcutbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 14px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 14px))!important}.ds-gear-menu{right:max(16px,calc((100vw - 920px)/2 + 14px))!important}@media print{.ds-sf-bar{display:none!important}}</style></body>
+<style id="qa-fix">.ds-header-in{max-width:920px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}body.locked .ds-header{display:block!important;z-index:110!important}body.locked #lockScreen{padding-top:84px!important;box-sizing:border-box}#themePicker{z-index:130!important}</style><style id="align-fix">/* desktop alignment: header/tabs/content same centered column */body .ds-header-in,body .rd-header{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 14px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 14px))!important}body .ds-sf-bar,body .mr-tabs,body .rt-tabs,body nav#tabs,body #tabs.tabs,body #lifeChips,body .shortcutbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 920px)/2 + 14px))!important;padding-right:max(16px,calc((100vw - 920px)/2 + 14px))!important}.ds-gear-menu{right:max(16px,calc((100vw - 920px)/2 + 14px))!important}@media print{.ds-sf-bar{display:none!important}}</style><style id="lifechips-move">#lifeChips{margin-top:14px;padding-top:2px}#lifeChips:not(.ds-lc-fixed){padding-left:0!important;padding-right:0!important}#lifeChips.ds-lc-fixed{position:fixed!important;z-index:70!important;margin:0!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border,rgba(128,128,128,.3))!important;box-sizing:border-box;padding-top:8px;padding-bottom:8px!important}body.locked #lifeChips{visibility:hidden}@media print{#lifeChips.ds-lc-fixed{position:static!important}}</style>
+<script id="lifechips-move-script">(function(){try{
+ var el=document.getElementById("lifeChips");if(!el)return;
+ var sp=document.createElement("div");sp.setAttribute("aria-hidden","true");el.parentNode.insertBefore(sp,el);
+ function hh(){var h=document.querySelector(".ds-header");return h?Math.ceil(h.getBoundingClientRect().height):53;}
+ function sync(){
+  var top=hh();var r=sp.getBoundingClientRect();
+  var stick=r.top<=top && !document.body.classList.contains("locked") && el.children.length;
+  if(stick){
+   if(!el.classList.contains("ds-lc-fixed")){sp.style.height=el.offsetHeight+"px";el.classList.add("ds-lc-fixed");}
+   el.style.top=top+"px";el.style.left="0";el.style.right="0";el.style.width="auto";
+  }else{
+   el.classList.remove("ds-lc-fixed");sp.style.height="0px";
+   el.style.top="";el.style.left="";el.style.right="";el.style.width="";
+  }
+ }
+ window.addEventListener("scroll",sync,{passive:true});
+ window.addEventListener("resize",sync);
+ setInterval(sync,400);sync();
+}catch(e){console.error("lifechips",e);}})();</script>
+</body>
 </html>
