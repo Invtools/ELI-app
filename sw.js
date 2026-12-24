@@ -2,7 +2,7 @@
    - HTML：network-first（有網永遠拎最新版，唔會俾舊版困住），離線先用 cache
    - 靜態檔（圖／manifest）：cache-first＋背景更新
    - 跨站數據 API：完全唔攔截，離線時由各頁自己顯示最後更新／快照標示 */
-var CACHE = "invtools-shell-v6";
+var CACHE = "invtools-shell-v7";
 var SHELL = [
   "./",
   "index.html",

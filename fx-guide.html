@@ -2841,5 +2841,69 @@ try{
 }catch(e){console.error("scrollfix",e);}})();
 </script>
 <!-- /scrollfix-v1 -->
-<style id="qa-fix">.ds-header-in{max-width:880px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}</style><style id="align-fix">/* desktop alignment: header/tabs/content same centered column */body .ds-header-in,body .rd-header{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 880px)/2 + 16px))!important;padding-right:max(16px,calc((100vw - 880px)/2 + 16px))!important}body .ds-sf-bar,body .mr-tabs,body .rt-tabs,body nav#tabs,body #tabs.tabs,body #lifeChips,body .shortcutbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 880px)/2 + 16px))!important;padding-right:max(16px,calc((100vw - 880px)/2 + 16px))!important}.ds-gear-menu{right:max(16px,calc((100vw - 880px)/2 + 16px))!important}@media print{.ds-sf-bar{display:none!important}}</style></body>
+<style id="qa-fix">.ds-header-in{max-width:880px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}</style><style id="align-fix">/* desktop alignment: header/tabs/content same centered column */body .ds-header-in,body .rd-header{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 880px)/2 + 16px))!important;padding-right:max(16px,calc((100vw - 880px)/2 + 16px))!important}body .ds-sf-bar,body .mr-tabs,body .rt-tabs,body nav#tabs,body #tabs.tabs,body #lifeChips,body .shortcutbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 880px)/2 + 16px))!important;padding-right:max(16px,calc((100vw - 880px)/2 + 16px))!important}.ds-gear-menu{right:max(16px,calc((100vw - 880px)/2 + 16px))!important}@media print{.ds-sf-bar{display:none!important}}</style><!-- fx-tabs-v1: 總覽/新聞/走勢/交叉盤 真分頁 -->
+<style id="fx-tabs-style">
+nav#tabs{display:flex!important;flex-wrap:nowrap!important;gap:2px!important;padding-top:0!important;padding-bottom:0!important;border-bottom:1px solid var(--line)}
+nav#tabs a{border:0!important;background:transparent!important;border-radius:0!important;padding:12px 14px 10px!important;color:var(--muted)!important;font-size:15px;font-weight:600;border-bottom:2px solid transparent!important;min-height:44px}
+nav#tabs a.on{color:var(--gold2)!important;border-bottom-color:var(--gold)!important;background:transparent!important}
+.fx-hide{display:none!important}
+#pairGrid .pair .rate{font-size:24px}
+#pairGrid .pair .comment{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.newsItem .origTitle{display:none!important}
+.crossRow.held{border-color:var(--gold)!important;box-shadow:inset 0 0 0 1px var(--gold)}
+.crossRow .heldBadge{display:none}
+.crossRow.held .heldBadge{display:inline-flex;color:var(--gold2);border:1px solid var(--gold);border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700}
+</style>
+<script id="fx-tabs-script">
+(function(){try{
+ var MAP={overview:["daily"],news:["news"],trend:["trend","tech"],cross:["cross"]};
+ var LABEL={overview:"總覽",news:"新聞",trend:"走勢",cross:"交叉盤"};
+ var nav=document.getElementById("tabs"); if(!nav)return;
+ nav.innerHTML=Object.keys(MAP).map(function(k){
+   return '<a href="#tab-'+k+'" data-fxtab="'+k+'" role="tab">'+LABEL[k]+'</a>';}).join("");
+ function show(k,scroll){
+   if(!MAP[k])k="overview";
+   ["daily","news","trend","tech","cross"].forEach(function(id){
+     var el=document.getElementById(id);
+     if(el)el.classList.toggle("fx-hide",MAP[k].indexOf(id)<0);});
+   nav.querySelectorAll("a").forEach(function(a){
+     var on=a.getAttribute("data-fxtab")===k;
+     a.classList.toggle("on",on);a.setAttribute("aria-selected",on?"true":"false");});
+   if(scroll)window.scrollTo({top:0,behavior:"instant"});
+   markHeld();
+ }
+ nav.addEventListener("click",function(e){
+   var a=e.target.closest("a[data-fxtab]");if(!a)return;
+   e.preventDefault();var k=a.getAttribute("data-fxtab");
+   try{history.replaceState(null,"","#tab-"+k);}catch(_){}
+   show(k,true);});
+ document.addEventListener("click",function(e){
+   if(e.target.closest("#pairGrid .pair,.crossRow")){
+     setTimeout(function(){show("trend",true);
+       try{history.replaceState(null,"","#tab-trend");}catch(_){}},30);}});
+ function markHeld(){
+   var sel=document.getElementById("holdSel");if(!sel||!sel.value)return;
+   document.querySelectorAll(".crossRow").forEach(function(el){
+     var held=el.getAttribute("data-base")===sel.value||el.getAttribute("data-pair-quote")===sel.value;
+     el.classList.toggle("held",held);
+     if(held&&!el.querySelector(".heldBadge")){
+       var b=document.createElement("span");b.className="heldBadge";b.textContent="持有 "+sel.value;
+       var hd=el.querySelector(".tileHd");if(hd)hd.appendChild(b);}});}
+ var holdSel=document.getElementById("holdSel");
+ if(holdSel)holdSel.addEventListener("change",function(){setTimeout(markHeld,50);});
+ new MutationObserver(function(){markHeld();}).observe(
+   document.getElementById("crossList"),{childList:true});
+ var hint=document.querySelector(".transHint");
+ if(hint)hint.textContent="中文標題置於上方，英文原文已摺埋；關閉翻譯或點按標題可睇原文。";
+ var h=(location.hash||"").replace("#","").replace(/^tab-/,"");
+ if(window.secObs)try{secObs.disconnect();}catch(_){}
+ var pg=document.getElementById("pairGrid"),sb=document.getElementById("summaryBox");
+ if(pg&&sb)sb.after(pg);
+ var init={daily:"overview",news:"news",trend:"trend",tech:"trend",cross:"cross",
+   overview:"overview"}[h];
+ if(!init&&/[?&]pair=/.test(location.search))init="trend";
+ show(init||"overview",false);
+}catch(e){console.error("fx-tabs",e);}})();
+</script>
+</body>
 </html>
