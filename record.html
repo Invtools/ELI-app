@@ -640,7 +640,7 @@ h3{font-size:15px;font-weight:700}
 body{padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 main{padding-top:16px}
 .head-row{display:none!important}
-body.locked .ds-header,body.form-open .ds-header,body.modal-open .ds-header,
+body.form-open .ds-header,body.modal-open .ds-header,
 body.locked .ds-fab,body.form-open .ds-fab,body.modal-open .ds-fab,body.notice-open .ds-fab{display:none!important}
 /* KPI row */
 .summary{background:var(--surface);border:1px solid var(--border);border-radius:14px;
@@ -5275,8 +5275,6 @@ function showLock() {
       '<button class="btn" data-action="lock-forgot">忘記密碼</button></div>' +
       '<div class="forgot-box" id="forgotBox"></div>';
   }
-  card.insertAdjacentHTML("beforeend",
-    '<div class="lock-actions"><button class="btn" data-action="theme-open">主題配色</button></div>');
   var first = document.getElementById("lock-pw");
   if (first && !document.getElementById("lockBioBtn"))
     setTimeout(function () { try { first.focus(); } catch (e) {} }, 60);
@@ -6565,5 +6563,5 @@ try{
 }catch(e){console.error("scrollfix",e);}})();
 </script>
 <!-- /scrollfix-v1 -->
-<style>body.locked .ds-header{display:block!important;z-index:90!important}body.locked #lockScreen,body.locked #lockView{padding-top:84px!important;box-sizing:border-box}</style></body>
+<style id="qa-fix">.ds-header-in{max-width:920px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}body.locked .ds-header{display:block!important;z-index:110!important}body.locked #lockScreen{padding-top:84px!important;box-sizing:border-box}#themePicker{z-index:130!important}</style></body>
 </html>

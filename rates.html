@@ -889,10 +889,16 @@ try{
      if(when&&b&&!when.dataset.rt){when.dataset.rt="1";
        var cnt=card.querySelector(".count"),days="";
        if(cnt&&cnt.dataset.at){var d=Math.ceil((new Date(cnt.dataset.at)-new Date())/86400000);
-         days=d>0?d+" 日後":(d===0?"今日":"");}
+         days=d;}
        var dateEl=when.querySelector(".d"),date=dateEl?dateEl.textContent.trim():"";
        var exp=expected(b);
-       when.innerHTML='<div class="rt-line">'+(b.lpr?"下次報價":"下次議息")+'：<b></b>'+(days?" · "+days:"")+(exp?' · <span class="rt-exp '+exp.cls+'"></span>':"")+"</div>";
+       when.innerHTML='<div class="rt-line">'+(b.lpr?"下次報價":"下次議息")+'：<b></b>'+(exp?' · <span class="rt-exp '+exp.cls+'"></span>':"")+"</div>";
+       var rateEl=card.querySelector(".rate");
+       if(rateEl&&days!==""&&!card.querySelector(".rt-count")){
+         var cd=document.createElement("div");cd.className="rt-count";
+         cd.textContent=(b.lpr?"報價倒數 ":"議息倒數 ")+(days>0?days+"日":(days===0?"今日":"已過"));
+         var wrap=document.createElement("div");wrap.className="rt-ratewrap";
+         rateEl.parentNode.insertBefore(wrap,rateEl);wrap.appendChild(rateEl);wrap.appendChild(cd);}
        when.querySelector("b").textContent=date;
        if(exp)when.querySelector(".rt-exp").textContent=exp.text;
      }
@@ -984,5 +990,5 @@ try{
 }catch(e){console.error("scrollfix",e);}})();
 </script>
 <!-- /scrollfix-v1 -->
-<style>.chart,details.ds-section:has(.chart){display:none!important}</style></body>
+<style>.chart,details.ds-section:has(.chart){display:none!important}</style><style id="qa-fix">.ds-header-in{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}.rt-count{text-align:right;font-size:12px;font-weight:700;color:var(--gold-ink,#b8860b);margin-top:2px;white-space:nowrap}</style></body>
 </html>
