@@ -1394,7 +1394,15 @@ function sourceOf(link,fallback){
 /* 非外匯題材（加密貨幣、私隱罰款、反壟斷等）唔標貨幣，除非標題明寫貨幣對；
    避免「Google 私隱罰款」「Bitcoin 上升」之類因內文提及美元而誤標 USD。 */
 function isNonFxTopic(text){
-  return /bitcoin|ethereum|solana|dogecoin|\bcrypto(?:currency|currencies)?\b|比特幣|以太幣|加密貨幣|虛擬貨幣|\bprivacy\b|antitrust|私隱|隱私|反壟斷|反垄断|\bFTC\b|Federal Trade Commission|罰款|罚款|被罰|被罚|\bfines?\b|\bfined\b|penalt(?:y|ies)|lawsuit|訴訟|诉讼/i.test(String(text||""));
+  return /bitcoin|ethereum|solana|dogecoin|\bcrypto(?:currency|currencies)?\b|比特幣|以太幣|加密貨幣|虛擬貨幣|\bprivacy\b|antitrust|私隱|隱私|反壟斷|反垄断|\bFTC\b|Federal Trade Commission|聯邦貿易委員會|联邦贸易委员会|貿易委員會|贸易委员会|谷歌|\bGoogle\b|罰款|罚款|被罰|被罚|罰金|罚金|賠款|赔款|和解金|支付[^。！？!?]{0,24}(?:億|亿|萬|万)?\s*(?:美元|美金)|\bfines?\b|\bfined\b|penalt(?:y|ies)|lawsuit|訴訟|诉讼/i.test(String(text||""));
+}
+/* 金額入面嘅「美元／dollars」只係計價單位，唔係貨幣走勢訊號：
+   「支付10億美元」唔應該標 USD。標籤／方向判斷前先剝走金額短語。 */
+function stripAmountMentions(text){
+  return String(text||"")
+    .replace(/\d[\d,.]*\s*(?:億|亿|萬|万|兆)?\s*(?:美元|美金)/g," ")
+    .replace(/\d[\d,.]*\s*(?:million|billion|trillion)\s+(?:U\.?S\.?\s+)?dollars?/gi," ")
+    .replace(/(?:U\.?S\.?\s*)?\$\s*\d[\d,.]*\s*(?:million|billion|trillion)?/gi," ");
 }
 function hasPairMention(text){
   return /\b(AUD|NZD|USD|EUR|GBP|JPY|CAD|CHF|CNY|HKD|CNH)\s*\/\s*(AUD|NZD|USD|EUR|GBP|JPY|CAD|CHF|CNY|HKD|CNH)\b/i.test(String(text||""));
@@ -1407,12 +1415,13 @@ function hasGenericFxSignal(text){
 function tagCurrencies(title,desc){
   var t=String(title||"");
   if(isNonFxTopic(t)&&!hasPairMention(t)) return [];
+  t=stripAmountMentions(t);
   var tags=CODES.filter(function(c){ return CUR_NEWS[c].re.test(t); });
   /* 裸 dollar 一般指美元，但澳元／加元／紐元／港元等限定詞除外 */
   if(/\bdollar\b/i.test(t)&&!/\b(Australian|Canadian|New Zealand|Hong Kong|Singapore|Taiwan(?:ese)?|Aussie|Kiwi)\s+dollar\b/i.test(t)
      &&tags.indexOf("USD")<0) tags.push("USD");
   if(!tags.length&&desc&&hasGenericFxSignal(t)&&!isNonFxTopic(t)){
-    tags=CODES.filter(function(c){ return CUR_NEWS[c].re.test(desc); });
+    tags=CODES.filter(function(c){ return CUR_NEWS[c].re.test(stripAmountMentions(desc)); });
   }
   return tags;
 }
@@ -1424,7 +1433,7 @@ function normalizeItems(items,fallbackSource,opts){
     var desc=stripHtml(it.description||it.content||"");
     if(desc.length>180) desc=desc.slice(0,180)+"…";
     var tags=tagCurrencies(title,desc);
-    if(opts.tag&&tags.indexOf(opts.tag)<0) tags.push(opts.tag);
+    if(opts.tag&&tags.indexOf(opts.tag)<0&&!(isNonFxTopic(title)&&!hasPairMention(title))) tags.push(opts.tag);
     return {title:title,link:link,desc:desc,
       date:it.dateObj||parseNewsDate(it.pubDate),
       source:opts.keepPublisher?sourceOf(link,fallbackSource):(opts.source||it.source||fallbackSource||sourceOf(link)),
@@ -1660,6 +1669,7 @@ function blankScores(){ var o={}; CODES.forEach(function(c){o[c]=0;}); return o;
 function absorbStance(scores, blob){
   if(!blob) return;
   String(blob).split(/[。！？!?；;\n]+/).forEach(function(sent){
+    sent=stripAmountMentions(sent);
     if(!sent.trim()) return;
     /* 非外匯題材句子唔分類（明寫貨幣對除外） */
     if(isNonFxTopic(sent)&&!hasPairMention(sent)) return;
