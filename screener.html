@@ -4493,5 +4493,113 @@ try{
 }catch(e){console.error("scrollfix",e);}})();
 </script>
 <!-- /scrollfix-v1 -->
-<style id="qa-fix">.ds-header-in{max-width:1080px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}</style><style id="align-fix">/* desktop alignment: header/tabs/content same centered column */body .ds-header-in,body .rd-header{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 1080px)/2 + 16px))!important;padding-right:max(16px,calc((100vw - 1080px)/2 + 16px))!important}body .ds-sf-bar,body .mr-tabs,body .rt-tabs,body nav#tabs,body #tabs.tabs,body #lifeChips,body .shortcutbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 1080px)/2 + 16px))!important;padding-right:max(16px,calc((100vw - 1080px)/2 + 16px))!important}.ds-gear-menu{right:max(16px,calc((100vw - 1080px)/2 + 16px))!important}@media print{.ds-sf-bar{display:none!important}}</style></body>
+<style id="qa-fix">.ds-header-in{max-width:1080px!important;margin-left:auto!important;margin-right:auto!important}.ds-sf-bar{margin-left:auto!important;margin-right:auto!important;background:color-mix(in srgb,var(--bg,#0b1522) 96%,transparent)!important}.ds-gear-menu{z-index:125!important}</style><style id="align-fix">/* desktop alignment: header/tabs/content same centered column */body .ds-header-in,body .rd-header{max-width:none!important;width:100%!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 1080px)/2 + 16px))!important;padding-right:max(16px,calc((100vw - 1080px)/2 + 16px))!important}body .ds-sf-bar,body .mr-tabs,body .rt-tabs,body nav#tabs,body #tabs.tabs,body #lifeChips,body .shortcutbar{left:0!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;padding-left:max(16px,calc((100vw - 1080px)/2 + 16px))!important;padding-right:max(16px,calc((100vw - 1080px)/2 + 16px))!important}.ds-gear-menu{right:max(16px,calc((100vw - 1080px)/2 + 16px))!important}@media print{.ds-sf-bar{display:none!important}}</style>
+<!-- appfeel-v1: screener app-like presentation, logic unchanged -->
+<style id="appfeel-style">
+body{padding-bottom:96px}
+#openTermsBtn{position:fixed!important;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:65;width:auto!important;margin:0!important;padding:14px 20px!important;border-radius:999px!important;font-size:15px!important;font-weight:800;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#openTermsBtn.af-hide{display:none!important}
+.suggest-controls{gap:10px}
+.suggest-controls .control-row{display:block!important;min-width:0}
+.suggest-controls .control-lab{display:block;margin-bottom:6px}
+.suggest-controls .seg{display:flex!important;width:100%;min-width:0;box-sizing:border-box}
+#lookupPanel .step-hint{display:none!important}
+#lookupPanel #lookupForm{flex-wrap:nowrap}
+#lookupPanel #lookupCode{min-width:0}
+#lookupPanel #lookupBtn{padding:13px 16px!important}
+.suggest-controls .control-row{align-items:center}
+.suggest-controls [data-suggest-market]{flex:1;padding:12px 0!important;font-size:15px!important;font-weight:800}
+.suggest-controls .seg:has([data-suggest-strategy]){display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+.suggest-controls .seg:has([data-suggest-strategy])::-webkit-scrollbar{display:none}
+.suggest-controls [data-suggest-strategy]{flex:0 0 auto;scroll-snap-align:start;min-width:104px;padding:14px 12px!important;border-radius:14px!important;font-size:14px!important;font-weight:700;white-space:nowrap}
+.suggest-controls [data-suggest-size]{flex:1;padding:10px 0!important}
+.sbasket{border-radius:18px!important;padding:16px!important}
+.sbasket h3{font-size:19px!important;line-height:1.35}
+.sbasket .tagline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.sbasket .member{border-radius:14px!important}
+.sbasket .mgrade{display:inline-block;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--gold,#d9b45c) 22%,transparent);color:var(--gold-ink,var(--gold,#d9b45c));font-weight:800;font-size:13px;line-height:1.3;text-align:center}
+.sbasket .mstats .af-price{font-size:17px}
+.sbasket .mstats .af-price b{font-size:21px;font-variant-numeric:tabular-nums}
+.af-detail{margin-top:10px;border-top:1px solid var(--border,var(--line,rgba(128,128,128,.25)))}
+.af-detail>summary{cursor:pointer;list-style:none;padding:10px 2px;font-size:13px;font-weight:700;color:var(--dim,var(--muted,#8a94a6))}
+.af-detail>summary::-webkit-details-marker{display:none}
+#lookupPanel #lookupForm{display:flex;gap:8px}
+#lookupPanel #lookupCode{flex:1;font-size:16px;border-radius:999px!important;padding:13px 18px!important}
+#lookupPanel #lookupBtn{border-radius:999px!important;white-space:nowrap}
+.af-recent{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.af-recent .af-lab{font-size:12px;color:var(--dim,var(--muted,#8a94a6));font-weight:700}
+.af-recent button{border:1px solid var(--border,var(--line,rgba(128,128,128,.4)));background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer;min-height:36px}
+#pool{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:900px){#pool{grid-template-columns:1fr 1fr}}
+#pool .cand{border-radius:16px!important;padding:14px 16px!important;margin:0!important}
+#pool .cand .rank{display:inline-flex;min-width:34px;justify-content:center;padding:3px 8px;margin-right:8px;border-radius:999px;background:color-mix(in srgb,var(--gold,#d9b45c) 20%,transparent);color:var(--gold-ink,var(--gold,#d9b45c));font-weight:800;font-variant-numeric:tabular-nums}
+#pool .cand .nm{font-size:17px;font-weight:800}
+#pool .cand .pr{font-size:24px!important;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+#pool .cand .ch{text-align:right;font-variant-numeric:tabular-nums}
+#pool .cand .grade{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:999px;font-weight:800;font-size:13px}
+#pool .cand .scorelab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+@media print{#openTermsBtn{display:none!important}}
+</style>
+<script id="appfeel-script">
+(function(){try{
+ /* FAB: terms button bottom-right, hidden in terms view */
+ var lb=document.getElementById('lookupBtn');if(lb)lb.textContent='查詢 →';
+ var fab=document.getElementById('openTermsBtn'),tv=document.getElementById('termsView');
+ function syncFab(){if(fab&&tv)fab.classList.toggle('af-hide',!tv.hidden);}
+ if(tv)new MutationObserver(syncFab).observe(tv,{attributes:true,attributeFilter:['hidden']});
+ syncFab();
+ /* result cards: price big + detail fold */
+ function dressSuggest(){
+   document.querySelectorAll('#suggestOut .sbasket:not([data-af])').forEach(function(card){
+     card.dataset.af='1';
+     card.querySelectorAll('.mstats span').forEach(function(sp){
+       if(sp.textContent.indexOf('現價')===0)sp.classList.add('af-price');});
+     var det=document.createElement('details');det.className='af-detail';
+     det.innerHTML='<summary>詳情 · 選擇原因／風險警告 ▾</summary>';
+     var actions=card.querySelector('.actions');
+     ['.sstats','.note','h4','.reasons'].forEach(function(sel){
+       card.querySelectorAll(sel).forEach(function(n){det.appendChild(n);});});
+     if(actions)card.insertBefore(det,actions);else card.appendChild(det);
+   });
+ }
+ var so=document.getElementById('suggestOut');
+ if(so)new MutationObserver(dressSuggest).observe(so,{childList:true});
+ dressSuggest();
+ /* pool ranking rows: detail fold */
+ function dressPool(){
+   document.querySelectorAll('#pool .cand:not([data-af])').forEach(function(card){
+     card.dataset.af='1';
+     var det=document.createElement('details');det.className='af-detail';
+     det.innerHTML='<summary>詳情 · 指標／原因／操作 ▾</summary>';
+     Array.prototype.slice.call(card.children).forEach(function(n){
+       if(n.classList.contains('metrics')||n.classList.contains('reasons')||
+          n.classList.contains('actions')||n.classList.contains('trendwrap')||
+          n.querySelector&&n.querySelector('canvas,svg'))det.appendChild(n);});
+     card.appendChild(det);
+   });
+ }
+ var pool=document.getElementById('pool');
+ if(pool)new MutationObserver(dressPool).observe(pool,{childList:true});
+ dressPool();
+ /* recent lookups */
+ var KEY='screener-recent-lookups-v1',form=document.getElementById('lookupForm'),
+     input=document.getElementById('lookupCode');
+ function recents(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return[];}}
+ var box=document.createElement('div');box.className='af-recent';
+ function renderRecent(){
+   var r=recents();box.innerHTML=r.length?'<span class="af-lab">最近查詢</span>':'';
+   r.forEach(function(q){var b=document.createElement('button');b.type='button';b.textContent=q;
+     b.onclick=function(){input.value=q;form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event('submit',{cancelable:true}));};
+     box.appendChild(b);});
+ }
+ if(form&&input){form.parentNode.insertBefore(box,form.nextSibling);renderRecent();
+   form.addEventListener('submit',function(){
+     var q=input.value.trim();if(!q)return;
+     var r=[q].concat(recents().filter(function(x){return x!==q;})).slice(0,6);
+     try{localStorage.setItem(KEY,JSON.stringify(r));}catch(e){}
+     setTimeout(renderRecent,50);});}
+}catch(e){console.error('appfeel',e);}})();
+</script>
+<!-- /appfeel-v1 -->
+</body>
 </html>
