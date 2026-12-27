@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><meta name="theme-color" content="#0b1522"><script>
+function __holId(){
+  var L={2025:["01-29","05-31","10-06"],2026:["02-17","06-19","09-25"],2027:["02-06","06-09","09-15"],2028:["01-26","05-28","10-03"],2029:["02-13","06-16","09-22"],2030:["02-03","06-05","09-12"]};
+  var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),list=[];
+  for(var y=now.getFullYear()-1;y<=now.getFullYear()+1;y++){
+    var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),em=Math.floor((h+l-7*m+114)/31),ed=((h+l-7*m+114)%31)+1;
+    list.push(["newyear",y,1,1],["valentine",y,2,14],["easter",y,em,ed],["halloween",y,10,31],["christmas",y,12,25]);
+    if(L[y]){var ids=["cny","dragonboat","midautumn"];for(var j=0;j<3;j++){var pp=L[y][j].split("-");list.push([ids[j],y,Number(pp[0]),Number(pp[1])]);}}
+  }
+  var best=null,next=null;
+  list.forEach(function(x){var diff=Math.round((new Date(x[1],x[2]-1,x[3])-today)/86400000);
+    if(diff<=14&&diff>=-3){if(!best||Math.abs(diff)<Math.abs(best[1]))best=[x[0],diff];}
+    else if(diff>0&&(!next||diff<next[1]))next=[x[0],diff];});
+  return (best||next||["christmas"])[0];
+}
+try{
+  var __t=localStorage.getItem("eli-fenxiang-theme-v1");
+  if(__t==="green"||__t==="burgundy")__t="navy";
+  if(__t==="holiday")__t="hol-"+__holId();
+  if(__t&&__t!=="system")document.documentElement.setAttribute("data-theme",__t);
+}catch(e){}
+</script><title>本週回顧＋下週前瞻 2026-12-27 · Invtools</title><style>
+:root{--bg:#0b1522;--surface:#152238;--surface2:#1b2c47;--text:#eef2f7;--dim:#93a3b8;--border:#263650;--gold:#d9b45c;--gold-ink:#d9b45c;--on-gold:#10243e}
+[data-theme="navy"]{--bg:#0b1522;--surface:#152238;--surface2:#1b2c47;--text:#eef2f7;--dim:#93a3b8;--border:#263650;--gold:#d9b45c;--gold-ink:#d9b45c;--on-gold:#10243e}
+[data-theme="grey"]{--bg:#17181a;--surface:#222428;--surface2:#2c2f34;--text:#f2f3f5;--dim:#a7adb8;--border:#3a3e45;--gold:#c9a86a;--gold-ink:#dcc08a;--on-gold:#1a1408}
+[data-theme="black"]{--bg:#000;--surface:#0d0d0f;--surface2:#17171a;--text:#f5f5f7;--dim:#a1a1aa;--border:#2c2c30;--gold:#d9b45c;--gold-ink:#e3c878;--on-gold:#141003}
+[data-theme="light"]{--bg:#f4f6f9;--surface:#fff;--surface2:#eef2f7;--text:#16283f;--dim:#5b6b7f;--border:#dde3ec;--gold:#b98a2f;--gold-ink:#8a6414;--on-gold:#10243e}
+[data-theme="eva"]{--bg:#1a0b2e;--surface:#2b1650;--surface2:#3a1f68;--text:#f5f0ff;--dim:#c9b8e8;--border:#5a3a8a;--gold:#8cff00;--gold-ink:#a6ff4d;--on-gold:#102500}
+[data-theme="hol-christmas"]{--bg:#0a2418;--surface:#123524;--surface2:#17452f;--text:#f2f7f0;--dim:#b9d2c0;--border:#2c5f43;--gold:#e3b341;--gold-ink:#f0c75e;--on-gold:#241a00}
+[data-theme="hol-newyear"]{--bg:#14100a;--surface:#211a10;--surface2:#2a2115;--text:#faf3e3;--dim:#d8c9a8;--border:#4d3d22;--gold:#f2c14e;--gold-ink:#f6cd6b;--on-gold:#241a00}
+[data-theme="hol-cny"]{--bg:#3d0a0a;--surface:#571111;--surface2:#671818;--text:#fff5e6;--dim:#f0c9a8;--border:#8a3434;--gold:#ffd166;--gold-ink:#ffd166;--on-gold:#3d0a0a}
+[data-theme="hol-valentine"]{--bg:#2b0f1e;--surface:#3f1730;--surface2:#4d1e3b;--text:#fff0f6;--dim:#eec2d6;--border:#7a3a5c;--gold:#ffb3c9;--gold-ink:#ffc2d4;--on-gold:#3f0f24}
+[data-theme="hol-easter"]{--bg:#f6f1fb;--surface:#fff;--surface2:#faf6ff;--text:#3d2b52;--dim:#6f5b8a;--border:#ddd0ee;--gold:#d98a1f;--gold-ink:#9a5b00;--on-gold:#2b1a00}
+[data-theme="hol-dragonboat"]{--bg:#06231f;--surface:#0b352e;--surface2:#0f443b;--text:#eafff8;--dim:#a9d8cb;--border:#1f6657;--gold:#e8c95a;--gold-ink:#f0d67c;--on-gold:#241d00}
+[data-theme="hol-midautumn"]{--bg:#0a1633;--surface:#12224d;--surface2:#182c61;--text:#f4f7ff;--dim:#b3c2e8;--border:#2c447e;--gold:#ffd166;--gold-ink:#ffd98a;--on-gold:#2b1d00}
+[data-theme="hol-halloween"]{--bg:#0d0a08;--surface:#1c1510;--surface2:#261c15;--text:#fff4e6;--dim:#d8bfa8;--border:#4d3822;--gold:#b388ff;--gold-ink:#c9a8ff;--on-gold:#1e0a33}
+
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;padding:0 14px calc(40px + env(safe-area-inset-bottom))}
+div[style*="position:sticky"]{background:var(--bg)!important;border-bottom:1px solid var(--border)!important;margin:0 -14px;padding-top:calc(20px + env(safe-area-inset-top))!important;padding-bottom:14px!important}
+div[style*="position:sticky"] a{color:var(--gold-ink)!important;border-color:var(--gold)!important}
+.pdfHint{color:var(--dim)}.page{width:auto;max-width:920px;height:auto;min-height:0;margin:16px auto;padding:26px 20px;background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:visible}
+.foot{position:static;margin-top:22px;color:var(--dim);border-top:1px solid var(--border);font-size:12px}
+h1{font-size:34px;color:var(--text)}h2.sec{font-family:serif;font-size:24px;color:var(--gold-ink);border-bottom-color:var(--gold)}
+h2.sub{font-size:20px}p{font-size:16px;line-height:1.8}
+.card,.chart,.fx,.mini div,table{background:var(--surface2);border-color:var(--border)}
+.chart figcaption{color:var(--text)}.val,.fval{fill:var(--gold-ink)}.lab,.flab{fill:var(--dim)}
+.axis{stroke:var(--dim)}.grid{stroke:var(--border)}
+.kicker{color:var(--gold-ink)}.date,.toc,.note,.fxlab,.legend{color:var(--dim)}
+.tile{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.tile b{color:var(--gold-ink)}
+.track{background:var(--border)}.track .cur{background:var(--gold)}
+.warn{background:var(--surface2)}.risk{background:var(--surface2)}
+th,td{border-color:var(--border)}th{background:var(--gold);color:var(--on-gold)}
+div[style*="max-width:760px"]{color:var(--dim)!important;border-top-color:var(--border)!important}
+@media(max-width:640px){.tiles,.fxgrid,.mini{grid-template-columns:1fr}.toc{columns:1}h1{font-size:28px}}
+@media print{
+@page{size:A4;margin:0}
+*{box-sizing:border-box;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body{margin:0;font-family:'Noto Sans CJK TC','Noto Sans',sans-serif;background:#f7f3ea;color:#1c2b3a}
+.page{width:210mm;height:297mm;padding:16mm 17mm 14mm;background:#f7f3ea;page-break-after:always;position:relative;overflow:hidden}
+.page:last-child{page-break-after:auto}
+.foot{position:absolute;left:17mm;right:17mm;bottom:8mm;display:flex;justify-content:space-between;font-size:8.5pt;color:#7a6a4a;border-top:1px solid #ddd2ba;padding-top:2mm}
+h2.sec{font-family:'Noto Serif CJK TC',serif;font-size:19pt;color:#123a5c;border-bottom:2.5px solid #c99a2c;padding-bottom:2.5mm;margin:0 0 6mm}
+h2.sub{font-size:16pt}
+p{font-size:11.5pt;line-height:1.85;margin:0 0 5mm;text-align:justify}
+.card{background:#fffdf7;border:1px solid #e3d8bf;border-radius:4mm;padding:6mm}
+.chart{background:#fffdf7;border:1px solid #e3d8bf;border-radius:4mm;padding:5mm 6mm 3mm;margin:0 0 5mm}
+.chart figcaption{font-weight:700;font-size:12.5pt;color:#123a5c;margin-bottom:2mm}
+.chart svg{width:100%;height:auto;display:block}
+.axis{stroke:#8a7d5f;stroke-width:1.5}.grid{stroke:#e7dec9;stroke-width:1}
+.val{font-size:15px;font-weight:700;fill:#123a5c}.lab{font-size:13px;fill:#445}
+.flab{font-size:12.5px;fill:#1c2b3a}.fval{font-size:12px;font-weight:700;fill:#123a5c}
+.note{font-size:9pt;color:#6b5d3f;line-height:1.5;margin-top:1mm}
+.legend{font-size:10pt;margin-bottom:1mm}.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+.sw.ytd{background:#c99a2c}.sw.yr{background:#1d4e79}
+.kicker{letter-spacing:.35em;color:#a07c1f;font-weight:700;font-size:10pt}
+h1{font-family:'Noto Serif CJK TC',serif;font-size:34pt;line-height:1.25;color:#123a5c;margin:6mm 0 3mm}
+.date{font-size:14pt;color:#5a4a26;margin-bottom:8mm}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin:6mm 0}
+.tile{background:#123a5c;color:#fff;border-radius:4mm;padding:5mm}
+.tile b{display:block;font-size:19pt;color:#f2c94c;margin-top:1mm}.tile span{font-size:10pt}
+.toc{columns:2;font-size:11pt;line-height:2;color:#33475c}
+.fxgrid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;margin-bottom:3mm}
+.fx{background:#fffdf7;border:1px solid #e3d8bf;border-radius:3mm;padding:4mm}
+.fxhead{display:flex;justify-content:space-between;font-size:10.5pt;margin-bottom:4mm}
+.fxhead span{color:#a07c1f;font-weight:700}
+.track{position:relative;height:8px;background:#e9e1cd;border-radius:4px;margin:2mm 1mm}
+.track i{position:absolute;top:0;height:8px;border-radius:4px}
+.track .sup{background:#2f7fb8}.track .res{background:#c0392b}
+.track .cur{width:12px;height:12px;background:#123a5c;border:2px solid #fff;border-radius:50%;top:-4px;transform:translateX(-50%)}
+.fxlab{display:flex;justify-content:space-between;font-size:8.5pt;color:#445;margin-top:2.5mm}
+.warn{background:#fdf0ec;border:1.5px solid #c0392b;border-radius:4mm;padding:5mm 6mm}
+.warn .tag{color:#b42318;font-weight:700;font-size:12pt;margin-bottom:3mm}
+.risk{border-left:5px solid #c99a2c;background:#fffdf7;padding:4mm 5mm;margin-bottom:5mm}
+.risk p{margin:0}
+.compact p{line-height:1.65;margin-bottom:3.5mm}
+.compact h2.sec{margin-bottom:4mm}
+.compact .warn{padding:4mm 5mm}
+p.left{text-align:left;overflow-wrap:anywhere}
+.mini{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;margin:5mm 0}
+.mini div{background:#fffdf7;border:1px solid #e3d8bf;border-radius:3mm;padding:4mm;font-size:10pt}
+.mini b{display:block;font-size:15pt;color:#123a5c;margin-top:1mm}
+table{width:100%;border-collapse:collapse;background:#fffdf7;font-size:10.5pt;margin:4mm 0}
+th,td{border:1px solid #e3d8bf;padding:3mm;text-align:left}th{background:#123a5c;color:#fff}
+
+body{padding:0}
+}
+
+</style>
+
+
+
+<style id="rd-style">
+/* ===== ui-redesign-test override (screen only; print untouched) ===== */
+@media screen{
+*{font-variant-numeric:tabular-nums}
+.rd-header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;
+ padding:calc(10px + env(safe-area-inset-top)) 16px 10px;margin:0 -16px;
+ background:color-mix(in srgb,var(--bg) 88%,transparent);
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ border-bottom:1px solid var(--border)}
+.rd-back{flex:none;text-decoration:none;color:var(--text);font-size:14px;font-weight:700;
+ padding:7px 10px;margin-left:-10px;border-radius:10px}
+.rd-back:active{background:var(--surface2)}
+.rd-title{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-title small{display:block;font-size:11px;font-weight:600;color:var(--dim);letter-spacing:1.5px}
+}
+@media print{.rd-header,.rd-strip,.rd-filter,.rd-banner,.rd-htitle{display:none!important}}
+
+@media screen{
+body{padding:0 16px calc(40px + env(safe-area-inset-bottom));font-size:14px}
+div[style*="position:sticky"]{margin:0 -16px!important;justify-content:flex-start!important;align-items:center;flex-wrap:wrap!important;
+ gap:6px!important;padding:calc(10px + env(safe-area-inset-top)) 16px 10px!important;
+ background:color-mix(in srgb,var(--bg) 88%,transparent)!important;
+ -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+div[style*="position:sticky"] a{color:var(--text)!important;border:0!important;border-radius:10px!important;
+ padding:7px 8px!important;font-size:14px;white-space:nowrap}
+div[style*="position:sticky"] a:active{background:var(--surface2)}
+#pdfBtn{background:var(--gold)!important;color:var(--on-gold)!important;border-radius:10px!important;
+ padding:8px 14px!important;font-size:14px!important;white-space:nowrap}
+.rd-htitle{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:700;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.rd-htitle{display:none}
+ div[style*="position:sticky"]{justify-content:space-between!important}}
+div[style*="max-width:920px"]{border:1px solid var(--border)!important;border-radius:10px!important;
+ color:var(--dim)!important;font-size:12px!important;font-weight:600!important;padding:8px 12px!important}
+.pdfHint{font-size:12px!important;color:var(--dim)}
+.rd-banner{max-width:760px;margin:14px auto 0;border:1px solid var(--border);border-radius:10px;
+ color:var(--dim);font-size:12px;font-weight:600;text-align:center;padding:8px 12px}
+.page{max-width:760px;margin:0 auto;padding:20px 2px 4px;background:transparent;border:0;border-radius:0}
+section.page+section.page{border-top:1px solid var(--border);margin-top:8px}
+body .kicker{color:var(--dim);letter-spacing:.2em}
+body h1{font-size:26px;line-height:1.35}
+body h2{font-size:17px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:8px;margin:6px 0 14px}
+body h3{font-size:15px;font-weight:700;border-left:2px solid var(--gold);padding-left:10px}
+body p{font-size:15px;line-height:1.8}
+body .lead{font-size:15.5px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{flex:none;background:var(--surface);border-radius:14px;padding:14px}
+body .tile .l{color:var(--dim)}
+body .tile .n{font-size:19px;color:var(--gold-ink)}
+body .card{background:var(--surface);border-radius:14px;padding:14px 16px;box-shadow:none}
+body .callout{background:var(--surface);border-left:2px solid var(--gold);border-radius:0 14px 14px 0}
+table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+th{background:var(--surface2)}
+#pdfModal button{border-radius:10px!important}
+}
+</style>
+</head><body><div style="position:sticky;top:0;z-index:10;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:calc(20px + env(safe-area-inset-top)) 12px 14px;background:var(--surface);border-bottom:1px solid #dde3ec">
+<a href="../reports.html" style="text-decoration:none;font-weight:800;color:#8a6414;border:1px solid #b98a2f;border-radius:999px;padding:9px 18px">‹ 報告列表</a>
+<button type="button" id="pdfBtn" style="font-weight:800;color:#10243e;background:#d9b45c;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:16px">列印／儲存 PDF</button>
+<a href="../index.html" style="text-decoration:none;font-weight:800;color:#8a6414;border:1px solid #b98a2f;border-radius:999px;padding:9px 18px">‹ 首頁</a></div<div style="max-width:920px;margin:14px auto 0;padding:10px 14px;border:1px solid var(--gold,#d9b45c);border-radius:12px;text-align:center;font-size:13px;font-weight:700;color:var(--gold-ink,#d9b45c)">只供內部同事參考，請勿轉發客戶</div>
+<style>@media print{div[style*="position:sticky"],.pdfHint{display:none!important}}</style><div id="pdfModal" hidden style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.62);align-items:flex-end;justify-content:center">
+<div role="dialog" aria-label="儲存報告" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:560px">
+<div style="font-size:20px;font-weight:800;margin-bottom:8px">儲存呢份報告</div>
+<p style="font-size:15px;line-height:1.7;margin:0 0 14px">iPhone 主畫面 App 入面直接列印多數冇反應，請揀下面其中一個方法：</p>
+<button type="button" id="shareFileBtn" style="display:block;width:100%;font-size:16px;font-weight:800;color:#10243e;background:#d9b45c;border:0;border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer">分享／儲存報告檔</button>
+<button type="button" id="printBtn" style="display:block;width:100%;font-size:16px;font-weight:800;color:var(--gold-ink);background:transparent;border:1px solid var(--gold);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer">開啟列印預覽（可儲存 PDF）</button>
+<p id="pdfMsg" style="font-size:14px;line-height:1.7;color:var(--dim);margin:0 0 12px">列印預覽出嚟之後：撳分享圖示 →「儲存至檔案」即係 PDF。預覽冇反應就用上面「分享／儲存報告檔」。</p>
+<button type="button" id="pdfClose" style="display:block;width:100%;font-size:16px;color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:12px;cursor:pointer">取消</button>
+</div></div>
+<script>
+(function(){
+var modal=document.getElementById('pdfModal'),msg=document.getElementById('pdfMsg');
+function open(){modal.hidden=false;modal.style.display='flex';}
+function close(){modal.hidden=true;modal.style.display='none';}
+document.getElementById('pdfBtn').addEventListener('click',open);
+document.getElementById('pdfClose').addEventListener('click',close);
+modal.addEventListener('click',function(e){if(e.target===modal)close();});
+document.getElementById('printBtn').addEventListener('click',function(){
+  close();
+  setTimeout(function(){try{window.print();}catch(e){}},80);
+});
+document.getElementById('shareFileBtn').addEventListener('click',function(){
+  msg.textContent='準備緊報告檔…';
+  var name='投資早報-2026-12-27.html';
+  var blob=new Blob(['<!DOCTYPE html>\n'+document.documentElement.outerHTML],{type:'text/html'});
+  var file=null;
+  try{file=new File([blob],name,{type:'text/html'});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:document.title}).then(function(){msg.textContent='已開啟分享，揀「儲存至檔案」就存好。';})
+    .catch(function(e){if(e&&e.name==='AbortError'){msg.textContent='已取消分享。';}else{download(blob,name);}});
+  }else if(navigator.share){
+    navigator.share({title:document.title,url:location.href}).then(function(){msg.textContent='已開啟分享。';})
+    .catch(function(){download(blob,name);});
+  }else{download(blob,name);}
+  function download(b,n){
+    var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    msg.textContent='已下載報告檔 '+n+'。';
+  }
+});
+})();
+</script>
+<style>@media print{#pdfModal{display:none!important}}</style>
+<div class="pdfHint" style="text-align:center;font-size:13px;padding:10px 16px 0">手機儲存：撳「列印／儲存 PDF」，跟畫面步驟分享或列印預覽後儲存至檔案。</div><style>
+.page{max-width:760px;margin:0 auto;padding:22px 4px 8px}
+.kicker{font-size:12px;letter-spacing:.16em;color:var(--gold-ink);font-weight:700;margin-bottom:8px}
+h1{font-size:30px;line-height:1.3;margin:0 0 14px;color:var(--text)}
+h2{font-size:21px;line-height:1.45;margin:18px 0 12px;color:var(--text)}
+h3{font-size:16px;margin:18px 0 8px;border-left:3.5px solid var(--gold);padding-left:10px;color:var(--text)}
+p{font-size:16px;line-height:1.85;margin:0 0 12px;text-align:justify}
+.lead{font-size:17px;line-height:1.9}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.tile{flex:1 1 140px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 12px}
+.tile .n{font-size:20px;font-weight:800;color:var(--text)}
+.tile .l{font-size:12px;color:var(--gold-ink);letter-spacing:.06em}
+.tile .d{font-size:13px;margin-top:4px}
+.up{color:#2fbf71}.dn{color:#e05a4e}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 16px;background:var(--surface)}
+th{background:var(--surface2);color:var(--text);text-align:left;padding:9px 10px;font-weight:700;border:1px solid var(--border)}
+td{padding:9px 10px;border:1px solid var(--border);line-height:1.6;vertical-align:top}
+.callout{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--gold);padding:14px 16px;margin:14px 0;border-radius:8px}
+.callout p{margin:0}
+.warn{border-left-color:#c0392b}
+figure{margin:12px 0}
+figcaption{font-size:13px;color:var(--dim);margin-top:6px;line-height:1.7}
+.foot{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);border-top:1px solid var(--border);padding-top:8px;margin-top:16px}
+.url{font-size:13px;word-break:break-all}
+ul{margin:0 0 12px;padding-left:22px}li{font-size:16px;line-height:1.85;margin-bottom:6px}
+@media print{
+body{background:#f7f3ea!important;color:#22303f!important}
+.page{max-width:none}
+h1,h2,h3,.tile .n{color:#0f2a44}
+.kicker{color:#b98a2f}
+.tile,table,.callout{background:#fffdf7}
+th{background:#0f2a44;color:#fff}
+td,th{border-color:#e3d9c3}
+figcaption,.foot{color:#7a6a4a}
+}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:0 0 12px}.card p{margin:0}
+</style>
+
+<section class="page"><div class="kicker">WEEKLY REVIEW &amp; OUTLOOK</div><h1>本週回顧＋下週前瞻<br>2026年12月27日（星期日）</h1>
+<div class="tiles"><div class="tile"><div class="l">標普500（全週）</div><div class="n">7,430.93</div><div class="d up">升1.78%</div></div><div class="tile"><div class="l">納斯達克（全週）</div><div class="n">25,187.15</div><div class="d up">升1.2%</div></div><div class="tile"><div class="l">恒生指數（全週）</div><div class="n">22,697.41</div><div class="d up">升3.14%</div></div><div class="tile"><div class="l">現貨金（全週）</div><div class="n">約3,640美元</div><div class="d dn">跌約0.5%</div></div></div></section>
+<section class="page"><h2>本週速覽</h2><p>聖誕短週以「指數上升、晶片股相對弱」作結。美股只有四個交易日，平安夜提早收市，道瓊斯工業平均指數全週<span class="up">升1.95%</span>至50,539.15點，標普500指數<span class="up">升1.78%</span>至7,430.93點，納斯達克綜合指數<span class="up">升1.2%</span>至25,187.15點，連續第二週上升；費城半導體指數全週<span class="dn">跌約4.4%</span>，與大市明顯分化。港股三日半市，恒生指數全週升690點或3.14%至22,697.41點，結束連續三週跌勢，國企指數<span class="up">升3.11%</span>至7,748.94點，恒生科技指數<span class="up">升1.94%</span>至3,621.78點。美國11月核心個人消費開支（PCE）通脹按年<span class="up">升3.4%</span>，為約三年高位，10年期國債孳息升至約5.04厘；中美貿易休戰延長六個月至2027年7月10日，惟晶片出口管制法案簽署進展仍為主要變數。12月25日聖誕節港美休市，26日星期六冇市，今日星期日亦無新收市價，下文價格均為12月24日最後交易日收市水平。下週為年結短週，焦點為星期三聯儲局12月議息會議紀錄、中國12月採購經理指數（PMI）及美國初領失業金人數。</p></section>
+<section class="page"><h2>一、本週市場回顧</h2><p>本週全球主線有三條：通脹數據偏熱、貿易休戰延長、晶片出口管制收緊，三者對不同板塊的影響方向並不一致。星期三公布的美國11月整體PCE物價指數按年<span class="up">升3.8%</span>，高於市場預期3.7%，10月升幅修訂至3.9%；核心PCE按月<span class="up">升0.2%</span>、按年<span class="up">升3.4%</span>，高於10月3.3%及市場預期約3.3%，為2023年11月以來最高。個人收入按月<span class="up">升0.3%</span>，個人支出<span class="up">升0.4%</span>，儲蓄率回落至4.2%，消費未見明顯收縮。數據公布後，市場對聯儲局2027年1月再加息25個基點的定價升至約八成半，10年期國債孳息由上週五約4.98厘升至約5.04厘，2年期約4.86厘，30年期約5.44厘。聯儲局12月8至9日會議已加息四分一厘，聯邦基金利率目標區間為4.00至4.25厘；下週三公布的會議紀錄，將顯示委員對通脹年率再升的容忍程度。</p><p>其他美國數據分化。第三季國內生產總值（GDP）第三次估計維持年率增長4.3%；11月耐用品訂單<span class="dn">跌1.6%</span>，核心資本貨物訂單<span class="dn">跌1.5%</span>，企業設備投資意欲轉弱；截至12月19日一週初領失業金人數維持18.1萬，就業市場表面仍然緊張；11月新屋銷售年率跌至56.2萬間，高按揭利率對房屋需求的壓力持續。增長、就業、房屋與通脹四組訊號方向不一，政策判斷的複雜程度較高，單一數據對利率路徑的解釋力有限。</p><p>政策及地緣方面，中美同意將貿易休戰延長六個月至2027年7月10日，紓緩關稅即時升級的憂慮，星期三至四港美股市均受支持。與此同時，美國眾議院星期一以331票對0票通過《出口管制現代化法案》，參議院早前以一致同意通過，總統星期四表示將簽署法案，晶片設備、設計軟件及光通訊股份全週相對弱；中國商務部警告法案擾亂全球半導體供應鏈，市場消息指北京正權衡擴大稀土出口限制，稀土股份全週相對強，波幅亦大。能源方面，星期二波斯灣油輪遇襲消息推升油價，布蘭特原油一度升至約93.90美元，紐約期油升至84.34美元；其後美國總統表示未有即時擴大對伊朗軍事行動的計劃，油價連續回落，星期四布蘭特原油收報約88至91美元區間（不同來源結算價有差異），紐約期油約80.93美元，全週大致持平至輕微上升。現貨金全週<span class="dn">跌約0.5%</span>至每盎司約3,640美元，連跌三週；比特幣星期四回升至約50,000美元附近，假期薄成交下波幅仍然極高，週末價格未有新交易日驗證。歐洲股市星期三普遍上升，德國DAX<span class="up">升1.41%</span>，法國CAC 40<span class="up">升1.07%</span>，英國富時100<span class="up">升0.97%</span>；下週一倫敦休市。</p></section>
+<section class="page"><h2>二、美股本週回顧</h2><p>美股本週四個交易日三升一跌，升勢廣度較前週改善。星期一標普500<span class="up">升0.66%</span>至7,349.16點，錄得四連升，納斯達克100指數年度成分調整同日生效；星期二晶片股急跌，納指<span class="dn">跌1.08%</span>至24,745.98點，標普500<span class="dn">跌0.42%</span>至7,318.07點，道指大致持平；星期三核心PCE偏熱，惟晶片股反彈及貿易休戰消息帶動三大指數上升，道指重上50,000點；星期四平安夜半日市，11個板塊全線上升，通訊服務<span class="up">升1.21%</span>、房地產<span class="up">升1.19%</span>、金融<span class="up">升1.04%</span>領先，科技<span class="up">升0.45%</span>相對落後，道指<span class="up">升0.86%</span>至50,539.15點，為12月9日以來最高收市，標普500<span class="up">升0.71%</span>至7,430.93點，為11月13日以來最高收市，納指<span class="up">升0.63%</span>至25,187.15點。恐慌指數VIX回落至14.82。成交方面，平安夜成交約104億股，低於20日平均約186億股，薄成交下的升幅成色，須待年結後成交回復再驗證。</p><p>板塊分化為本週最重要特徵。費城半導體指數全週<span class="dn">跌約4.4%</span>，星期二單日<span class="dn">跌約6.2%</span>，Cadence單日<span class="dn">跌13.86%</span>，Synopsys<span class="dn">跌10.68%</span>，晶片設備股普遍跌逾3%；Nvidia星期二<span class="dn">跌4.60%</span>至134.93美元，並遭評級機構下調評級，星期三反彈4.36%至140.81美元，星期四再<span class="up">升0.72%</span>至141.83美元，全週仍相對弱，股價較52周高位低逾四成。Anthropic星期三<span class="up">升約10.9%</span>、星期四再<span class="up">升2.7%</span>至157.05美元，盤中一度創上市以來新高。非晶片大型科技股相對強，Alphabet星期四<span class="up">升1.21%</span>至292.91美元，Meta<span class="up">升0.91%</span>至736.89美元，Apple<span class="up">升0.95%</span>至345.67美元，Microsoft升至466.63美元；JPMorgan<span class="up">升0.81%</span>至311.50美元，Exxon Mobil<span class="up">升0.62%</span>至160.16美元。業績方面，本週大型公司業績日程大致暫停，未有主要業績公布；「聖誕老人行情」窗口由12月24日起至2027年1月5日，歷史統計屬季節性參考，並非方向保證，薄成交及法案簽署消息均可令走勢偏離季節性平均。</p></section>
+<section class="page"><h2>三、港股本週回顧</h2><p>港股本週三日半市，恒指連升五日，全週升690點或3.14%至22,697.41點，為四週以來首個週線升幅；國指全週升234點或3.11%至7,748.94點，科指升69點或1.94%至3,621.78點。星期三恒指升362.81點或1.63%至22,593.49點，成交1,825.86億港元，北水淨流出19.23億港元；星期四平安夜半日市，恒指低開81點後逐步上升，以全日高位22,697.41點收市，升103.92點或0.46%，成交934.03億港元，北水轉為淨流入約6.64億港元。恒指已重上20天線（約22,395點），上方觀察區為23,000點附近，星期三盤中高位22,858點為短線參考；下方觀察區為20天線附近。升市初期北水未有配合，星期四轉為淨流入，惟半日市金額較小，資金配合程度仍屬下週主要觀察點。</p><p>焦點股方面，星期三大型科網股為升市主要動力，網易<span class="up">升5.14%</span>至176港元，騰訊控股<span class="up">升4.64%</span>至360.60港元，美團<span class="up">升3.80%</span>至70.95港元，阿里巴巴<span class="up">升2.88%</span>至83.85港元；金融股同步上升，友邦保險<span class="up">升約2%</span>至73.05港元，滙豐控股<span class="up">升1.74%</span>至123港元，中銀香港<span class="up">升1.6%</span>至44.70港元，香港交易所<span class="up">升1.25%</span>至357.80港元，中國移動<span class="up">升1.54%</span>至79.30港元。星期四機器人概念及人工智能大模型股份相對強，聯想集團<span class="up">升約4%</span>，MiniMax<span class="up">升約7%</span>，智譜<span class="up">升約4%</span>，小米為支撐大市的主要股份之一；科網股變動不大，晶片股個別發展，中芯國際偏軟，華虹宏力<span class="up">升約1%</span>。相對弱股份集中於硬件鏈，星期三舜宇光學<span class="dn">跌3.9%</span>、中芯國際<span class="dn">跌3.2%</span>、比亞迪電子<span class="dn">跌2.8%</span>，出口管制法案對硬件鏈的影響與平台股的表現逐步分化。12月25日港股休市，26至27日週末冇市，12月28日星期一港股及港股通恢復正常交易，31日星期四為半日市，中午12時收市，2027年1月1日休市，1月4日恢復交易。</p></section>
+<section class="page"><h2>四、FX本週回顧</h2><p>美元指數本週大致持平至輕微回落，星期四收報約106.1至106.2，全週<span class="dn">跌約0.1%</span>，結束連續八週升勢；惟10年期孳息企穩5厘以上，息差因素未有消失，強美元格局未見逆轉確認。歐元兌美元回升至約1.0700至1.0716，全週<span class="up">升約0.3%</span>，結束連續九週跌勢，接近21個月低位區整固，相對強弱屬中性；英鎊兌美元約1.2780至1.2792，全週<span class="up">升約0.2%</span>，仍接近逾20個月低位，英國增長數據偏弱持續構成壓力，相對弱；美元兌日圓約161.8至161.9，全週<span class="up">升約0.1%</span>，連升五週，日本央行加息後日圓仍然偏弱，162至163區間的干預風險未除；澳元兌美元約0.6517至0.6519，星期四<span class="up">升約0.3%</span>，接近阻力區；紐元兌美元約0.537附近，波幅較高；美元兌瑞郎約0.862至0.865，防守特徵較強；美元兌離岸人民幣約6.68至6.70，區間管理下波幅較低；美元兌加元約1.436至1.440，油價回落令加元支持減弱。港元方面，美元兌港元約7.836，處於聯繫匯率區間偏弱一端；一個月港元拆息星期三回落至4.15232厘，三個月拆息3.77536厘，短端拆息由年結高位回落，水平仍然偏高。假期流動性薄，匯率跳空風險高於平常；外幣掛鉤產品的接貨價與現價距離、年期及接貨意願三者的匹配，比票息數字本身更能反映實際風險。</p></section>
+<section class="page"><h2>五、下週前瞻及部署參考</h2><p>下週交易日安排：星期一（28日）港股及美股正常交易，倫敦休市；星期二（29日）港美正常交易；星期三（30日）港美正常交易，美國聯儲局公布12月議息會議紀錄；星期四（31日）港股半日市，中午12時收市，美股全日交易，美國債市提早於美東時間下午2時收市；星期五（2027年1月1日）港美休市。重要數據方面，星期一香港時間晚上9時30分美國公布11月商品貿易及庫存初值，晚上11時30分達拉斯聯儲製造業指數，其後美國財政部拍賣690億美元2年期及700億美元5年期國債；星期二晚上10時美國10月樓價指數，凌晨2時拍賣700億美元7年期國債，市場預期數字未確認；星期三晚上10時45分芝加哥採購經理指數，市場預期約56.0，前值57.4，晚上11時30分能源資訊署原油庫存，星期四凌晨3時聯儲局12月議息會議紀錄；星期四早上9時30分中國12月官方製造業及非製造業PMI，11月製造業PMI為49.4，晚上9時30分美國初領失業金人數，市場預期約19萬，前值18.1萬。日本央行12月會議意見摘要於星期日晚上公布。業績方面，下週未有主要大型公司業績公布，日程大致暫停，個別小型公司業績對大市影響有限；Tesla交付數字公布日期未確認。</p><p>情景分析方面，聯儲局會議紀錄為下週主要變數：若紀錄顯示委員普遍關注核心通脹年率再升，1月加息定價維持高位，長端孳息及美元的支持因素延續，估值敏感的科技及房屋相關股份相對弱；若紀錄顯示委員分歧較大或強調數據依賴，薄成交下股市反彈的延續性較高，惟核心PCE年率3.4%的事實未有改變。晶片出口管制法案簽署時點及實施細則為第二變數，簽署消息星期四已令費城半導體指數逆市<span class="dn">跌0.90%</span>，細則公布前硬件鏈波幅維持高位的可能性較高。中國PMI若維持50以下，港股科網及消費股份的盈利預期修訂壓力延續；若重上50，北水流向及恒指23,000點觀察區的突破成色較佳。技術位方面，標普500上方觀察區為7,436點附近星期四盤中高位，下方為7,318點星期二收市水平；恒指上方為22,858點及23,000點，下方為20天線約22,395點。</p><p><strong>短期部署參考</strong>：年結週成交一般較薄，單一注碼集中度風險相應上升，分段部署為常見做法，分段可分散時點風險。相對強的板塊包括大型科網平台、金融、通訊服務及醫療保健，理由分別為現金流證據、高息環境下的淨息差、星期四板塊表現及個別產品催化劑；相對弱的板塊包括半導體硬件鏈、房屋建造及高負債內房，理由為出口管制細則未明、新屋銷售轉弱及信貸事件。急升股份在薄成交下回報風險比轉差；下跌趨勢未確認結束的股份，估值調整幅度與基本面證據須分開衡量。</p><p><strong>防守部分參考</strong>：防守部分常見停泊工具為短債。美國2年期國債孳息約4.86厘，3個月國庫券約4.45厘，短年期債券基金平均存續期一般介乎1至3年，對利率上升的價格敏感度低於長債；10年期孳息約5.04厘雖具票息吸引力，價格敏感度明顯較高，核心通脹年率未有回落前，拉長年期的回報風險比並不突出。短債並非保本工具，仍有利率、信貸及匯率風險；港元計價短債免除匯率波動，美元計價產品須計入港元投資者的匯兌影響。一個月港元拆息回落至4.15厘，跨年後拆息進一步回落的可能性須一併考慮。</p><p><strong>中長期部署參考</strong>：中長期主線分三條。第一，人工智能應用及平台股與硬件鏈的風險來源逐步分化，平台股現金流證據與估值的匹配程度為篩選核心，硬件鏈則受出口管制細則及半導體周期雙重影響，波幅較高，注碼參考較小的主題配置方式較為常見。第二，能源股的供應風險溢價隨油價回吐而收窄，布蘭特原油仍處偏高水平，地緣消息反覆時油價雙向波幅均大。第三，高息金融、電訊及必需消費等防守板塊在高利率環境下現金流確定性較高，惟消費者信心、新屋銷售及耐用品訂單顯示需求端壓力累積，信貸成本傳導屬中長期監察的尾部風險。以上屬一般市場方向分析，並非個人化投資建議，投資者須按自身風險承受能力判斷。</p></section>
+<section class="page"><h2>六、產品資訊整理更新</h2>
+
+<h3>六甲、基金資訊整理</h3>
+<p>資料來源為大新銀行「基金360」平台，平台現有約1,944隻基金，資料由Morningstar Asia提供，基金價格更新至2026年12月18日。僅列大新代銷基金，並非全市場比較。部分基金的大新編號及產品風險級別未能於公開資料核實，已註明待核實，交易前必須在平台以基金名稱或ISIN再次核實編號、風險級別、評級、價格及最新回報，舊數據已註明日期。本整理僅引用公開平台資料作內部參考，並不代表大新銀行或任何機構之推介、建議或背書。</p>
+<p>今日變動（對比12月24日）：風險3新增惠理亞洲股債收益，風險4新增施羅德環球能源；剔除首域亞洲橋樑、摩根南韓；保留中銀香港全天候短期債券、聯博全市場收益、摩根環球債券收益、摩根亞太入息、安聯亞洲多元入息、貝萊德世界科技、貝萊德世界健康科學。原因：首域亞洲橋樑與安聯亞洲多元入息主題重疊，摩根南韓年初至今升幅逾六成且晶片出口管制細則未明，急升後回報風險比轉差；下週主題為聯儲局會議紀錄及年結防守，換入亞洲股債收益分散入息來源、環球能源跟進油價供應風險溢價；每組保留核心基金方便跟進。</p>
+<p><strong>風險級別參考 2</strong></p>
+<div class="card"><p><strong>中銀香港全天候短期債券基金 A2類（港元）｜核心保留｜編號及大新風險級別待核實</strong>：年初至今<span class="up">升2.6%</span>、一年<span class="up">升3.5%</span>、三年累計<span class="up">升16.9%</span>（截至2026年10月30日），每單位資產淨值11.1423港元，年化派息率4.51%（除息日2026年10月30日），平均存續期約1.5年，ISIN HK0000441706。</p><p><strong>篩選理據</strong>：港元計價免除匯率波動，平均存續期約1.5年，一個月港元拆息4.15厘的環境下港元短債票息水平偏高；核心PCE偏熱下短存續期對利率上升的價格敏感度較低，屬防守部分的常見停泊工具類別。</p><p><strong>風險級別參考</strong>：風險2，持有期以月計、分段部署為常見做法；交易前須在基金360核實代銷狀況、編號及風險級別。</p><p><strong>風險</strong>：信貸、利率及流通性風險，派息不保證並可由本金支付。</p></div>
+<div class="card"><p><strong>聯博（香港）全市場收益組合（港元）（A）（累積）｜保留｜ACM8690856</strong>：風險2，年初至今<span class="up">升1.85%</span>，價格120.17港元（2026年12月17日），一年及三年回報、評級待核實。</p><p><strong>篩選理據</strong>：多元資產收益配置分散單一債券市場的利率風險，港元計價免除匯率波動，與短債基金相比收益來源較多元，年結薄成交期間波幅特徵較為平穩。</p><p><strong>風險級別參考</strong>：風險2，持有至少半年、分段部署為常見做法。</p><p><strong>風險</strong>：股債同跌、派息不保證，累積類別無派息現金流。</p></div>
+<div class="card"><p><strong>摩根基金－環球債券收益基金 A股每月派息港元類別｜保留｜編號及大新風險級別待核實</strong>：年初至今<span class="up">升1.5%</span>（截至2026年12月17日），一年<span class="up">升2.7%</span>、三年累計<span class="up">升19.6%</span>（截至2026年10月30日），價格7.48港元，年化派息率6.11%（除息日2026年12月1日），Morningstar勛章評級Silver。</p><p><strong>篩選理據</strong>：環球債券收益配置分散單一市場利率風險，港元派息類別提供現金流特徵；與短債基金相比存續期及信貸敞口一般較高，評分高低須與波幅一併衡量。</p><p><strong>風險級別參考</strong>：風險2，持有至少半年、分段部署為常見做法；交易前須核實編號及風險級別。</p><p><strong>風險</strong>：環球利率上升、信貸及派息不保證，派息可由本金支付。</p></div>
+<p><strong>風險級別參考 3</strong></p>
+<div class="card"><p><strong>摩根亞太入息基金 F股每月派息（美元）｜保留｜編號及大新風險級別待核實</strong>：年初至今<span class="dn">跌3.56%</span>、一年<span class="dn">跌2.24%</span>（截至2026年12月18日），2026年累計派息約4.58%（以12月8日淨值計），三年數據待核實。</p><p><strong>篩選理據</strong>：亞太股債入息配置的入息主題突出，派息紀錄穩定，表現落後反映估值已作調整；港股全週<span class="up">升3.14%</span>，亞太入息主題與市況匹配，惟美元計價多一層匯率變數。</p><p><strong>風險級別參考</strong>：風險3，持有至少一年；交易前須核實編號、風險級別及派息類別。</p><p><strong>風險</strong>：亞太市場波動、美元匯率，派息不保證並可由本金支付。</p></div>
+<div class="card"><p><strong>安聯亞洲多元入息基金｜保留｜DBC8341026</strong>：風險3，年初至今25.40%、一年31.02%（截至2026年9月30日，舊數據，無三年數據）。</p><p><strong>篩選理據</strong>：亞洲多元入息配置配合現金流主題，年初至今及一年回報數據完整；升幅已大屬主要扣分因素，年結前波幅風險相應上升。</p><p><strong>風險級別參考</strong>：風險3，持有至少一年、分段部署為常見做法。</p><p><strong>風險</strong>：亞洲市場波動、派息不保證，過往表現不代表將來表現。</p></div>
+<div class="card"><p><strong>惠理亞洲股債收益基金｜今日新增｜編號及大新風險級別待核實</strong>：最新回報及評級待核實，交易前必須在基金360核實。</p><p><strong>篩選理據</strong>：亞洲股債收益配置與安聯亞洲多元入息相比地區及資產分工不同，與剔除的首域亞洲橋樑相比股債配置彈性一般較高；下週中國PMI公布，亞洲入息主題的數據敏感度須一併衡量。</p><p><strong>風險級別參考</strong>：風險3，持有至少一年、分段部署為常見做法；交易前須核實編號、風險級別及最新回報。</p><p><strong>風險</strong>：亞洲市場波動、信貸及匯率，派息不保證並可由本金支付。</p></div>
+<p><strong>風險級別參考 4</strong></p>
+<div class="card"><p><strong>貝萊德世界科技基金 A2美元｜保留｜編號及大新風險級別待核實</strong>：一年<span class="up">升12.07%</span>、三年累計<span class="up">升128.32%</span>、五年累計<span class="up">升56.24%</span>（截至2026年10月31日），價格129.17美元（2026年12月18日），ISIN LU0056508442，三年標準差約29.32%（截至2026年11月30日）。</p><p><strong>篩選理據</strong>：環球科技配置分散單一市場風險，惟費城半導體指數全週<span class="dn">跌約4.4%</span>，出口管制法案簽署及實施細則未明，屬結構性政策風險而非單日情緒，波幅極高，注碼參考較小的主題配置方式較為常見。</p><p><strong>風險級別參考</strong>：風險4，持有至少一年、分段部署為常見做法；交易前須核實編號及風險級別。</p><p><strong>風險</strong>：科技估值、半導體周期及出口管制，波幅遠高於大市。</p></div>
+<div class="card"><p><strong>貝萊德世界健康科學基金 A2美元｜保留｜編號及大新風險級別待核實</strong>：年初至今<span class="up">升13.65%</span>、一年<span class="up">升22.15%</span>（截至2026年10月31日），價格85.25美元，基金規模約141.4億美元，ISIN LU0122379950。</p><p><strong>篩選理據</strong>：至少70%資產投資全球保健、製藥、醫學科技及生物科技公司，醫療保健板塊的個別催化劑與晶片政策風險無關，與科技及能源兩隻主題基金形成分散。</p><p><strong>風險級別參考</strong>：風險4，持有至少一年、分段部署為常見做法；交易前須核實大新代銷狀況、編號及風險級別。</p><p><strong>風險</strong>：行業集中、臨床試驗及監管風險、小型公司波動，美元匯率。</p></div>
+<div class="card"><p><strong>施羅德環球能源基金（美元）（A）（累積）｜今日新增｜SCH5033051</strong>：風險4，最新回報待核實。</p><p><strong>篩選理據</strong>：布蘭特原油仍處偏高水平，供應風險溢價隨油價回吐而收窄，能源主題與剔除的摩根南韓相比油價敏感度較高、半導體政策敏感度較低；地緣消息反覆時雙向波幅均大，注碼參考較小的主題配置方式較為常見。</p><p><strong>風險級別參考</strong>：風險4，持有至少一年、分段部署為常見做法；交易前須核實最新回報。</p><p><strong>風險</strong>：油價急回、地緣緩和及能源股估值波動。</p></div>
+<h3>六乙、外幣掛鉤資訊整理</h3>
+<p>總原則為強美元環境下短年期、分段部署為常見做法，接貨意願及長線持有意願為篩選條件。以下現價為12月24日紐約收市附近水平，支持及阻力為技術參考區間，開倉前須以即市報價核實；年結流動性薄，接貨價與現價的距離參考較闊。實際年期、行使價及票息以當日報價及文件為準。</p>
+<div class="card"><p><strong>AUD澳元｜相對中性</strong>：現價約0.6519｜支持0.6400／0.6350｜阻力0.6520／0.6600。</p><p><strong>相對強弱</strong>：星期四<span class="up">升約0.3%</span>，接近阻力區，接貨價低於支持區折讓較足。</p><p><strong>風險</strong>：中國PMI及商品價格。</p></div>
+<div class="card"><p><strong>NZD紐元｜波幅較高</strong>：現價約0.537｜支持0.5300／0.5250｜阻力0.5444／0.5500。</p><p><strong>相對強弱</strong>：區間下半部整固，注碼參考較小。</p><p><strong>風險</strong>：新西蘭經濟及乳製品價格。</p></div>
+<div class="card"><p><strong>EUR歐元｜相對中性</strong>：現價約1.0700｜支持1.0600／1.0550｜阻力1.0794／1.0870。</p><p><strong>相對強弱</strong>：全週<span class="up">升約0.3%</span>，結束連續九週跌勢，防守排序較前。</p><p><strong>風險</strong>：歐洲增長疲弱及美元續強。</p></div>
+<div class="card"><p><strong>GBP英鎊｜相對弱</strong>：現價約1.2780｜支持1.2717／1.2650｜阻力1.2932／1.3000。</p><p><strong>相對強弱</strong>：接近逾20個月低位，英國增長偏弱令方向未明。</p><p><strong>風險</strong>：英國增長及英倫銀行政策分歧。</p></div>
+<div class="card"><p><strong>JPY日圓（美元兌）｜干預風險區</strong>：現價約161.9｜支持160.75／160.00｜阻力162.27／163.00。</p><p><strong>相對強弱</strong>：日本央行加息後日圓仍然偏弱，接近163干預風險上升，匯率可急回。</p><p><strong>風險</strong>：干預及息差變化。</p></div>
+<div class="card"><p><strong>CHF瑞郎（美元兌）｜防守特徵較強</strong>：現價約0.8648｜支持0.8550／0.8500｜阻力0.8750／0.8800。</p><p><strong>相對強弱</strong>：防守屬性較強，接貨折讓有限，短年期分段為常見做法。</p><p><strong>風險</strong>：息差擴大令瑞郎續弱。</p></div>
+<div class="card"><p><strong>CNY人民幣（美元兌）｜區間整固</strong>：現價約6.68至6.70（離岸）｜支持6.65／6.60｜阻力6.75／6.80。</p><p><strong>相對強弱</strong>：區間管理下波動較低，下週中國PMI為主要變數。</p><p><strong>風險</strong>：中國增長數據及中美息差。</p></div>
+<div class="card"><p><strong>CAD加元（美元兌）｜油價支持減弱</strong>：現價約1.438｜支持1.4300／1.4206｜阻力1.4500／1.4600。</p><p><strong>相對強弱</strong>：油價全週回吐，加元支持減弱，接貨價折讓須留足。</p><p><strong>風險</strong>：油價波動及美國利率。</p></div>
+<p>篩選排序參考方面，防守特徵較強的為CHF、EUR；有實際貨幣需要者按需要分辨GBP、JPY；AUD、NZD票息與波幅並存，注碼參考較小；CNY、CAD分別跟隨政策區間及油價走勢。</p>
+<h3>六丙、股票 underlying 掛鉤資訊整理</h3>
+<p>以下標的全部來自Eligible list（港股252隻、美股206隻），美股只選美國上市正股，不含ETF及ADR，港股ETF可選。今日變動（對比12月24日）：港股新增滙豐控股、美團、友邦保險，剔除網易、阿里巴巴、中國移動；美股新增Alphabet、Meta、Exxon Mobil，剔除Nvidia、Microsoft、JPMorgan。原因：網易單日<span class="up">升5.14%</span>後急升股份回報風險比轉差，中國移動高息主題已連續反映；下週主題為年結防守及聯儲局會議紀錄，港股換入金融及平台現金流方向，美股換入通訊服務相對強股份及能源高息特徵，晶片股法案細則未明前評分較低。參考年期範圍6至11個月，年期較長、波幅較大，接貨折讓參考範圍較闊。港股個別股份12月24日半日市收市價未確認，以下以12月23日收市價為參考，開倉前須以即市報價核實。</p>
+<p><strong>港股</strong></p>
+<div class="card"><p><strong>滙豐控股（00005）｜今日焦點</strong>：12月23日收報123港元，<span class="up">升1.74%</span>。</p><p><strong>篩選理據</strong>：高息環境有利淨息差，派息紀錄穩定，金融板塊全週相對強；恒指重上20天線，銀行股為升市主要支撐之一，波幅低於科網股。</p><p><strong>參考條款範圍</strong>：參考接貨區約106至112港元，行使價約86%至91%，參考年期9個月；銀行股波幅中等，長年期折讓留足。</p><p><strong>風險級別參考</strong>：風險3。<strong>接貨風險</strong>：信貸周期、利率見頂後淨息差收窄。</p></div>
+<div class="card"><p><strong>美團（03690）｜回落觀察</strong>：12月23日收報70.95港元，<span class="up">升3.80%</span>。</p><p><strong>篩選理據</strong>：本地生活平台現金流證據逐步累積，星期三跟隨科網板塊上升，星期四變動不大；估值調整幅度較大，惟消費需求及競爭格局仍屬主要變數，下跌趨勢未確認結束的情境須一併考慮。</p><p><strong>參考條款範圍</strong>：參考接貨區約58至63港元，行使價約82%至88%，參考年期9個月；平台股波幅大，長年期折讓留足。</p><p><strong>風險級別參考</strong>：風險3至4。<strong>接貨風險</strong>：消費需求、競爭及監管。</p></div>
+<div class="card"><p><strong>友邦保險（01299）｜高息特徵</strong>：12月23日收報73.05港元，<span class="up">升約2%</span>。</p><p><strong>篩選理據</strong>：保險現金流及派息紀錄穩定，高息特徵提供防守緩衝，星期三跟隨金融板塊上升而波幅低於科網股，接貨後長線持有意願較高。</p><p><strong>參考條款範圍</strong>：參考接貨區約63至67港元，行使價約86%至91%，參考年期6至9個月；保險股波幅中等。</p><p><strong>風險級別參考</strong>：風險3。<strong>接貨風險</strong>：新業務價值增長、利率及股市波動對投資收益的影響。</p></div>
+<div class="card"><p><strong>港股相對弱名單</strong>：中芯國際（00981）、舜宇光學（02382）及比亞迪電子（01852）硬件鏈出口管制風險未除，評分較低；網易（09999）星期三<span class="up">急升5.14%</span>後，年結薄成交下接貨價難以定準。</p></div>
+<p><strong>美股</strong></p>
+<div class="card"><p><strong>Alphabet（GOOGL）｜今日焦點</strong>：12月24日收報292.91美元，<span class="up">升1.21%</span>。</p><p><strong>篩選理據</strong>：通訊服務板塊星期四<span class="up">升1.21%</span>領先大市，雲端及搜尋現金流證據較強，股價較52周高位仍有明顯距離，波幅低於晶片鏈。</p><p><strong>參考條款範圍</strong>：參考接貨區約249至264美元，行使價約85%至90%，參考年期9個月；平台股波幅中等，長年期折讓留足。</p><p><strong>風險級別參考</strong>：風險3。<strong>接貨風險</strong>：資本開支回報、監管及估值。</p></div>
+<div class="card"><p><strong>Meta（META）｜回落觀察</strong>：12月24日收報736.89美元，<span class="up">升0.91%</span>，接近兩個月高位。</p><p><strong>篩選理據</strong>：廣告現金流證據較強，星期四逆市消息下仍錄升幅，通訊服務板塊相對強；股價接近高位，急升後回報風險比轉差，接貨區距離須留足。</p><p><strong>參考條款範圍</strong>：參考接貨區約605至648美元，行使價約82%至88%，參考年期11個月；波幅較高，長年期折讓留足。</p><p><strong>風險級別參考</strong>：風險3至4。<strong>接貨風險</strong>：資本開支、監管及廣告周期。</p></div>
+<div class="card"><p><strong>Exxon Mobil（XOM）｜高息特徵</strong>：12月24日收報160.16美元，<span class="up">升0.62%</span>，52周高位188.50美元。</p><p><strong>篩選理據</strong>：能源現金流及派息紀錄穩定，高息特徵提供防守緩衝，油價回吐後供應風險溢價收窄，股價較52周高位低約15%。</p><p><strong>參考條款範圍</strong>：參考接貨區約139至147美元，行使價約87%至92%，參考年期6至9個月；能源股波幅中等，油價雙向波幅須計入折讓。</p><p><strong>風險級別參考</strong>：風險3。<strong>接貨風險</strong>：油價急回、地緣緩和及能源轉型資本開支。</p></div>
+<div class="card"><p><strong>美股相對弱名單</strong>：晶片設備及設計軟件股份全週相對弱，出口管制法案實施細則未明，評分較低；房屋建造相關股份受新屋銷售年率跌至56.2萬間拖累，需求壓力未除。</p></div>
+<p>實際年期、行使價及票息以當日報價及文件為準，能否掛鉤視乎發行商。屬一般方向分析，並非報價或個人化建議。</p>
+<div class="foot"><span>本週回顧＋下週前瞻 2026-12-27（星期日）｜內容只供參考，並非投資建議</span><span></span></div></section><p style="max-width:760px;margin:24px auto;padding:16px;font-size:13px;line-height:1.8;color:var(--dim);border-top:1px solid var(--border)">免責聲明：本報告只供內部同事參考，請勿轉發客戶；內容只供參考，並不構成投資建議、買賣指示或買賣要約；數據可能有誤或延誤，投資涉及風險，價格／匯率可升可跌，過往表現不代表將來表現；請自行評估風險，並考慮尋求專業意見。基金派息不保證，派息可由本金支付；外幣及股票掛鉤產品到期可能以股份或外幣結算，投資者可能蒙受本金損失，詳情參閱有關文件。</p><script data-goatcounter="https://invtools.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
