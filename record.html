@@ -1171,6 +1171,15 @@ function sanitizeTradePrices(t) {
     if (u.koHitDate && !koHitDateInWindow(t, u.koHitDate)) {
       u.koHit = false; u.koHitDate = null; changed = true;
     }
+    /* 冇日期嘅 koHit 標記：如果歷史已覆蓋 Call Date 之後而範圍內
+       從未到 KO 價，即係標記嚟自 Call Date 之前，清走。 */
+    if (u.koHit && !u.koHitDate) {
+      var eff = effectiveCallDateOf(t), bars = historyBarsOf(u);
+      if (eff && bars.length && bars[0].date <= eff &&
+          bars[bars.length - 1].date >= eff && !firstKoHitDateOf(t, u)) {
+        u.koHit = false; changed = true;
+      }
+    }
   });
   var first = t.basket[0];
   var top = first ? posPrice(first.initialPrice) : null;
@@ -1315,16 +1324,17 @@ function historyBarsOf(u) {
   }).map(function (b) { return { date: b[0], close: Number(b[1]) }; })
     .sort(function (a, b) { return a.date < b.date ? -1 : 1; });
 }
-function koScanStartOf(t) {
-  /* termsheet：Call Date(s) 係由 Call Commencement Date（包括當日）
-     起每個 Scheduled Trading Day，第一個觀察期完之前唔會 Call，
-     Commencement 之前收市到 KO 價唔構成 Memory Event。冇填
-     Commencement 先退而用 Trade Date 做掃描起點（判定觸發嗰陣
-     仍會要求有 Commencement）。 */
+function effectiveCallDateOf(t) {
+  /* Call Date 之後收市到 KO 價先構成 Memory Event。冇填 Call Date
+     就用 Issue Date 一個月後做起點（Shum 2026-12-31 定）；連 Issue
+     Date 都冇先用 Trade Date 一個月後。 */
   if (t.callCommencementDate && (!t.tradeDate || t.callCommencementDate > t.tradeDate))
     return t.callCommencementDate;
-  return t.tradeDate || t.callCommencementDate || null;
+  if (t.issueDate) return addMonthsClampedISO(t.issueDate, 1);
+  if (t.tradeDate) return addMonthsClampedISO(t.tradeDate, 1);
+  return t.callCommencementDate || null;
 }
+function koScanStartOf(t) { return effectiveCallDateOf(t); }
 function koHitDateInWindow(t, date) {
   if (!date) return false;
   var start = koScanStartOf(t);
@@ -1444,9 +1454,10 @@ function koEvaluation(t, today) {
     return done({ reason: "未觸發：Worst Performer " + (worst ? fmtRate(worst.perf) : "—") + " 低於 Call Barrier " + fmtRate(barrier) });
   }
   if (barrier == null) return done({ reason: "未設定 KO 障礙" });
-  if (!t.callCommencementDate) return done({ reason: "未設定 Call Commencement，未能判定 KO 觸發" });
-  if (today < t.callCommencementDate)
-    return done({ reason: "Call Commencement（" + t.callCommencementDate + "）之後才可觸發 KO" });
+  var callDate = effectiveCallDateOf(t);
+  if (!callDate) return done({ reason: "未設定 Call Date／Issue Date，未能判定 KO 觸發" });
+  if (today < callDate)
+    return done({ reason: "Call Date（" + callDate + "）之後才可觸發 KO" });
   var latestCloseDate = t.basket.reduce(function (m, u) { return u.closeDate && (m === null || u.closeDate > m) ? u.closeDate : m; }, null);
   if (t.koType === "Memory Daily") {
     /* 以全段歷史首次到 KO 日為準（firstKoHitDateOf），全部 memorised
@@ -1460,9 +1471,9 @@ function koEvaluation(t, today) {
     if (pending.length > 0)
       return done({ reason: "Memory Daily：尚有 " + pending.map(function (u) { return u.code; }).join("、") + " 未曾觸及 KO 障礙 " + fmtRate(barrier) });
     var td = hitDates.reduce(function (m, d) { return d && (m === null || d > m) ? d : m; }, null);
-    if (td && td < t.callCommencementDate)
-      return done({ reason: "Memory Daily：觸及 KO 的日子（" + td + "）早於 Call Commencement（" +
-        t.callCommencementDate + "），第一個觀察期完結之前不會 Call，不屬提早贖回" });
+    if (td && td < callDate)
+      return done({ reason: "Memory Daily：觸及 KO 的日子（" + td + "）早於 Call Date（" +
+        callDate + "），不屬提早贖回" });
     if (td && t.maturityDate && td >= t.maturityDate)
       return done({ reason: "Memory Daily：全部觸及 KO 的日子（" + td + "）不早於 Expiry Date，不屬提早贖回" });
     return done({ triggered: true, triggerDate: td, reason: "已觸發提早贖回（Memory Daily）：每隻標的均曾觸及 KO 障礙 " + fmtRate(barrier) });
@@ -1483,9 +1494,9 @@ function koEvaluation(t, today) {
   }
   if (!perfs.every(function (p) { return p >= barrier; }))
     return done({ reason: "未觸發 KO（Daily）：Worst Performer " + (worst ? fmtRate(worst.perf) : "—") + " 低於 KO 障礙 " + fmtRate(barrier) });
-  if (latestCloseDate && latestCloseDate < t.callCommencementDate)
-    return done({ reason: "最新收市日（" + latestCloseDate + "）早於 Call Commencement（" +
-      t.callCommencementDate + "），第一個觀察期完結之前不會 Call" });
+  if (latestCloseDate && latestCloseDate < callDate)
+    return done({ reason: "最新收市日（" + latestCloseDate + "）早於 Call Date（" +
+      callDate + "），不會 Call" });
   return done({ triggered: true, triggerDate: latestCloseDate, reason: "已觸發提早贖回（Daily）：全部標的同日收市價 ≥ KO 障礙 " + fmtRate(barrier) });
 }
 
@@ -1688,7 +1699,7 @@ function lifecycleOf(t, today) {
   if (t.status === "matured") return { stage: "matured", reason: "已到期：記錄顯示已到期" };
   if (t.maturityDate && today >= t.maturityDate) return { stage: "matured", reason: "已到期：Expiry Date " + t.maturityDate + " 已到／已過" };
   if (t.issueDate && today < t.issueDate) return { stage: "preIssue", reason: "未發行：Issue Date " + t.issueDate + " 未到" };
-  var commenced = !t.callCommencementDate || today >= t.callCommencementDate;
+  var effCall = effectiveCallDateOf(t); var commenced = !effCall || today >= effCall;
   if (commenced) {
     for (var j = 0; j < t.basket.length; j++) {
       var u2 = t.basket[j], call = callPriceOf(t, u2);
@@ -2599,7 +2610,7 @@ function tradeCard(t, today) {
     /* 只計 Call Commencement 之後嘅到價；Commencement 之前到過
        唔顯示「曾到 KO」，人手剔咗但冇日期嘅要 Commencement 後先顯示 */
     var hitKo = t.product !== "PBE" && (!!hitDate ||
-      (!!u.koHit && !u.koHitDate && (!t.callCommencementDate || today >= t.callCommencementDate)));
+      (!!u.koHit && !u.koHitDate && (!effectiveCallDateOf(t) || today >= effectiveCallDateOf(t))));
     var cls = hitKo ? ' class="num up"' : ' class="num"';
     return "<td" + cls + "><b>" + fmtPrice(p) + "</b>" +
       (pct != null && isFinite(pct) ? "<span class='sub'>收市 " + pct.toFixed(2) + "%</span>" : "") +
